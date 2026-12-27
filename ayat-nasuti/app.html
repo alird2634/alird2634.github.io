@@ -396,12 +396,18 @@ async function viewHome() {
     ...DOMAINS.map(d => ({label: d, go: `#/d/${encodeURIComponent(d)}`}))
   ];
   app.innerHTML = `
-    <section class="home-head"><h1>آیات ناسوتی</h1><div class="rule"></div>
-      <p>ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p>
+    <section class="hero"><span data-cover="${esc(CAT.hero)}"></span>
+      <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
+      <p>ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
     </section>
     <nav class="home-links">${entries.map(e =>
       `<button class="home-link" data-go="${e.go}">${esc(e.label)}</button>`).join("")}
     </nav>`;
+  try { await loadImgPack(0); } catch (e) { return; }
+  app.querySelectorAll("[data-cover]").forEach(span => {
+    const src = window.IMG_PACKS[0][span.dataset.cover];
+    if (src) span.innerHTML = `<img src="${src}" alt="">`;
+  });
 }
 
 function viewTestament(ti) {
