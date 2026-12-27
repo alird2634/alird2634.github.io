@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>آیات ناسوتی</title>
-<meta name="description" content="روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر">
+<meta name="description" content="ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -67,14 +67,16 @@ img{max-width:100%}
 .section-title{font-size:15px;font-weight:800;color:var(--muted);margin:26px 2px 10px;
   display:flex;align-items:center;gap:10px}
 .section-title::after{content:"";flex:1;height:1px;background:var(--border)}
-.testaments{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.testaments{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .testament-card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);
-  background:var(--surface);text-align:right;padding:0;display:block;width:100%}
-.testament-card [data-cover]{display:block}
-.testament-card img{display:block;width:100%;height:auto}
-.testament-card .t-body{padding:10px 14px 12px;display:block}
-.testament-card .t-name{font-size:22px;font-weight:900;display:block}
-.testament-card .t-meta{color:var(--muted);font-size:13px;line-height:1.8;display:block}
+  background:#241a10;color:#f6eeda;text-align:center;padding:0;display:flex;flex-direction:column;
+  width:100%;line-height:1.4}
+.testament-card .t-name{font-size:26px;font-weight:900;display:block;padding:14px 10px 10px;
+  line-height:1.35;letter-spacing:.01em}
+.testament-card [data-cover]{display:block;line-height:0}
+.testament-card img{display:block;width:100%;height:auto;margin:0}
+.testament-card .t-meta{color:#cdbd9d;font-size:10.5px;line-height:1.6;display:block;
+  padding:6px 10px 9px}
 .home-note{color:var(--muted);font-size:13.5px;text-align:center;margin:26px 10px 0;line-height:2}
 .crumbs{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;margin:16px 0 4px;flex-wrap:wrap}
 .crumbs button{color:var(--accent);padding:2px 0;font-size:13.5px}
@@ -178,7 +180,7 @@ details.item-d .tag{margin-inline-start:8px}
   .hero-cap h1{font-size:36px}
   .brand{font-size:15.5px}
   .topnav button{padding:5px 6px;font-size:13.5px}
-  .testament-card .t-name{font-size:19px}
+  .testament-card .t-name{font-size:22px}
   .stat{min-width:70px;padding:8px 6px}
 }
 </style>
@@ -190,7 +192,7 @@ details.item-d .tag{margin-inline-start:8px}
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script src="v2-catalog.js?v=20261227d"></script>
+<script src="v2-catalog.js?v=20261227e"></script>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -225,7 +227,7 @@ const scriptCache = {};
 function loadScript(src) {
   if (!scriptCache[src]) scriptCache[src] = new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = src + "?v=20261227d"; s.onload = res; s.onerror = () => rej(new Error(src));
+    s.src = src + "?v=20261227e"; s.onload = res; s.onerror = () => rej(new Error(src));
     document.head.appendChild(s);
   });
   return scriptCache[src];
@@ -386,16 +388,15 @@ async function viewHome() {
     "رامبرانت، «زائران عمواس»، ۱۶۴۸، موزهٔ لوور"];
   const testamentCards = CAT.testaments.map((t, ti) => {
     return `<button class="testament-card" data-go="#/t/${ti}">
+      <span class="t-name">${esc(t.name)}</span>
       <span data-cover="${esc(t.cover)}"></span>
-      <span class="t-body">
-        <span class="t-name">${esc(t.name)}</span>
-        <span class="t-meta">${coverCaptions[ti] || ""}</span>
-      </span></button>`;
+      <span class="t-meta">${coverCaptions[ti] || ""}</span>
+    </button>`;
   }).join("");
   app.innerHTML = `
     <section class="hero"><span data-cover="${esc(CAT.hero)}"></span>
       <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
-      <p>روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
+      <p>ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
     </section>
     <div class="stats">
       <div class="stat"><b>${fa(T.books)}</b><span>کتاب</span></div>
