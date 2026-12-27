@@ -503,7 +503,6 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
   border-top:1px solid var(--border);color:var(--muted);font-size:14.5px}
 .locked-headings .lock{color:var(--accent);font-size:12px}
 .paywall-plans{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.paywall-buy-yearly{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 .free-quota{margin:16px 0 4px;padding:10px 14px;text-align:center;
   font-family:var(--font-text,FaDigits,Vazirmatn,Tahoma,sans-serif);
   font-size:14px;line-height:1.9;color:var(--accent);
@@ -849,7 +848,7 @@ function paywallLockHtml(context, note) {
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">
         اشتراک ماهانهٔ ${fa(PAYWALL_PLANS.monthly)} ستاره</button>
-      <button class="paywall-buy paywall-buy-yearly" data-buy-full="yearly">
+      <button class="paywall-buy" data-buy-full="yearly">
         دسترسی سالانه با ${fa(PAYWALL_PLANS.yearly)} ستاره</button>
     </div>
   </section>`;
