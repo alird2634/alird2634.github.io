@@ -90,7 +90,7 @@ img{max-width:100%}
 .page-title{font-size:27px;font-weight:900;margin:2px 0 4px;line-height:1.5}
 .page-sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 .backrow{margin:14px 0 0}
-.backbtn{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:700;padding:4px 0}
+.backbtn{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:800;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 16px 6px 18px;box-shadow:0 2px 10px rgba(90,58,32,.10)}.backbtn:active{background:var(--accent-soft);border-color:var(--accent)}
 .list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
 .row{background:var(--surface);border:1px solid var(--border);border-radius:14px;
   padding:13px 16px;display:flex;align-items:center;gap:12px;text-align:right;width:100%;cursor:pointer}
@@ -115,15 +115,23 @@ img{max-width:100%}
 .prose p a{border-bottom:1px dotted var(--accent)}
 sup.fn{font-size:11px}
 sup.fn a{color:var(--accent);padding:0 1px}
-.verses{background:var(--surface);border:1px solid var(--border);border-radius:16px;
-  padding:6px 18px 12px;margin:20px 0}
-.verses summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0 4px;color:var(--accent)}
+.verses{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:2px 14px 10px;margin:16px 0}
+.verses summary{cursor:pointer;font-weight:800;font-size:15px;padding:8px 0 2px;color:var(--accent)}
 .verses p{font-size:15.5px}
-.verse-links{display:flex;flex-direction:column;gap:10px;padding:8px 0 4px}
-.verse-links .vl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.verse-links .vl-name{font-weight:800;min-width:118px}
-.verse-links a{display:inline-block;border:1px solid var(--accent);color:var(--accent);
-  border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;text-decoration:none}
+.verse-links{padding:10px 14px 12px}
+.vl-head{display:flex;align-items:center;gap:12px;padding:0 0 10px}
+.vl-head::before,.vl-head::after{content:"";flex:1;height:1px}
+.vl-head::before{background:linear-gradient(90deg,transparent,var(--border))}
+.vl-head::after{background:linear-gradient(90deg,var(--border),transparent)}
+.vl-title{font-weight:800;font-size:15px;color:var(--accent);text-align:center}
+.vl-grid{display:grid;gap:6px 12px;align-items:stretch}
+.vl-name{font-weight:800;font-size:13px;color:var(--text);text-align:center;
+  padding-bottom:2px}
+.verse-links a{display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--accent);color:var(--accent);border-radius:999px;
+  min-height:30px;padding:2px 8px;font-size:12.5px;line-height:1.7;font-weight:700;
+  text-decoration:none;text-align:center}
 .refs-title{font-size:21px;font-weight:900;margin:30px 0 10px}
 .tabs{display:flex;gap:8px;position:sticky;top:53px;z-index:30;background:var(--bg);padding:8px 0}
 .tab{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:999px;
@@ -787,7 +795,52 @@ function musicHtml(works, heading) {
     </div>`).join("") + `</div>`;
 }
 
-function go(hash) { location.hash = hash; }
+// برگشت به عقب از هر صفحه (خواست علی ۲۰۲۶-۱۲-۲۷): پشتهٔ تاریخچهٔ داخلی
+// جای قبلی و اسکرولش را نگه می‌دارد؛ دکمهٔ برگشت داخل صفحه و دکمهٔ
+// برگشت تلگرام هر دو به همان جای قبلی برمی‌گردند (داستانِ بازشده از
+// کارت امروز/جست‌وجو/علاقه‌مندی/دامنه به همان‌جا، نه همیشه گشایش).
+// ورود مستقیم (بدون تاریخچه) به صفحهٔ والد برمی‌گردد.
+const navStack = [];
+let currentHash = location.hash || "#/";
+let pendingRestore = null;
+let internalNav = false;
+function captureState() {
+  const st = {hash: currentHash, scrollY: window.scrollY};
+  const q = document.getElementById("q");
+  if (q) st.q = q.value;
+  if (currentHash.startsWith("#/d/")) st.domainShown = domainShown;
+  return st;
+}
+function go(hash) {
+  if (hash === currentHash) { window.scrollTo({top: 0, behavior: "smooth"}); return; }
+  navStack.push(captureState());
+  internalNav = true;
+  location.hash = hash;
+}
+function parentHash() {
+  const parts = currentHash.replace(/^#\//, "").split("/").map(decodeURIComponent);
+  if (parts[0] === "b") return "#/t/" + parts[1];
+  if (parts[0] === "s") {
+    const m = storyMeta[parts[1]];
+    if (m) return `#/b/${m.ti}/${m.bi}`;
+  }
+  return "#/";
+}
+function goBack(fallback) {
+  const lb = document.querySelector(".lightbox");
+  if (lb) { lb.remove(); return; }
+  const prev = navStack.pop();
+  if (prev) {
+    pendingRestore = prev;
+    internalNav = true;
+    location.hash = prev.hash;
+    if (prev.hash === currentHash) render();
+  } else {
+    internalNav = true;
+    location.hash = fallback || parentHash();
+    if ((location.hash || "#/") === currentHash) render();
+  }
+}
 document.getElementById("brand").onclick = () => go("#/");
 function renderTopnav() {
   const route = location.hash || "#/";
@@ -844,6 +897,8 @@ document.addEventListener("click", async e => {
     if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
     return;
   }
+  const bk = e.target.closest("[data-back]");
+  if (bk) { goBack(bk.dataset.back); return; }
   const g = e.target.closest("[data-go]");
   if (g) go(g.dataset.go);
 });
@@ -1024,7 +1079,7 @@ function viewTestament(ti) {
   const t = CAT.testaments[ti];
   if (!t) return viewHome();
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
     <h1 class="page-title">${esc(t.name)}</h1>
     <p class="page-sub">${fa(t.books.length)} کتاب · ${fa(t.books.reduce((s,b)=>s+b.stories.length,0))} داستان</p>
     <div class="list">${t.books.map((b, bi) => `
@@ -1051,7 +1106,7 @@ function viewBook(ti, bi) {
   const t = CAT.testaments[ti], b = t && t.books[bi];
   if (!b) return viewHome();
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/t/${ti}">› ${esc(t.name)}</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/t/${ti}">› بازگشت</button></div>
     <h1 class="page-title">${esc(b.name)}</h1>
     <p class="page-sub">${fa(b.stories.length)} داستان</p>
     <div class="list">${b.stories.map(s => storyRow(s, false)).join("")}</div>`;
@@ -1060,11 +1115,11 @@ function viewBook(ti, bi) {
 let currentTab = null;
 async function viewStory(id, tab, targetKey) {
   const m = storyMeta[id];
-  if (!m) { app.innerHTML = `<div class="empty">داستان پیدا نشد.</div>`; return; }
+  if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   app.innerHTML = `<div class="loading">در حال بارگذاری داستان…</div>`;
   await loadDataPack(m.meta.pack);
   const s = storyData(id);
-  if (!s) { app.innerHTML = `<div class="empty">داستان پیدا نشد.</div>`; return; }
+  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
       id: s.id, title: s.title, book: m.book.name, testament: m.testament.name}));
@@ -1078,7 +1133,7 @@ async function viewStory(id, tab, targetKey) {
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/b/${m.ti}/${m.bi}">› ${esc(m.book.name)}</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div>
     <div class="crumbs">
       <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
       <button data-go="#/b/${m.ti}/${m.bi}">${esc(m.book.name)}</button>
@@ -1092,12 +1147,20 @@ async function viewStory(id, tab, targetKey) {
       </div>
     </div>
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
-    ${s.verses ? `<details class="verses" open>
+    ${s.verses ? (s.verses.links ? `<section class="verses verse-links">
+        <div class="vl-head"><span class="vl-title">${esc(s.verses.h)}</span></div>
+        <div class="vl-grid" style="grid-template-columns:repeat(${s.verses.links.length},1fr)">
+          ${s.verses.links.map(([name]) =>
+            `<div class="vl-name">${esc(name)}</div>`).join("")}
+          ${Array.from({length: Math.max(...s.verses.links.map(([, links]) => links.length))},
+            (_, r) => s.verses.links.map(([, links]) => links[r]
+              ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length > 1 ? esc(links[r][0]) : "خواندن آیات"}</a>`
+              : `<span></span>`).join("")).join("")}
+        </div>
+      </section>`
+      : `<details class="verses" open>
         <summary>${esc(s.verses.h)}</summary>
-        ${s.verses.links ? `<div class="verse-links">${s.verses.links.map(([name, links]) =>
-          `<div class="vl-row"><span class="vl-name">${esc(name)}</span>${links.map(([label, url]) =>
-            `<a href="${esc(url)}" target="_blank" rel="noopener">${links.length > 1 ? esc(label) : "خواندن آیات"}</a>`).join("")}</div>`).join("")}</div>`
-          : `<div class="prose">${blocksHtml(s.verses.b)}</div>`}</details>` : ""}
+        <div class="prose">${blocksHtml(s.verses.b)}</div></details>`) : ""}
     ${tabs.length ? `<h2 class="refs-title">اشارات و ارجاعات</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
@@ -1147,7 +1210,7 @@ async function viewStory(id, tab, targetKey) {
 }
 
 let domainShown = 0;
-async function viewDomain(domain) {
+async function viewDomain(domain, restoreShown) {
   if (!DOMAINS.includes(domain)) return viewHome();
   app.innerHTML = `<div class="loading">در حال بارگذاری اشارات ${esc(domain)}…</div>`;
   await loadAllData((done, total) => {
@@ -1162,7 +1225,7 @@ async function viewDomain(domain) {
   })));
   domainShown = 0;
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
     <h1 class="page-title">${esc(domain)}</h1>
     <p class="page-sub">همهٔ اشارات ${esc(domain)} در سراسر کتاب · ${fa(items.length)} مطلب</p>
     <div id="domain-list"></div>
@@ -1190,6 +1253,7 @@ async function viewDomain(domain) {
   }
   more.onclick = renderMore;
   renderMore();
+  while (restoreShown && domainShown < restoreShown && domainShown < items.length) renderMore();
 }
 
 const norm = s => String(s || "")
@@ -1207,9 +1271,9 @@ function storyText(s) {
   s.music.forEach(w => parts.push(w.composer, w.title, w.performers || ""));
   return s._text = parts.join("\n");
 }
-function viewSearch(initial) {
+function viewSearch(initial, restoreY) {
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
     <h1 class="page-title">جست‌وجو</h1>
     <input class="searchbox" id="q" type="search" placeholder="جست‌وجو در عنوان داستان‌ها و متن…"
       value="${esc(initial || "")}">
@@ -1254,6 +1318,7 @@ function viewSearch(initial) {
           <span class="r-meta">${esc(s.testament)} · ${esc(s.book)}${sm.ref ? " · " + esc(sm.ref) : ""}</span>
           ${snippet ? `<span class="snippet">${esc(snippet)}</span>` : ""}
         </button>`).join("");
+    if (restoreY) { window.scrollTo(0, restoreY); restoreY = 0; }
   }
   input.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 350); };
   if (initial) run(); else input.focus();
@@ -1272,7 +1337,7 @@ function viewFavs() {
       return ma.ti - mb.ti || ma.bi - mb.bi || ma.si - mb.si;
     });
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-go="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
     <h1 class="page-title">علاقه‌مندی‌ها</h1>
     <p class="page-sub">${fa(list.length)} داستان · ${fa(items.length)} مطلب</p>
     ${items.length ? `<h2 class="other-title">مطلب‌ها</h2>
@@ -1293,12 +1358,14 @@ function viewFavs() {
       ? `<div class="empty">هنوز چیزی را نشان نکرده‌اید.<br>با قلب کنار هر داستان یا دکمهٔ علاقه‌مندی زیر هر مطلب، آن را اینجا نگه دارید.</div>` : ""}`;
 }
 
-let navDepth = 0;
 async function render() {
   renderTopnav();
   const hash = location.hash || "#/";
+  currentHash = hash;
+  const restore = pendingRestore;
+  pendingRestore = null;
   const parts = hash.replace(/^#\//, "").split("/").map(decodeURIComponent);
-  window.scrollTo(0, 0);
+  if (!restore) window.scrollTo(0, 0);
   if (tg && tg.BackButton) {
     if (hash === "#/" || hash === "#" || hash === "") tg.BackButton.hide();
     else tg.BackButton.show();
@@ -1307,22 +1374,38 @@ async function render() {
     if (parts[0] === "t") viewTestament(+parts[1]);
     else if (parts[0] === "b") viewBook(+parts[1], +parts[2]);
     else if (parts[0] === "s") await viewStory(parts[1], parts[2], parts[3]);
-    else if (parts[0] === "d") await viewDomain(parts[1]);
-    else if (parts[0] === "search") viewSearch(parts[1] || "");
+    else if (parts[0] === "d") await viewDomain(parts[1], restore ? restore.domainShown : 0);
+    else if (parts[0] === "search") viewSearch(restore && restore.q ? restore.q : (parts[1] || ""), restore ? restore.scrollY : 0);
     else if (parts[0] === "fav") viewFavs();
     else await viewHome();
   } catch (e) {
-    app.innerHTML = `<div class="empty">بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.<br>
+    app.innerHTML = `${hash !== "#/" ? `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>` : ""}
+      <div class="empty">بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.<br>
       <button class="morebtn" onclick="location.reload()">تلاش دوباره</button></div>`;
   }
   observeImages(app);
+  if (restore) {
+    const y = restore.scrollY || 0;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+    setTimeout(() => { if ((location.hash || "#/") === hash) window.scrollTo(0, y); }, 90);
+  }
 }
 if (tg && tg.BackButton) {
-  tg.BackButton.onClick(() => {
-    if (navDepth > 0) history.back(); else go("#/");
-  });
+  tg.BackButton.onClick(() => goBack());
 }
-window.addEventListener("hashchange", () => { navDepth++; render(); });
+window.addEventListener("hashchange", () => {
+  const hash = location.hash || "#/";
+  if (internalNav) {
+    internalNav = false;
+  } else if (navStack.length && navStack[navStack.length - 1].hash === hash) {
+    // برگشت مرورگر/تلگرام: همان ورودی پشته برداشته و اسکرولش برگردانده می‌شود
+    pendingRestore = navStack.pop();
+  } else if (hash !== currentHash) {
+    navStack.push({hash: currentHash, scrollY: 0});
+  }
+  currentHash = hash;
+  render();
+});
 render();
 </script>
 </body>
