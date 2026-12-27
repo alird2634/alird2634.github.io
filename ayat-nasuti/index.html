@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>آیات ناسوتی</title>
-<meta name="description" content="ارجاعات کتاب مقدس در فلسفه، ادبیات و هنر">
+<meta name="description" content="روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -70,7 +70,7 @@ img{max-width:100%}
 .testaments{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .testament-card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);
   background:var(--surface);text-align:right;padding:0;display:block;width:100%}
-.testament-card img{display:block;width:100%;aspect-ratio:3/3.4;object-fit:cover;object-position:top}
+.testament-card img{display:block;width:100%;aspect-ratio:1/0.92;object-fit:contain;object-position:center;background:#f3ead9}
 .testament-card .t-body{padding:12px 14px 14px;display:block}
 .testament-card .t-name{font-size:22px;font-weight:900;display:block}
 .testament-card .t-meta{color:var(--muted);font-size:13px;line-height:1.8;display:block}
@@ -375,19 +375,20 @@ document.addEventListener("click", e => {
 
 async function viewHome() {
   const T = CAT.totals;
+  const coverCaptions = ["پل گوگن، «رؤیت پس از موعظه»، ۱۸۸۸",
+    "رامبرانت، «زائران عمواس»، ۱۶۴۸، موزهٔ لوور"];
   const testamentCards = CAT.testaments.map((t, ti) => {
-    const stories = t.books.reduce((s, b) => s + b.stories.length, 0);
     return `<button class="testament-card" data-go="#/t/${ti}">
       <span data-cover="${esc(t.cover)}"></span>
       <span class="t-body">
         <span class="t-name">${esc(t.name)}</span>
-        <span class="t-meta">${fa(t.books.length)} کتاب · ${fa(stories)} داستان</span>
+        <span class="t-meta">${coverCaptions[ti] || ""}</span>
       </span></button>`;
   }).join("");
   app.innerHTML = `
     <section class="hero"><span data-cover="${esc(CAT.hero)}"></span>
       <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
-      <p>ارجاعات کتاب مقدس در فلسفه، ادبیات و هنر</p></div>
+      <p>روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
     </section>
     <div class="stats">
       <div class="stat"><b>${fa(T.books)}</b><span>کتاب</span></div>
@@ -401,10 +402,7 @@ async function viewHome() {
         <div class="d-sub">همهٔ اشارات ${d}<br>${fa(T.items[d])} مطلب</div>
       </button>`).join("")}
     </div>
-    <div class="section-title">خواندن بر اساس کتاب مقدس</div>
-    <div class="testaments">${testamentCards}</div>
-    <p class="home-note">روایت هر داستان، متن آیات و اشارات آن در فلسفه، ادبیات و هنر؛
-      همراه با نقاشی‌ها، گزیده‌های اسکن‌شده و اجراهای موسیقایی.</p>`;
+    <div class="testaments" style="margin-top:26px">${testamentCards}</div>`;
   await loadImgPack(0);
   app.querySelectorAll("[data-cover]").forEach(span => {
     const src = window.IMG_PACKS[0][span.dataset.cover];
