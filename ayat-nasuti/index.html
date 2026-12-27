@@ -32,20 +32,25 @@ input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--border);b
 <div class="chips" id="cats"></div>
 <div id="list"></div>
 </main>
-<script src="data.js"></script>
+<script src="data-1.js"></script>
+<script src="data-2.js"></script>
+<script src="data-3.js"></script>
+<script src="data-4.js"></script>
+<script src="data-5.js"></script>
+<script src="data-6.js"></script>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 const fa=n=>Number(n).toLocaleString('fa-IR');
-let vol=0,cat='',favOnly=false;
+let vol=0,cat='',favOnly=false,limit=80;
 let favs=new Set(JSON.parse(localStorage.getItem('ayat-favs')||'[]'));
-const cats=[...new Set(ENTRIES.flatMap(e=>e.fiches.map(f=>f.category)))];
-document.getElementById('stats').textContent='نمونهٔ اولیه: '+fa(ENTRIES.length)+' مدخل از ۲۸۷ مدخل و ۱٬۴۹۰ فیش هر سه جلد';
+const cats=['فلسفه','ادبیات','هنر','تفسیر','تاریخ تفسیر','خوانش متن','پژوهشی','تاریخ','سایر'].filter(c=>ENTRIES.some(e=>e.fiches.some(f=>f.domain===c)));
+const totalFiches=ENTRIES.reduce((s,e)=>s+e.fiches.length,0);document.getElementById('stats').textContent=fa(ENTRIES.length)+' مدخل و '+fa(totalFiches)+' فیش هر سه جلد';
 function chips(el,items,get,set){
   el.innerHTML='';
   items.forEach(([label,val])=>{
     const b=document.createElement('button');b.className='chip'+(get()===val?' on':'');b.textContent=label;
-    b.onclick=()=>{set(val);render();};el.appendChild(b);
+    b.onclick=()=>{set(val);limit=80;render();};el.appendChild(b);
   });
 }
 function render(){
@@ -53,11 +58,11 @@ function render(){
   chips(document.getElementById('cats'),[['همهٔ حوزه‌ها',''],...cats.map(c=>[c,c])],()=>cat,v=>cat=v);
   const q=document.getElementById('q').value.trim();
   const list=document.getElementById('list');list.innerHTML='';
-  const shown=ENTRIES.filter(e=>(!vol||e.volume===vol)&&(!favOnly||favs.has(e.code))&&(!cat||e.fiches.some(f=>f.category===cat))&&(!q||e.title.includes(q)||e.fiches.some(f=>(f.title+f.paragraphs.join(' ')).includes(q))));
+  const shown=ENTRIES.filter(e=>(!vol||e.volume===vol)&&(!favOnly||favs.has(e.code))&&(!cat||e.fiches.some(f=>f.domain===cat))&&(!q||e.title.includes(q)||e.fiches.some(f=>(f.title+f.paragraphs.join(' ')).includes(q))));
   if(!shown.length){list.innerHTML='<div class="empty">مدخلی پیدا نشد.</div>';return;}
-  shown.forEach(e=>{
+  shown.slice(0,limit).forEach(e=>{
     const d=document.createElement('article');d.className='card';
-    const fiches=e.fiches.filter(f=>(!cat||f.category===cat)&&(!q||e.title.includes(q)||(f.title+f.paragraphs.join(' ')).includes(q)));
+    const fiches=e.fiches.filter(f=>(!cat||f.domain===cat)&&(!q||e.title.includes(q)||(f.title+f.paragraphs.join(' ')).includes(q)));
     d.innerHTML='<button class="fav'+(favs.has(e.code)?' on':'')+'" aria-label="علاقه‌مندی">♥</button><h2></h2><div class="meta"></div><div class="body" hidden></div>';
     d.querySelector('h2').textContent=e.title;
     d.querySelector('.meta').textContent=e.code+' · '+e.volumeName+' · '+fa(e.fiches.length)+' فیش';
@@ -74,8 +79,9 @@ function render(){
     d.onclick=()=>{body.hidden=!body.hidden;};
     list.appendChild(d);
   });
+if(shown.length>limit){const m=document.createElement('button');m.className='chip';m.textContent='نمایش بیشتر ('+fa(shown.length-limit)+' مدخل دیگر)';m.onclick=()=>{limit+=80;render();};list.appendChild(m);}
 }
-document.getElementById('q').addEventListener('input',render);
+document.getElementById('q').addEventListener('input',()=>{limit=80;render();});
 render();
 </script>
 </body>
