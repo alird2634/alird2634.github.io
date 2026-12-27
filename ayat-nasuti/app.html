@@ -775,6 +775,14 @@ function freeQuotaText(openedHere) {
 }
 function freeQuotaBannerHtml(openedHere) {
   if (paywall.paid) return "";
+  const q = paywall.freeQuota;
+  // سهمیهٔ تمام‌شده هرگز پیام بن‌بست نیست: همان‌جا کارت قفل کامل با
+  // هر دو دکمهٔ پرداخت می‌آید، نه فقط در انتهای فهرست عنوان‌های قفل‌شده.
+  if (q && q.remaining === 0)
+    return paywallLockHtml(openedHere
+      ? "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کن."
+      : "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن.",
+      "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.");
   return `<div class="free-quota">${esc(freeQuotaText(openedHere))}</div>`;
 }
 
@@ -831,12 +839,13 @@ async function buyFullAccess(plan) {
 }
 
 // کارت قفل زیر خلاصهٔ رایگان داستان و در صفحه‌های دامنه/جست‌وجوی کامل.
-function paywallLockHtml(context) {
+function paywallLockHtml(context, note) {
   return `<section class="paywall-lock">
     <div class="paywall-mark" aria-hidden="true">✦</div>
     <h2>متن کامل و لینک‌ها</h2>
     <p>${esc(context || "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.")}</p>
-    <p class="paywall-note">${esc(freeQuotaText(false))} پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.</p>
+    <p class="paywall-note">${esc(note || (freeQuotaText(false) +
+      " برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است."))}</p>
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">
         اشتراک ماهانهٔ ${fa(PAYWALL_PLANS.monthly)} ستاره</button>
@@ -1435,7 +1444,7 @@ async function viewStoryFree(id, m) {
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
       ${lockedList(s.tabs[d])}`).join("")}
     ${s.other.length ? `<h2 class="other-title">تفسیر و خوانش‌های دیگر</h2>${lockedList(s.other)}` : ""}
-    ${paywallLockHtml()}
+    ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
     <nav class="prevnext">
       ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>داستان پیشین</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
       ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:left"><small>داستان پسین</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
@@ -1663,7 +1672,7 @@ function viewSearch(initial, restoreY) {
       const hits = Object.values(storyMeta).filter(m =>
         norm(m.meta.title).includes(nq) || norm(m.meta.ex || "").includes(nq));
       if (my !== seq) return;
-      results.innerHTML = (hits.length
+      results.innerHTML = paywallLockHtml("جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.") + (hits.length
         ? `<p class="page-sub" style="margin-top:14px">${fa(hits.length)} داستان</p>` +
           hits.slice(0, 80).map(m => `
             <button class="result" data-go="#/s/${encodeURIComponent(m.meta.id)}">
@@ -1671,8 +1680,7 @@ function viewSearch(initial, restoreY) {
               <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)}${m.meta.ref ? " · " + esc(m.meta.ref) : ""}</span>
               ${m.meta.ex ? `<span class="snippet">${esc(cleanSummary(m.meta.ex))}</span>` : ""}
             </button>`).join("")
-        : `<div class="empty">برای «${esc(q)}» در عنوان و خلاصه‌ها چیزی پیدا نشد.</div>`)
-        + paywallLockHtml("جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.");
+        : `<div class="empty">برای «${esc(q)}» در عنوان و خلاصه‌ها چیزی پیدا نشد.</div>`);
       return;
     }
     await loadAllData();
