@@ -509,6 +509,39 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
   font-size:14px;line-height:1.9;color:var(--accent);
   background:var(--surface-2);border:1px solid var(--border);border-radius:999px}
 
+
+/* راهنمای اپ و انتخاب زبان (خواست علی ۲۰۲۶-۱۲-۲۷): ردیف ابزارهای صفحهٔ
+   آغاز کنار جست‌وجو و علاقه‌مندی‌ها، با همان فونت و رنگ گرم اپ و
+   نشان‌های کوچک هماهنگ؛ صفحهٔ راهنما و انتخاب زبان هم همان پالت را دارند. */
+.home-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 2px}
+.tool-btn{display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 2px 8px;border-radius:16px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow);color:var(--text);font-size:13px;font-weight:700;
+  line-height:1.6;white-space:nowrap}
+.tool-btn:active{border-color:var(--accent);background:var(--accent-soft)}
+.tool-btn svg{width:19px;height:19px;color:var(--accent);fill:none;
+  stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-btn .tool-heart{font-size:18px;line-height:19px;color:var(--accent)}
+.guide-sec{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--border);border-radius:18px;padding:16px 18px 12px;
+  margin:12px 0;box-shadow:var(--warm-shadow)}
+.guide-sec h2{font-family:var(--font-head);font-size:20px;font-weight:900;
+  margin:0 0 6px;color:var(--accent);display:flex;align-items:center;gap:9px}
+.guide-sec h2 svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-sec p{margin:0 0 8px;font-size:15.5px;line-height:2;text-align:justify}
+.lang-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.lang-row{display:flex;align-items:center;gap:12px;width:100%;text-align:right;
+  padding:16px 18px;border-radius:18px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow);color:var(--text)}
+.lang-row .lang-name{flex:1;font-family:var(--font-head);font-size:21px;font-weight:900}
+.lang-row .lang-state{font-size:13px;font-weight:800;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:2px 13px;white-space:nowrap}
+.lang-row.on{border-color:var(--accent)}
+.lang-row.soon{opacity:.62;cursor:default}
+.lang-note{color:var(--muted);font-size:14px;line-height:2;margin:14px 4px 0;text-align:center}
 </style>
 </head>
 <body>
@@ -1188,6 +1221,8 @@ document.addEventListener("click", async e => {
     if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
     return;
   }
+  const lg = e.target.closest("[data-lang]");
+  if (lg) { setLang(lg.dataset.lang); return; }
   const bk = e.target.closest("[data-back]");
   if (bk) { goBack(bk.dataset.back); return; }
   const g = e.target.closest("[data-go]");
@@ -1217,6 +1252,70 @@ const DOMAIN_MARKS = {
   "ادبیات": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 3.4C14 4.2 8.6 8.6 6.2 14.6c-.8 2-1.2 4.2-1.3 6.4 2.2-.1 4.4-.5 6.4-1.3 6-2.4 10.4-7.8 11.2-13.4-.9-1-1.9-2-2.9-2.9Z" fill="currentColor" fill-opacity=".28"/><path d="M5 20.8C8.4 14.6 13.4 9.6 19.4 5M9.4 15.8c1.8.2 3.6 0 5.2-.7M12.4 12c1.7.1 3.4-.2 4.9-.9" fill="none" stroke-width="1.1"/></svg>`,
   "هنر": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.5 0 2-1 1.6-2-.3-.9.4-1.8 1.5-1.8h1.2a4.4 4.4 0 0 0 4.4-4.4C20.7 7.4 16.8 3.6 12 3.6Z" fill="currentColor" fill-opacity=".28"/><circle cx="8" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.2" r="1.5" fill="currentColor" fill-opacity=".65" stroke="none"/><circle cx="16.2" cy="10" r="1.5" fill="currentColor" fill-opacity=".45" stroke="none"/><circle cx="8.6" cy="14.6" r="1.7" fill="#fff6e1"/></svg>`
 };
+
+
+/* انتخاب زبان اپ (خواست علی ۲۰۲۶-۱۲-۲۷): فارسی فعال است و انتخاب کاربر
+   در localStorage می‌ماند؛ انگلیسی تا کامل‌شدن ترجمه «به‌زودی» است.
+   با آماده‌شدن ترجمه فقط ready انگلیسی true می‌شود و دادهٔ ترجمه به
+   همین ساختار وصل می‌شود، بدون بازطراحی صفحهٔ آغاز. */
+const LANGS = [
+  {code: "fa", label: "فارسی", dir: "rtl", ready: true},
+  {code: "en", label: "English", dir: "ltr", ready: false}
+];
+let appLang = "fa";
+try {
+  const saved = localStorage.getItem("ayat-lang");
+  if (LANGS.some(l => l.code === saved && l.ready)) appLang = saved;
+} catch (e) {}
+function applyLang() {
+  const l = LANGS.find(x => x.code === appLang) || LANGS[0];
+  document.documentElement.lang = l.code;
+  document.documentElement.dir = l.dir;
+}
+function setLang(code) {
+  const l = LANGS.find(x => x.code === code);
+  if (!l || !l.ready) { toast("ترجمهٔ انگلیسی به‌زودی می‌آید"); return; }
+  appLang = code;
+  try { localStorage.setItem("ayat-lang", code); } catch (e) {}
+  applyLang();
+  toast("زبان اپ: " + l.label);
+  render();
+}
+applyLang();
+
+const GUIDE_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.4"/><circle cx="12" cy="7.6" r=".4" fill="currentColor"/></svg>`;
+const LANG_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.5 2.4 3.7 5.3 3.7 8.6s-1.2 6.2-3.7 8.6c-2.5-2.4-3.7-5.3-3.7-8.6S9.5 5.8 12 3.4Z"/></svg>`;
+const SEARCH_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`;
+
+function viewGuide() {
+  const sec = (title, body) => `<section class="guide-sec">
+    <h2>${GUIDE_MARK}${title}</h2>${body}</section>`;
+  app.innerHTML = `
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+    <h1 class="page-title">راهنمای اپ</h1>
+    <p class="page-sub">آیات ناسوتی؛ ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p>
+    ${sec("ساختار اپ", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`)}
+    ${sec("جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`)}
+    ${sec("متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`)}
+    ${sec("امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`)}
+    ${sec("دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`)}
+    ${sec("زبان اپ و کانال", `<p>زبان اپ را از گزینهٔ زبان در صفحهٔ آغاز انتخاب کنید؛ فارسی فعال است و انگلیسی به‌زودی می‌آید. هر روز یک پست از داخل اپ در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`)}`;
+}
+
+function viewLang() {
+  app.innerHTML = `
+    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+    <h1 class="page-title">زبان اپ</h1>
+    <p class="page-sub">زبان نمایش و متن اپ را انتخاب کنید؛ انتخابتان می‌ماند.</p>
+    <div class="lang-list">${LANGS.map(l => `
+      <button class="lang-row ${appLang === l.code ? "on" : ""} ${l.ready ? "" : "soon"}"
+        data-lang="${l.code}" ${l.ready ? "" : "aria-disabled=\"true\""}>
+        <span class="lang-name" dir="${l.dir}">${esc(l.label)}</span>
+        <span class="lang-state">${appLang === l.code ? "زبان کنونی" : (l.ready ? "انتخاب" : "به‌زودی")}</span>
+      </button>`).join("")}
+    </div>
+    <p class="lang-note">ترجمهٔ انگلیسی کل اپ در دست انجام است و همین‌جا فعال می‌شود.</p>`;
+}
 
 async function viewHome() {
   const day = tehranDayIndex();
@@ -1288,6 +1387,12 @@ async function viewHome() {
       <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
       <p>ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
     </section>
+    <nav class="home-tools" aria-label="ابزارهای اپ">
+      <button class="tool-btn" data-go="#/search">${SEARCH_MARK}<span>جست‌وجو</span></button>
+      <button class="tool-btn" data-go="#/fav"><span class="tool-heart">♥</span><span>علاقه‌مندی‌ها</span></button>
+      <button class="tool-btn" data-go="#/guide">${GUIDE_MARK}<span>راهنمای اپ</span></button>
+      <button class="tool-btn" data-go="#/lang">${LANG_MARK}<span>${esc((LANGS.find(l => l.code === appLang) || LANGS[0]).label)}</span></button>
+    </nav>
     ${last ? `<div class="daily">
       <button class="continue-card" data-go="#/s/${encodeURIComponent(last.id)}">
         <span class="cc-main">
@@ -1771,6 +1876,8 @@ async function render() {
     else if (parts[0] === "d") await viewDomain(parts[1], restore ? restore.domainShown : 0);
     else if (parts[0] === "search") viewSearch(restore && restore.q ? restore.q : (parts[1] || ""), restore ? restore.scrollY : 0);
     else if (parts[0] === "fav") viewFavs();
+    else if (parts[0] === "guide") viewGuide();
+    else if (parts[0] === "lang") viewLang();
     else await viewHome();
   } catch (e) {
     app.innerHTML = `${hash !== "#/" ? `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>` : ""}
