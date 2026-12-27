@@ -183,6 +183,14 @@ details.item-d .tag{margin-inline-start:8px}
   .testament-card .t-name{font-size:22px}
   .stat{min-width:70px;padding:8px 6px}
 }
+.home-head{text-align:center;padding:34px 12px 8px}
+.home-head h1{font-size:38px;font-weight:900;margin:0 0 10px;line-height:1.4}
+.home-head .rule{width:64px;height:3px;background:var(--accent);margin:0 auto 14px;border-radius:2px}
+.home-head p{color:var(--muted);font-size:15px;line-height:2;margin:0}
+.home-links{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:30px auto 10px}
+.home-link{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:20px 16px;font-size:22px;font-weight:800;color:var(--text);cursor:pointer;text-align:center}
+.home-link:active{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -383,39 +391,17 @@ document.addEventListener("click", e => {
 });
 
 async function viewHome() {
-  const T = CAT.totals;
-  const coverCaptions = ["پل گوگن، «رؤیت پس از موعظه»، ۱۸۸۸",
-    "رامبرانت، «زائران عمواس»، ۱۶۴۸، موزهٔ لوور"];
-  const testamentCards = CAT.testaments.map((t, ti) => {
-    return `<button class="testament-card" data-go="#/t/${ti}">
-      <span class="t-name">${esc(t.name)}</span>
-      <span data-cover="${esc(t.cover)}"></span>
-      <span class="t-meta">${coverCaptions[ti] || ""}</span>
-    </button>`;
-  }).join("");
+  const entries = [
+    ...CAT.testaments.map((t, ti) => ({label: t.name, go: `#/t/${ti}`})),
+    ...DOMAINS.map(d => ({label: d, go: `#/d/${encodeURIComponent(d)}`}))
+  ];
   app.innerHTML = `
-    <section class="hero"><span data-cover="${esc(CAT.hero)}"></span>
-      <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
-      <p>ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
+    <section class="home-head"><h1>آیات ناسوتی</h1><div class="rule"></div>
+      <p>ارجاعات روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p>
     </section>
-    <div class="stats">
-      <div class="stat"><b>${fa(T.books)}</b><span>کتاب</span></div>
-      <div class="stat"><b>${fa(T.stories)}</b><span>داستان</span></div>
-      <div class="stat"><b>${fa(T.artwork + T.scanned)}</b><span>تصویر و گزیده</span></div>
-      <div class="stat"><b>${fa(T.musicWorks)}</b><span>اثر موسیقایی</span></div>
-    </div>
-    <div class="domains">${DOMAINS.map(d => `
-      <button class="domain-card" data-go="#/d/${encodeURIComponent(d)}">
-        <div class="d-name">${d}</div>
-        <div class="d-sub">همهٔ اشارات ${d}<br>${fa(T.items[d])} مطلب</div>
-      </button>`).join("")}
-    </div>
-    <div class="testaments" style="margin-top:26px">${testamentCards}</div>`;
-  try { await loadImgPack(0); } catch (e) { return; }
-  app.querySelectorAll("[data-cover]").forEach(span => {
-    const src = window.IMG_PACKS[0][span.dataset.cover];
-    if (src) span.innerHTML = `<img src="${src}" alt="">`;
-  });
+    <nav class="home-links">${entries.map(e =>
+      `<button class="home-link" data-go="${e.go}">${esc(e.label)}</button>`).join("")}
+    </nav>`;
 }
 
 function viewTestament(ti) {
