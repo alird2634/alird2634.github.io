@@ -112,6 +112,11 @@ sup.fn a{color:var(--accent);padding:0 1px}
   padding:6px 18px 12px;margin:20px 0}
 .verses summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0 4px;color:var(--accent)}
 .verses p{font-size:15.5px}
+.verse-links{display:flex;flex-direction:column;gap:10px;padding:8px 0 4px}
+.verse-links .vl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.verse-links .vl-name{font-weight:800;min-width:118px}
+.verse-links a{display:inline-block;border:1px solid var(--accent);color:var(--accent);
+  border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;text-decoration:none}
 .refs-title{font-size:21px;font-weight:900;margin:30px 0 10px}
 .tabs{display:flex;gap:8px;position:sticky;top:53px;z-index:30;background:var(--bg);padding:8px 0}
 .tab{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:999px;
@@ -476,7 +481,10 @@ async function viewStory(id, tab) {
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
     ${s.verses ? `<details class="verses" open>
         <summary>${esc(s.verses.h)}</summary>
-        <div class="prose">${blocksHtml(s.verses.b)}</div></details>` : ""}
+        ${s.verses.links ? `<div class="verse-links">${s.verses.links.map(([name, links]) =>
+          `<div class="vl-row"><span class="vl-name">${esc(name)}</span>${links.map(([label, url]) =>
+            `<a href="${esc(url)}" target="_blank" rel="noopener">${links.length > 1 ? esc(label) : "خواندن آیات"}</a>`).join("")}</div>`).join("")}</div>`
+          : `<div class="prose">${blocksHtml(s.verses.b)}</div>`}</details>` : ""}
     ${tabs.length ? `<h2 class="refs-title">اشارات و ارجاعات</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
@@ -564,7 +572,7 @@ function storyText(s) {
   const addBlocks = bs => (bs || []).forEach(b => { if (b.x) parts.push(b.x); if (b.c) parts.push(b.c); });
   const addItems = items => items.forEach(it => { parts.push(it.h || "", it.g || ""); addBlocks(it.b); });
   addBlocks(s.narr);
-  if (s.verses) addBlocks(s.verses.b);
+  if (s.verses && s.verses.b) addBlocks(s.verses.b);
   DOMAINS.forEach(d => addItems(s.tabs[d]));
   addItems(s.other); addBlocks(s.app);
   s.music.forEach(w => parts.push(w.composer, w.title, w.performers || ""));
