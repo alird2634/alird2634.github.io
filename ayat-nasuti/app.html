@@ -478,6 +478,32 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
   box-shadow:var(--warm-shadow)}
 .section-title{color:var(--accent)}
 .empty,.loading{color:var(--muted)}
+/* آیات ناسوتی — کارت قفل دسترسی، هماهنگ با پالت گرم برنامه. */
+.paywall-lock{
+  margin:22px 0 8px;padding:22px 18px;text-align:center;
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--border);border-radius:18px;
+  box-shadow:0 8px 24px rgba(90,58,32,.10)}
+.paywall-mark{color:var(--accent);font-size:22px;line-height:1}
+.paywall-lock h2{margin:8px 0 6px;font-size:20px;color:var(--text)}
+.paywall-lock p{margin:0 auto;max-width:430px;color:var(--muted);
+  font-size:14.5px;line-height:1.9}
+.paywall-lock .paywall-note{margin-top:6px;font-size:13px}
+.paywall-buy{
+  margin-top:16px;border:none;border-radius:999px;cursor:pointer;
+  padding:12px 24px;font:inherit;font-weight:900;font-size:15.5px;
+  color:var(--on-accent,#fff8ec);background:var(--accent);
+  box-shadow:0 6px 18px rgba(160,84,44,.28)}
+.paywall-buy:active{transform:translateY(1px)}
+.paywall-buy:disabled{opacity:.65;cursor:wait}
+.locked-headings{margin:14px 0 0;padding:0;list-style:none}
+.locked-headings li{
+  display:flex;align-items:center;gap:8px;padding:9px 2px;
+  border-top:1px solid var(--border);color:var(--muted);font-size:14.5px}
+.locked-headings .lock{color:var(--accent);font-size:12px}
+.paywall-plans{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.paywall-buy-lifetime{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+
 </style>
 </head>
 <body>
@@ -488,6 +514,7 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
 <script>const V=new URLSearchParams(location.search).get("v")||"20261227f";document.write('<script src="v2-catalog.js?v='+encodeURIComponent(V)+'"><\/script>');</script>
+<script>window.AYAT_PAYWALL_API="https://ayat-nasuti-paywall.a-razzaghi2634.workers.dev";</script>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -592,8 +619,31 @@ function loadScript(src) {
   });
   return scriptCache[src];
 }
-const loadDataPack = n => (window.STORY_PACKS && window.STORY_PACKS[n])
-  ? Promise.resolve() : loadScript(`v2-data-${n}.js`);
+// قفل دسترسی (۲۰۲۶-۱۲-۲۷): متن کامل دیگر فایل عمومی نیست؛ بستهٔ رایگان
+// (خلاصه و عنوان مطلب‌ها) عمومی است و بستهٔ کامل فقط از Worker و برای
+// اکانت دارای دسترسی می‌آید.
+window.FREE_PACKS = window.FREE_PACKS || {};
+async function loadFreePack(n) {
+  if (window.FREE_PACKS[n]) return;
+  const res = await fetch(`free-pack-${n}.json?v=` + encodeURIComponent(V));
+  if (!res.ok) throw new Error("free-pack-" + n);
+  window.FREE_PACKS[n] = await res.json();
+}
+async function loadAllFreeData(onProgress) {
+  const nums = Array.from({length: CAT.dataPacks}, (_, i) => i + 1)
+    .filter(n => !window.FREE_PACKS[n]);
+  let done = CAT.dataPacks - nums.length;
+  for (const n of nums) {
+    await loadFreePack(n);
+    done += 1;
+    if (onProgress) onProgress(done, CAT.dataPacks);
+  }
+}
+function freeStoryData(id) {
+  for (const n in (window.FREE_PACKS || {}))
+    if (window.FREE_PACKS[n][id]) return window.FREE_PACKS[n][id];
+  return null;
+}
 const loadImgPack = n => (window.IMG_PACKS && window.IMG_PACKS[n])
   ? Promise.resolve() : loadScript(`v2-img-${n}.js`);
 const loadTodayImgPack = n => (window.TODAY_IMG_PACKS && window.TODAY_IMG_PACKS[n])
@@ -615,20 +665,158 @@ async function fillTodayImage(fig) {
   } catch (e) {}
 }
 async function loadAllData(onProgress) {
-  const nums = Array.from({length: CAT.dataPacks}, (_, i) => i + 1)
-    .filter(n => !(window.STORY_PACKS && window.STORY_PACKS[n]));
-  let done = CAT.dataPacks - nums.length;
-  for (let i = 0; i < nums.length; i += 3) {
-    await Promise.all(nums.slice(i, i + 3).map(loadDataPack));
-    done += Math.min(3, nums.length - i);
-    if (onProgress) onProgress(done, CAT.dataPacks);
-  }
+  await checkAccess();
+  if (paywall.paid) return loadAllFullData(onProgress);
+  return loadAllFreeData(onProgress);
 }
 function storyData(id) {
   for (const n in (window.STORY_PACKS || {}))
     if (window.STORY_PACKS[n][id]) return window.STORY_PACKS[n][id];
   return null;
 }
+
+"use strict";
+
+const PAYWALL_API = String(window.AYAT_PAYWALL_API || "").replace(/\/$/, "");
+const PAYWALL_PLANS = { monthly: 50, lifetime: 400 };
+
+const paywall = {
+  checked: false,
+  paid: false,
+  owner: false,
+  checking: null,
+};
+
+function paywallInitData() {
+  return (window.Telegram && window.Telegram.WebApp &&
+    window.Telegram.WebApp.initData) || "";
+}
+
+async function paywallPost(path, body) {
+  if (!PAYWALL_API) throw new Error("paywall api not configured");
+  const res = await fetch(PAYWALL_API + path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || ("http " + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+// بررسی دسترسی همین اکانت تلگرام؛ نتیجه در حافظهٔ همین بازشدن برنامه می‌ماند.
+async function checkAccess(force) {
+  if (paywall.checked && !force) return paywall;
+  if (paywall.checking && !force) return paywall.checking;
+  paywall.checking = (async () => {
+    try {
+      const data = await paywallPost("/api/access",
+        { initData: paywallInitData() });
+      paywall.paid = Boolean(data.paid);
+      paywall.owner = Boolean(data.owner);
+    } catch (e) {
+      // بیرون تلگرام یا قطع شبکه: فقط بخش رایگان دیده می‌شود.
+      paywall.paid = false;
+      paywall.owner = false;
+    }
+    paywall.checked = true;
+    paywall.checking = null;
+    return paywall;
+  })();
+  return paywall.checking;
+}
+
+// بستهٔ متن کامل فقط از Worker و فقط برای اکانت دارای دسترسی می‌آید؛
+// دیگر هیچ فایل عمومی v2-data-*.js در سایت نیست.
+async function loadFullPack(n) {
+  window.STORY_PACKS = window.STORY_PACKS || {};
+  if (window.STORY_PACKS[n]) return;
+  const data = await paywallPost("/api/data",
+    { initData: paywallInitData(), pack: n });
+  window.STORY_PACKS[n] = data;
+}
+
+async function loadAllFullData(onProgress) {
+  const nums = Array.from({ length: CAT.dataPacks }, (_, i) => i + 1)
+    .filter(n => !(window.STORY_PACKS && window.STORY_PACKS[n]));
+  let done = CAT.dataPacks - nums.length;
+  for (const n of nums) {
+    await loadFullPack(n);
+    done += 1;
+    if (onProgress) onProgress(done, CAT.dataPacks);
+  }
+}
+
+// خرید: صورت‌حساب را Worker می‌سازد و تلگرام با openInvoice بازش می‌کند.
+async function buyFullAccess(plan) {
+  const tgApp = window.Telegram && window.Telegram.WebApp;
+  if (!tgApp || !tgApp.openInvoice || !paywallInitData()) {
+    toast("پرداخت فقط داخل تلگرام ممکن است.");
+    return;
+  }
+  let invoice;
+  try {
+    invoice = await paywallPost("/api/invoice",
+      { initData: paywallInitData(), plan: plan || "lifetime" });
+  } catch (e) {
+    toast("ساخت صورت‌حساب انجام نشد؛ دوباره تلاش کنید.");
+    return;
+  }
+  if (invoice.alreadyPaid) {
+    await checkAccess(true);
+    toast("دسترسی کامل این اکانت فعال است.");
+    render();
+    return;
+  }
+  tgApp.openInvoice(invoice.invoiceLink, async status => {
+    if (status !== "paid") {
+      if (status === "failed") toast("پرداخت انجام نشد.");
+      return;
+    }
+    // webhook ممکن است کمی دیرتر برسد؛ چند بار دسترسی را تازه می‌کنیم.
+    for (let i = 0; i < 8; i++) {
+      await checkAccess(true);
+      if (paywall.paid) break;
+      await new Promise(r => setTimeout(r, 1200));
+    }
+    if (paywall.paid) {
+      toast("دسترسی کامل فعال شد.");
+      render();
+    } else {
+      toast("پرداخت ثبت شد؛ برنامه را ببندید و دوباره باز کنید.");
+    }
+  });
+}
+
+// کارت قفل زیر خلاصهٔ رایگان داستان و در صفحه‌های دامنه/جست‌وجوی کامل.
+function paywallLockHtml(context) {
+  return `<section class="paywall-lock">
+    <div class="paywall-mark" aria-hidden="true">✦</div>
+    <h2>متن کامل و لینک‌ها</h2>
+    <p>${esc(context || "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.")}</p>
+    <p class="paywall-note">پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.</p>
+    <div class="paywall-plans">
+      <button class="paywall-buy" data-buy-full="monthly">
+        اشتراک ماهانهٔ ${fa(PAYWALL_PLANS.monthly)} ستاره</button>
+      <button class="paywall-buy paywall-buy-lifetime" data-buy-full="lifetime">
+        دسترسی همیشگی با ${fa(PAYWALL_PLANS.lifetime)} ستاره</button>
+    </div>
+  </section>`;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-buy-full]");
+  if (!btn) return;
+  e.stopPropagation();
+  btn.disabled = true;
+  buyFullAccess(btn.dataset.buyFull).finally(() => { btn.disabled = false; });
+});
+
 
 const storyMeta = {};
 CAT.testaments.forEach((t, ti) => t.books.forEach((b, bi) =>
@@ -1170,11 +1358,60 @@ function viewBook(ti, bi) {
 }
 
 let currentTab = null;
+
+async function viewStoryFree(id, m) {
+  await loadFreePack(m.meta.pack);
+  const s = freeStoryData(id);
+  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
+  try {
+    localStorage.setItem("ayat-last-story", JSON.stringify({
+      id: s.id, title: s.title, book: m.book.name, testament: m.testament.name}));
+  } catch (e) {}
+  const siblings = m.book.stories;
+  const prev = siblings[m.si - 1], next = siblings[m.si + 1];
+  const lockedList = items => items.length
+    ? `<ul class="locked-headings">${items.map(it =>
+        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || "مطلب")}</span>${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
+    : "";
+  app.innerHTML = `
+    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div>
+    <div class="crumbs">
+      <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
+      <button data-go="#/b/${m.ti}/${m.bi}">${esc(m.book.name)}</button>
+    </div>
+    <div class="story-head">
+      <h1>${esc(s.title)}</h1>
+      ${s.ref ? `<p class="story-ref">${esc(s.ref)}</p>` : ""}
+      <div class="story-actions">
+        <button class="favbtn" data-fav="${esc(s.id)}">
+          <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> علاقه‌مندی</button>
+      </div>
+    </div>
+    ${s.summary ? `<div class="prose" style="margin-top:16px"><p>${esc(s.summary)}</p></div>` : ""}
+    ${(s.images || []).map(im => `
+      <figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}">
+        <div class="ph">در حال بارگذاری تصویر…</div>
+        ${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("")}
+    <h2 class="refs-title">اشارات و ارجاعات</h2>
+    ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
+      <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
+      ${lockedList(s.tabs[d])}`).join("")}
+    ${s.other.length ? `<h2 class="other-title">تفسیر و خوانش‌های دیگر</h2>${lockedList(s.other)}` : ""}
+    ${paywallLockHtml()}
+    <nav class="prevnext">
+      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>داستان پیشین</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
+      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:left"><small>داستان پسین</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
+    </nav>`;
+  observeImages(app);
+}
+
 async function viewStory(id, tab, targetKey) {
   const m = storyMeta[id];
   if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   app.innerHTML = `<div class="loading">در حال بارگذاری داستان…</div>`;
-  await loadDataPack(m.meta.pack);
+  await checkAccess();
+  if (!paywall.paid) return viewStoryFree(id, m);
+  await loadFullPack(m.meta.pack);
   const s = storyData(id);
   if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   try {
@@ -1274,6 +1511,23 @@ async function viewDomain(domain, restoreShown) {
     const el = app.querySelector(".loading");
     if (el) el.textContent = `در حال بارگذاری… ${fa(done)} از ${fa(total)} بخش`;
   });
+  if (!paywall.paid) {
+    const locked = [];
+    CAT.testaments.forEach(t => t.books.forEach(b => b.stories.forEach(sm => {
+      const s = freeStoryData(sm.id);
+      if (!s) return;
+      (s.tabs[domain] || []).forEach(it => locked.push({it, s}));
+    })));
+    app.innerHTML = `
+      <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+      <h1 class="page-title">${esc(domain)}</h1>
+      <p class="page-sub">همهٔ اشارات ${esc(domain)} در سراسر کتاب · ${fa(locked.length)} مطلب</p>
+      ${paywallLockHtml("متن کامل اشارات " + domain + "، منبع‌ها و لینک‌ها در بخش کامل است.")}
+      <ul class="locked-headings">${locked.slice(0, 60).map(({it, s}) => `
+        <li><span class="lock">✦</span><span>${esc(it.h || it.g || s.title)}<br>
+        <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span></span></li>`).join("")}</ul>`;
+    return;
+  }
   const items = [];
   CAT.testaments.forEach(t => t.books.forEach(b => b.stories.forEach(sm => {
     const s = storyData(sm.id);
@@ -1352,7 +1606,24 @@ function viewSearch(initial, restoreY) {
     const nq = norm(q);
     const titleHits = new Set(Object.values(storyMeta)
       .filter(m => norm(m.meta.title).includes(nq)).map(m => m.meta.id));
-    results.innerHTML = `<div class="loading">در حال جست‌وجو در متن…</div>`;
+    results.innerHTML = `<div class="loading">در حال جست‌وجو…</div>`;
+    await checkAccess();
+    if (!paywall.paid) {
+      const hits = Object.values(storyMeta).filter(m =>
+        norm(m.meta.title).includes(nq) || norm(m.meta.ex || "").includes(nq));
+      if (my !== seq) return;
+      results.innerHTML = (hits.length
+        ? `<p class="page-sub" style="margin-top:14px">${fa(hits.length)} داستان</p>` +
+          hits.slice(0, 80).map(m => `
+            <button class="result" data-go="#/s/${encodeURIComponent(m.meta.id)}">
+              <span class="r-title">${esc(m.meta.title)}</span><br>
+              <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)}${m.meta.ref ? " · " + esc(m.meta.ref) : ""}</span>
+              ${m.meta.ex ? `<span class="snippet">${esc(cleanSummary(m.meta.ex))}</span>` : ""}
+            </button>`).join("")
+        : `<div class="empty">برای «${esc(q)}» در عنوان و خلاصه‌ها چیزی پیدا نشد.</div>`)
+        + paywallLockHtml("جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.");
+      return;
+    }
     await loadAllData();
     if (my !== seq) return;
     const hits = [];
