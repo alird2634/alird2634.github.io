@@ -126,8 +126,9 @@ sup.fn a{color:var(--accent);padding:0 1px}
 .vl-head::after{background:linear-gradient(90deg,var(--border),transparent)}
 .vl-title{font-weight:800;font-size:15px;color:var(--accent);text-align:center}
 .vl-grid{display:grid;gap:6px 12px;align-items:stretch}
-.vl-name{font-weight:800;font-size:13px;color:var(--text);text-align:center;
+.vl-name{font-weight:800;font-size:12.5px;color:var(--text);text-align:center;
   padding-bottom:2px}
+.vl-none{display:flex;align-items:center;justify-content:center;color:var(--muted);min-height:30px}
 .verse-links a{display:flex;align-items:center;justify-content:center;
   border:1px solid var(--accent);color:var(--accent);border-radius:999px;
   min-height:30px;padding:2px 8px;font-size:12.5px;line-height:1.7;font-weight:700;
@@ -1502,13 +1503,13 @@ async function viewStory(id, tab, targetKey) {
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
     ${s.verses ? (s.verses.links ? `<section class="verses verse-links">
         <div class="vl-head"><span class="vl-title">${esc(s.verses.h)}</span></div>
-        <div class="vl-grid" style="grid-template-columns:repeat(${s.verses.links.length},1fr)">
-          ${s.verses.links.map(([name]) =>
-            `<div class="vl-name">${esc(name)}</div>`).join("")}
-          ${Array.from({length: Math.max(...s.verses.links.map(([, links]) => links.length))},
-            (_, r) => s.verses.links.map(([, links]) => links[r]
-              ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length > 1 ? esc(links[r][0]) : "خواندن آیات"}</a>`
-              : `<span></span>`).join("")).join("")}
+        <div class="vl-grid" style="grid-template-columns:repeat(3,1fr)">
+          ${[0,3].map(g => { const grp=s.verses.links.slice(g,g+3); if(!grp.length) return "";
+            return grp.map(([name]) => `<div class="vl-name">${esc(name)}</div>`).join("") +
+            Array.from({length: Math.max(1,...grp.map(([,l])=>l.length))}, (_,r) =>
+              grp.map(([,links]) => links[r]
+                ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length>1?esc(links[r][0]):"خواندن آیات"}</a>`
+                : `<span class="vl-none">—</span>`).join("")).join(""); }).join("")}
         </div>
       </section>`
       : `<details class="verses" open>
