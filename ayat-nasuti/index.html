@@ -71,8 +71,8 @@ img{max-width:100%}
 .testament-card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);
   background:var(--surface);text-align:right;padding:0;display:block;width:100%}
 .testament-card [data-cover]{display:block}
-.testament-card img{display:block;width:100%;aspect-ratio:1/0.92;object-fit:contain;object-position:center;background:#f3ead9}
-.testament-card .t-body{padding:12px 14px 14px;display:block}
+.testament-card img{display:block;width:100%;height:auto}
+.testament-card .t-body{padding:10px 14px 12px;display:block}
 .testament-card .t-name{font-size:22px;font-weight:900;display:block}
 .testament-card .t-meta{color:var(--muted);font-size:13px;line-height:1.8;display:block}
 .home-note{color:var(--muted);font-size:13.5px;text-align:center;margin:26px 10px 0;line-height:2}
@@ -190,7 +190,7 @@ details.item-d .tag{margin-inline-start:8px}
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script src="v2-catalog.js?v=20261227c"></script>
+<script src="v2-catalog.js?v=20261227d"></script>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -225,7 +225,7 @@ const scriptCache = {};
 function loadScript(src) {
   if (!scriptCache[src]) scriptCache[src] = new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = src + "?v=20261227c"; s.onload = res; s.onerror = () => rej(new Error(src));
+    s.src = src + "?v=20261227d"; s.onload = res; s.onerror = () => rej(new Error(src));
     document.head.appendChild(s);
   });
   return scriptCache[src];
