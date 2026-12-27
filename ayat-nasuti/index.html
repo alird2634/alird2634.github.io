@@ -71,7 +71,7 @@ function render(){
       const s=document.createElement('details');s.className='fiche';
       const sum=document.createElement('summary');
       const c=document.createElement('span');c.className='cat';c.textContent=f.category;sum.appendChild(c);
-      sum.appendChild(document.createTextNode(f.title));s.appendChild(sum);
+      const placement=/^(پس از|پیش از|بعد از|قبل از|در پایان|در آغاز|در ادامه|ذیل)\s/.test(f.title);sum.appendChild(document.createTextNode(placement?'':f.title));s.appendChild(sum);
       f.paragraphs.forEach(p=>{const el=document.createElement('p');el.textContent=p;s.appendChild(el);});
       body.appendChild(s);
     });
