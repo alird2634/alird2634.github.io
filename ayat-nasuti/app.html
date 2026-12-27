@@ -392,6 +392,76 @@ body{background:linear-gradient(180deg,var(--bg),var(--surface) 55%,var(--bg))}
 .refs-row .hl-mark{width:13px;height:13px}
 .home-links > .home-link:last-of-type{border-bottom:none}
 .hero-cap p{font-size:16px;line-height:1.85}
+
+/* گرمای صفحه‌های داخلی (خواست علی ۲۰۲۶-۱۲-۲۷): همان پالت گرم گشایش
+   (کرم، سفالی، طلایی ملایم، قهوه‌ای تیره) در فهرست کتاب‌ها و داستان‌ها،
+   صفحهٔ داستان و تب‌هایش، صفحه‌های فلسفه/ادبیات/هنر، جست‌وجو و
+   علاقه‌مندی‌ها؛ در حالت تیره هم گرم می‌ماند و خوانایی متن کم نمی‌شود.
+   پیش‌نمایش: preview-internal-story.png و preview-internal-list.png */
+:root{--surface-2:#f9ecd2;--accent-2:#c47a35;--warm-shadow:0 8px 22px rgba(122,74,32,.12)}
+html[data-theme="dark"]{--surface-2:#38261a;--accent-2:#e0aa5e;--warm-shadow:0 8px 22px rgba(0,0,0,.35)}
+::selection{background:var(--accent-soft)}
+.topbar{background:linear-gradient(180deg,var(--surface),var(--bg));
+  box-shadow:0 4px 16px rgba(122,74,32,.10)}
+.brand{color:var(--accent)}
+.topnav button.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff8ea;box-shadow:var(--warm-shadow)}
+.iconbtn{color:var(--accent)}
+.page-title,.story-head h1{color:var(--text)}
+.page-title::after,.story-head h1::after{content:"";display:block;width:56px;height:3px;
+  border-radius:2px;margin-top:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.story-ref{color:var(--muted)}
+.crumbs button,.backbtn{color:var(--accent)}
+.row,.result,.domain-item{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border-radius:16px;box-shadow:var(--warm-shadow)}
+.row:active,.result:active{border-color:var(--accent);background:var(--accent-soft)}
+.row .r-count{background:var(--accent-soft);border-radius:999px;padding:2px 12px}
+.badge{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.favbtn{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow)}
+.prose p a{color:var(--accent);border-bottom:1px solid var(--accent-soft)}
+.verses{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border-color:var(--border);box-shadow:var(--warm-shadow)}
+.verse-links a{background:var(--accent-soft)}
+.verse-links a:active{background:var(--accent);color:#fff8ea}
+.refs-title,.other-title{display:flex;align-items:center;gap:14px;color:var(--accent)}
+.refs-title::after,.other-title::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,var(--border),transparent)}
+.tabs{background:linear-gradient(180deg,var(--bg),var(--surface-2));
+  border:1px solid var(--border);border-radius:999px;padding:5px;box-shadow:var(--warm-shadow)}
+.tab{border:none;background:transparent;color:var(--muted)}
+.tab.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff8ea;box-shadow:var(--warm-shadow)}
+.item{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--border);border-radius:18px;padding:18px 18px 10px;
+  margin:14px 0;box-shadow:var(--warm-shadow)}
+.item:first-child{border-top:1px solid var(--border)}
+.item h3{color:var(--text)}
+.tag{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.subhead{color:var(--accent)}
+figure.art img{border:1px solid var(--border);box-shadow:var(--warm-shadow)}
+figure.art figcaption{color:var(--muted)}
+.art-link,.work,.more-reading{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow)}
+.more-reading{border-inline-start:3px solid var(--accent)}
+.listen{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff8ea}
+.listen.alt{background:var(--accent-soft)}
+.mini-btn{background:var(--surface);color:var(--muted)}
+.mini-btn:active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--border);border-radius:16px;padding:2px 16px;margin:10px 0;
+  box-shadow:var(--warm-shadow)}
+.prevnext button{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow)}
+.prevnext button:active{border-color:var(--accent)}
+.searchbox{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow)}
+.searchbox:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.morebtn{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff8ea;
+  box-shadow:var(--warm-shadow)}
+.section-title{color:var(--accent)}
+.empty,.loading{color:var(--muted)}
 </style>
 </head>
 <body>
