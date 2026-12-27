@@ -72,7 +72,7 @@ function render(){
       const sum=document.createElement('summary');
       const c=document.createElement('span');c.className='cat';c.textContent=f.category;sum.appendChild(c);
       const placement=/^(پس از|پیش از|بعد از|قبل از|در پایان|در آغاز|در ادامه|ذیل)\s/.test(f.title);sum.appendChild(document.createTextNode(placement?'':f.title));s.appendChild(sum);
-      f.paragraphs.forEach(p=>{const el=document.createElement('p');el.textContent=p;s.appendChild(el);});
+      f.paragraphs.forEach(p=>{const el=document.createElement('p');p.split(/(https?:\/\/[^\s)]+)/g).forEach(part=>{if(/^https?:\/\//.test(part)){const a=document.createElement('a');a.href=part;a.target='_blank';a.rel='noopener';a.textContent=part;a.dir='ltr';a.style.wordBreak='break-all';el.appendChild(a);}else el.appendChild(document.createTextNode(part));});s.appendChild(el);});
       body.appendChild(s);
     });
     d.querySelector('.fav').onclick=ev=>{ev.stopPropagation();favs.has(e.code)?favs.delete(e.code):favs.add(e.code);localStorage.setItem('ayat-favs',JSON.stringify([...favs]));render();};
