@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--text);
 a{color:var(--accent);text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 img{max-width:100%}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(72px + env(safe-area-inset-bottom,0px))}
 .topbar{position:sticky;top:0;z-index:40;background:var(--bg);
   border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
 .topbar-in{max-width:760px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:6px}
@@ -70,6 +70,7 @@ img{max-width:100%}
 .testaments{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .testament-card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);
   background:var(--surface);text-align:right;padding:0;display:block;width:100%}
+.testament-card [data-cover]{display:block}
 .testament-card img{display:block;width:100%;aspect-ratio:1/0.92;object-fit:contain;object-position:center;background:#f3ead9}
 .testament-card .t-body{padding:12px 14px 14px;display:block}
 .testament-card .t-name{font-size:22px;font-weight:900;display:block}
@@ -189,7 +190,7 @@ details.item-d .tag{margin-inline-start:8px}
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script src="v2-catalog.js"></script>
+<script src="v2-catalog.js?v=20261227c"></script>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -199,6 +200,12 @@ const isDark = tg ? tg.colorScheme === "dark"
 if (isDark) document.documentElement.dataset.theme = "dark";
 
 const CAT = window.CATALOG;
+if (!CAT) {
+  document.getElementById("app").innerHTML =
+    '<div class="empty">بارگذاری انجام نشد.<br><button class="morebtn" ' +
+    'onclick="location.replace(location.pathname + \'?v=\' + Date.now())">تلاش دوباره</button></div>';
+  throw new Error("catalog missing");
+}
 const DOMAINS = ["فلسفه", "ادبیات", "هنر"];
 const fa = n => Number(n).toLocaleString("fa-IR");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
@@ -218,7 +225,7 @@ const scriptCache = {};
 function loadScript(src) {
   if (!scriptCache[src]) scriptCache[src] = new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = src; s.onload = res; s.onerror = () => rej(new Error(src));
+    s.src = src + "?v=20261227c"; s.onload = res; s.onerror = () => rej(new Error(src));
     document.head.appendChild(s);
   });
   return scriptCache[src];
@@ -403,7 +410,7 @@ async function viewHome() {
       </button>`).join("")}
     </div>
     <div class="testaments" style="margin-top:26px">${testamentCards}</div>`;
-  await loadImgPack(0);
+  try { await loadImgPack(0); } catch (e) { return; }
   app.querySelectorAll("[data-cover]").forEach(span => {
     const src = window.IMG_PACKS[0][span.dataset.cover];
     if (src) span.innerHTML = `<img src="${src}" alt="">`;
