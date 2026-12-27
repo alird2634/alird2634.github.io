@@ -282,20 +282,26 @@ function openLightbox(src, caption) {
 }
 
 function linkify(html) {
-  return html.replace(/https?:\/\/[^\s<»«)]+/g, u => {
-    const clean = u.replace(/[.,;:]+$/, "");
+  return html.replace(/https?:\/\/[^\s<»«)"']+/g, u => {
+    const clean = u.replace(/(?:[.,;:\]]|&quot;|&#39;)+$/, "");
     return `<a href="${clean}" target="_blank" rel="noopener" dir="ltr">${clean}</a>` +
       u.slice(clean.length);
   });
 }
 function paraHtml(b) {
-  let html = esc(b.x);
-  (b.l || []).forEach(([text, url]) => {
-    const t = esc(text);
-    if (t.trim() && html.includes(t))
-      html = html.replace(t, `<a href="${esc(url)}" target="_blank" rel="noopener">${t}</a>`);
+  // پیوندهای آماده اول با جای‌نگهدار کنار گذاشته می‌شوند تا لینک‌ساز خودکار
+  // روی نشانی داخل تگ <a> دوباره کار نکند و تکه‌کد در متن دیده نشود.
+  const anchors = [];
+  let text = b.x || "";
+  (b.l || []).forEach(([t, url]) => {
+    if (t && t.trim() && text.includes(t)) {
+      const ph = "\u0001" + anchors.length + "\u0002";
+      anchors.push(`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`);
+      text = text.replace(t, ph);
+    }
   });
-  html = linkify(html);
+  let html = linkify(esc(text));
+  anchors.forEach((a, i) => { html = html.replace("\u0001" + i + "\u0002", a); });
   if (b.fn) html += b.fn.map(id =>
     `<sup class="fn"><a href="#note-${esc(id)}" data-note="${esc(id)}">${fa(id)}</a></sup>`).join("");
   return `<p>${html}</p>`;
@@ -318,11 +324,11 @@ function itemHtml(it) {
   return `<article class="item">
     ${it.g ? `<span class="tag">${esc(it.g)}</span>` : ""}
     ${it.h ? `<h3>${esc(it.h)}</h3>` : ""}
-    <div class="prose">${blocksHtml(it.b)}</div></article>`;
+    <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}</article>`;
 }
-function musicHtml(works) {
+function musicHtml(works, heading) {
   if (!works || !works.length) return "";
-  return `<div class="music"><div class="subhead">موسیقی</div>` + works.map(w => `
+  return `<div class="music">${heading ? `<div class="subhead">موسیقی</div>` : ""}` + works.map(w => `
     <div class="work">
       <div class="w-title" dir="auto">${esc(w.composer)} — ${esc(w.title)}</div>
       ${w.performers ? `<div class="w-meta" dir="auto">${esc(w.performers)}</div>` : ""}
@@ -478,7 +484,7 @@ async function viewStory(id, tab) {
     ${tabs.length ? `<h2 class="refs-title">اشارات و ارجاعات</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
-          <span class="n">${fa(s.tabs[d].length + (d === "هنر" ? s.music.length : 0))}</span></button>`).join("")}
+          <span class="n">${fa(s.tabs[d].length)}</span></button>`).join("")}
       </div><div id="tabpanel"></div>` : ""}
     ${s.other.length ? `<h2 class="other-title">تفسیر و خوانش‌های دیگر</h2>
       <div>${s.other.map(it => `
@@ -500,9 +506,7 @@ async function viewStory(id, tab) {
   const panel = document.getElementById("tabpanel");
   function renderTab() {
     if (!panel) return;
-    panel.innerHTML =
-      (currentTab === "هنر" ? musicHtml(s.music) : "") +
-      s.tabs[currentTab].map(itemHtml).join("");
+    panel.innerHTML = s.tabs[currentTab].map(itemHtml).join("");
     observeImages(panel);
     app.querySelectorAll("[data-tab]").forEach(b =>
       b.classList.toggle("on", b.dataset.tab === currentTab));
@@ -526,7 +530,6 @@ async function viewDomain(domain) {
     const s = storyData(sm.id);
     if (!s) return;
     s.tabs[domain].forEach(it => items.push({it, s}));
-    if (domain === "هنر" && s.music.length) items.push({music: s.music, s});
   })));
   domainShown = 0;
   app.innerHTML = `
@@ -540,13 +543,13 @@ async function viewDomain(domain) {
   function renderMore() {
     const slice = items.slice(domainShown, domainShown + 50);
     domainShown += slice.length;
-    list.insertAdjacentHTML("beforeend", slice.map(({it, music, s}) => `
+    list.insertAdjacentHTML("beforeend", slice.map(({it, s}) => `
       <details class="domain-item">
         <summary>
-          <span class="di-title">${esc(music ? "موسیقی" : (it.h || it.g || s.title))}</span><br>
+          <span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
-        ${music ? musicHtml(music) : `<div class="prose">${blocksHtml(it.b)}</div>`}
+        <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">رفتن به داستان «${esc(s.title)}»</button></p>
       </details>`).join(""));
     observeImages(list);
