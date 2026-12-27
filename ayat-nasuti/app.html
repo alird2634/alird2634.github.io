@@ -504,6 +504,10 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 .locked-headings .lock{color:var(--accent);font-size:12px}
 .paywall-plans{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .paywall-buy-yearly{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.free-quota{margin:16px 0 4px;padding:10px 14px;text-align:center;
+  font-family:var(--font-text,FaDigits,Vazirmatn,Tahoma,sans-serif);
+  font-size:14px;line-height:1.9;color:var(--accent);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:999px}
 
 </style>
 </head>
@@ -671,6 +675,8 @@ async function loadAllData(onProgress) {
   return loadAllFreeData(onProgress);
 }
 function storyData(id) {
+  if (window.FULL_STORIES && window.FULL_STORIES[id])
+    return window.FULL_STORIES[id];
   for (const n in (window.STORY_PACKS || {}))
     if (window.STORY_PACKS[n][id]) return window.STORY_PACKS[n][id];
   return null;
@@ -681,10 +687,12 @@ function storyData(id) {
 const PAYWALL_API = String(window.AYAT_PAYWALL_API || "").replace(/\/$/, "");
 const PAYWALL_PLANS = { monthly: 50, yearly: 400 };
 
+const FREE_MONTHLY_LIMIT = 5;
 const paywall = {
   checked: false,
   paid: false,
   owner: false,
+  freeQuota: null,
   checking: null,
 };
 
@@ -720,10 +728,12 @@ async function checkAccess(force) {
         { initData: paywallInitData() });
       paywall.paid = Boolean(data.paid);
       paywall.owner = Boolean(data.owner);
+      paywall.freeQuota = data.freeQuota || null;
     } catch (e) {
       // بیرون تلگرام یا قطع شبکه: فقط بخش رایگان دیده می‌شود.
       paywall.paid = false;
       paywall.owner = false;
+      paywall.freeQuota = null;
     }
     paywall.checked = true;
     paywall.checking = null;
@@ -740,6 +750,32 @@ async function loadFullPack(n) {
   const data = await paywallPost("/api/data",
     { initData: paywallInitData(), pack: n });
   window.STORY_PACKS[n] = data;
+}
+
+// یک مدخل کامل برای کاربر رایگان: Worker سهمیهٔ ماهانهٔ همین اکانت را
+// سمت سرور می‌شمارد و فقط همان مدخل را می‌دهد، نه بستهٔ چند داستان را.
+async function loadQuotaStory(id, pack) {
+  window.FULL_STORIES = window.FULL_STORIES || {};
+  if (window.FULL_STORIES[id]) return window.FULL_STORIES[id];
+  const data = await paywallPost("/api/story",
+    { initData: paywallInitData(), pack, storyId: id });
+  if (data.freeQuota) paywall.freeQuota = data.freeQuota;
+  window.FULL_STORIES[id] = data.story;
+  return data.story;
+}
+
+function freeQuotaText(openedHere) {
+  const q = paywall.freeQuota;
+  if (!q) return `هر ماه ${fa(FREE_MONTHLY_LIMIT)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`;
+  if (q.remaining > 0)
+    return `این ماه ${fa(q.remaining)} مدخل رایگان دیگر داری.`;
+  return openedHere
+    ? `سهمیهٔ ${fa(q.limit)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند.`
+    : `سهمیهٔ ${fa(q.limit)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(q.limit)} مدخل تازه رایگان داری.`;
+}
+function freeQuotaBannerHtml(openedHere) {
+  if (paywall.paid) return "";
+  return `<div class="free-quota">${esc(freeQuotaText(openedHere))}</div>`;
 }
 
 async function loadAllFullData(onProgress) {
@@ -800,7 +836,7 @@ function paywallLockHtml(context) {
     <div class="paywall-mark" aria-hidden="true">✦</div>
     <h2>متن کامل و لینک‌ها</h2>
     <p>${esc(context || "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.")}</p>
-    <p class="paywall-note">پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.</p>
+    <p class="paywall-note">${esc(freeQuotaText(false))} پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.</p>
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">
         اشتراک ماهانهٔ ${fa(PAYWALL_PLANS.monthly)} ستاره</button>
@@ -1393,6 +1429,7 @@ async function viewStoryFree(id, m) {
       <figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}">
         <div class="ph">در حال بارگذاری تصویر…</div>
         ${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("")}
+    ${freeQuotaBannerHtml(false)}
     <h2 class="refs-title">اشارات و ارجاعات</h2>
     ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
@@ -1411,9 +1448,21 @@ async function viewStory(id, tab, targetKey) {
   if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   app.innerHTML = `<div class="loading">در حال بارگذاری داستان…</div>`;
   await checkAccess();
-  if (!paywall.paid) return viewStoryFree(id, m);
-  await loadFullPack(m.meta.pack);
-  const s = storyData(id);
+  let s = null, openedWithQuota = false;
+  if (paywall.paid) {
+    await loadFullPack(m.meta.pack);
+    s = storyData(id);
+  } else if (paywallInitData()) {
+    try {
+      s = await loadQuotaStory(id, m.meta.pack);
+      openedWithQuota = true;
+    } catch (e) {
+      if (e.data && e.data.freeQuota) paywall.freeQuota = e.data.freeQuota;
+      return viewStoryFree(id, m);
+    }
+  } else {
+    return viewStoryFree(id, m);
+  }
   if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
@@ -1441,6 +1490,7 @@ async function viewStory(id, tab, targetKey) {
           <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> علاقه‌مندی</button>
       </div>
     </div>
+    ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
     ${s.verses ? (s.verses.links ? `<section class="verses verse-links">
         <div class="vl-head"><span class="vl-title">${esc(s.verses.h)}</span></div>
