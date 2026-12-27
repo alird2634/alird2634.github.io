@@ -480,18 +480,19 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 .empty,.loading{color:var(--muted)}
 /* آیات ناسوتی — کارت قفل دسترسی، هماهنگ با پالت گرم برنامه. */
 .paywall-lock{
+  font-family:var(--font-text,FaDigits,Vazirmatn,Tahoma,sans-serif);
   margin:22px 0 8px;padding:22px 18px;text-align:center;
   background:linear-gradient(180deg,var(--surface),var(--surface-2));
   border:1px solid var(--border);border-radius:18px;
   box-shadow:0 8px 24px rgba(90,58,32,.10)}
 .paywall-mark{color:var(--accent);font-size:22px;line-height:1}
-.paywall-lock h2{margin:8px 0 6px;font-size:20px;color:var(--text)}
+.paywall-lock h2{font-family:var(--font-head,FaDigits,"Noto Naskh Arabic",Vazirmatn,Tahoma,serif);margin:8px 0 6px;font-size:20px;color:var(--text)}
 .paywall-lock p{margin:0 auto;max-width:430px;color:var(--muted);
   font-size:14.5px;line-height:1.9}
 .paywall-lock .paywall-note{margin-top:6px;font-size:13px}
 .paywall-buy{
   margin-top:16px;border:none;border-radius:999px;cursor:pointer;
-  padding:12px 24px;font:inherit;font-weight:900;font-size:15.5px;
+  padding:12px 24px;font-family:var(--font-text,FaDigits,Vazirmatn,Tahoma,sans-serif);font-weight:900;font-size:15.5px;
   color:var(--on-accent,#fff8ec);background:var(--accent);
   box-shadow:0 6px 18px rgba(160,84,44,.28)}
 .paywall-buy:active{transform:translateY(1px)}
@@ -502,7 +503,7 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
   border-top:1px solid var(--border);color:var(--muted);font-size:14.5px}
 .locked-headings .lock{color:var(--accent);font-size:12px}
 .paywall-plans{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.paywall-buy-lifetime{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.paywall-buy-yearly{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
 
 </style>
 </head>
@@ -678,7 +679,7 @@ function storyData(id) {
 "use strict";
 
 const PAYWALL_API = String(window.AYAT_PAYWALL_API || "").replace(/\/$/, "");
-const PAYWALL_PLANS = { monthly: 50, lifetime: 400 };
+const PAYWALL_PLANS = { monthly: 50, yearly: 400 };
 
 const paywall = {
   checked: false,
@@ -762,7 +763,7 @@ async function buyFullAccess(plan) {
   let invoice;
   try {
     invoice = await paywallPost("/api/invoice",
-      { initData: paywallInitData(), plan: plan || "lifetime" });
+      { initData: paywallInitData(), plan: plan || "yearly" });
   } catch (e) {
     toast("ساخت صورت‌حساب انجام نشد؛ دوباره تلاش کنید.");
     return;
@@ -803,8 +804,8 @@ function paywallLockHtml(context) {
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">
         اشتراک ماهانهٔ ${fa(PAYWALL_PLANS.monthly)} ستاره</button>
-      <button class="paywall-buy paywall-buy-lifetime" data-buy-full="lifetime">
-        دسترسی همیشگی با ${fa(PAYWALL_PLANS.lifetime)} ستاره</button>
+      <button class="paywall-buy paywall-buy-yearly" data-buy-full="yearly">
+        دسترسی سالانه با ${fa(PAYWALL_PLANS.yearly)} ستاره</button>
     </div>
   </section>`;
 }
