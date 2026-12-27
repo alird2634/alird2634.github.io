@@ -236,13 +236,13 @@ details.item-d .tag{margin-inline-start:8px}
 .today-head h2{font-size:27px;font-weight:900;margin:0;line-height:1.5}
 .today-head span{color:var(--muted);font-size:13.5px}
 .verse-card{position:relative;border-radius:24px;overflow:hidden;cursor:pointer;
-  min-height:288px;margin-top:14px;background:#241a10;color:#fff;
+  min-height:288px;margin-top:14px;background:#5a3a20;color:#fff;
   box-shadow:0 14px 34px rgba(60,44,18,.16)}
 .verse-card figure{position:absolute;inset:0;margin:0}
 .verse-card figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.verse-card .ph{position:absolute;inset:0;background:linear-gradient(160deg,#4a3a20,#241a10)}
+.verse-card .ph{position:absolute;inset:0;background:linear-gradient(160deg,#9a6a3a,#5a3a20)}
 .verse-card::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(to top,rgba(16,11,5,.92) 0%,rgba(16,11,5,.60) 52%,rgba(16,11,5,.28) 100%)}
+  background:linear-gradient(to top,rgba(24,15,7,.82) 0%,rgba(24,15,7,.38) 48%,rgba(24,15,7,.05) 100%)}
 .verse-in{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;
   min-height:288px;padding:22px 24px 20px}
 .verse-kicker{font-size:13px;font-weight:800;letter-spacing:.04em;color:#e9d9ae}
@@ -339,12 +339,12 @@ details.item-d .tag{margin-inline-start:8px}
 bdi.num{unicode-bidi:isolate}
 /* کارت‌های امروز: فقط خود نقاشی جدی پس‌زمینه است، بدون قاب پوستر */
 .yv-card{position:relative;overflow:hidden;padding:0;min-height:190px;color:#fff;
-  background:#241a10;border:none}
+  background:#5a3a20;border:none}
 .yv-card .yv-thumb{position:absolute;inset:0;width:100%;flex:none}
 .yv-card .yv-thumb img,.yv-card .yv-thumb .ph{width:100%;height:100%;min-height:190px;
   border-radius:0;object-fit:cover}
 .yv-card::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(to top,rgba(16,11,5,.92) 0%,rgba(16,11,5,.62) 55%,rgba(16,11,5,.25) 100%)}
+  background:linear-gradient(to top,rgba(24,15,7,.82) 0%,rgba(24,15,7,.38) 48%,rgba(24,15,7,.05) 100%)}
 .yv-card .yv-main{position:relative;z-index:2;padding:18px 20px 16px;justify-content:flex-end;
   min-height:190px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .yv-card .daily-kicker{color:#e9d9ae}
@@ -576,6 +576,24 @@ const loadDataPack = n => (window.STORY_PACKS && window.STORY_PACKS[n])
   ? Promise.resolve() : loadScript(`v2-data-${n}.js`);
 const loadImgPack = n => (window.IMG_PACKS && window.IMG_PACKS[n])
   ? Promise.resolve() : loadScript(`v2-img-${n}.js`);
+const loadTodayImgPack = n => (window.TODAY_IMG_PACKS && window.TODAY_IMG_PACKS[n])
+  ? Promise.resolve() : loadScript(`v2-today-img-${n}.js`);
+async function fillTodayImage(fig) {
+  if (fig.dataset.filled) return;
+  fig.dataset.filled = "1";
+  const id = fig.dataset.todayImg;
+  const pack = (CAT.todayImgPack || {})[id];
+  if (pack === undefined) return;
+  try {
+    await loadTodayImgPack(pack);
+    const src = window.TODAY_IMG_PACKS[pack][id];
+    if (!src) return;
+    const img = document.createElement("img");
+    img.loading = "eager"; img.src = src; img.alt = fig.dataset.caption || "";
+    const ph = fig.querySelector(".ph");
+    if (ph) ph.replaceWith(img); else fig.prepend(img);
+  } catch (e) {}
+}
 async function loadAllData(onProgress) {
   const nums = Array.from({length: CAT.dataPacks}, (_, i) => i + 1)
     .filter(n => !(window.STORY_PACKS && window.STORY_PACKS[n]));
@@ -864,9 +882,18 @@ async function viewHome() {
   // نیاید؛ فقط نقاشی جدی. پوسترها از زیرنویسشان شناخته می‌شوند.
   const FILM_POSTER = /پوستر|فیلم|وِجی|کارتون|کازان|مالیک|تارکوفسکی|دمیل|پازولینی|اسکورسیزی|برگمان|رکس اینگرام/;
   const arts = (CAT.artworks || []).filter(a => storyMeta[a.story] && !a.poster && !FILM_POSTER.test(a.c || ""));
-  const embeddedArts = arts.filter(a => CAT.imgPack[a.id] !== undefined);
+  // علت سیاهی کارت‌ها (۲۰۲۶-۱۲-۲۷): بعد از لینک‌کردن تصاویر باکیفیت فقط
+  // ۶ اثر تصویر جاسازی‌شده داشتند و چرخهٔ امروز فقط همان‌ها بود؛ مینیاتورهای
+  // تیره زیر پوشش سنگین سیاه دیده می‌شدند. حالا اثر لینک‌دار با بندانگشتی
+  // Wikimedia Commons پس‌زمینهٔ کارت می‌شود و پوشش هم سبک است.
+  const artThumbUrl = a => {
+    const m = a && a.url && a.url.match(/\/wiki\/File:(.+)$/);
+    return m ? "https://commons.wikimedia.org/wiki/Special:FilePath/" + m[1] + "?width=900" : null;
+  };
+  const displayArts = arts.filter(a => (CAT.todayImgPack || {})[a.id] !== undefined
+    || CAT.imgPack[a.id] !== undefined || artThumbUrl(a));
   const artsByStory = new Map();
-  embeddedArts.forEach(a => {
+  displayArts.forEach(a => {
     if (!artsByStory.has(a.story)) artsByStory.set(a.story, []);
     artsByStory.get(a.story).push(a);
   });
@@ -877,7 +904,7 @@ async function viewHome() {
   const storyPool = allStories.filter(s => artsByStory.has(s.meta.id));
   const daily = storyPool.length ? storyPool[day % storyPool.length] : null;
   const dailyArt = daily ? pickArt(daily.meta.id) : null;
-  const art = embeddedArts.length ? embeddedArts[(day * 11 + 5) % embeddedArts.length] : null;
+  const art = displayArts.length ? displayArts[(day * 11 + 5) % displayArts.length] : null;
   const artStory = art ? storyMeta[art.story] : null;
   // «آیهٔ روز» با الهام از کارت Verse of the Day یوورژن؛ آیه از متن آیات
   // خود کتاب است (v2-daily.js) و کلیکش به داستان همان آیه می‌رود.
@@ -889,10 +916,19 @@ async function viewHome() {
   } catch (e) {}
   const verseStory = verse ? storyMeta[verse.story] : null;
   const verseArt = verse ? pickArt(verse.story) : null;
-  const thumbHtml = (a, storyId, fallback) => a && CAT.imgPack[a.id] !== undefined
-    ? `<figure class="yv-thumb" data-img="${esc(a.id)}" data-caption="${esc(a.c)}"
-         data-go-story="${esc(storyId)}"><div class="ph"></div></figure>`
-    : `<figure class="yv-thumb"><div class="ph">${esc(fallback || "آ")}</div></figure>`;
+  const thumbHtml = (a, storyId, fallback, cls) => {
+    cls = cls === undefined ? "yv-thumb" : cls;
+    if (a && (CAT.todayImgPack || {})[a.id] !== undefined)
+      return `<figure class="${cls}" data-today-img="${esc(a.id)}"
+        data-caption="${esc(a.c || "")}"><div class="ph"></div></figure>`;
+    const thumb = artThumbUrl(a);
+    if (thumb) return `<figure class="${cls}"><img src="${esc(thumb)}"
+      alt="${esc(a.c || "")}" loading="eager"></figure>`;
+    if (a && CAT.imgPack[a.id] !== undefined)
+      return `<figure class="${cls}" data-img="${esc(a.id)}" data-caption="${esc(a.c)}"
+         data-go-story="${esc(storyId)}"><div class="ph"></div></figure>`;
+    return `<figure class="${cls}"><div class="ph">${esc(fallback || "آ")}</div></figure>`;
+  };
   let todayLabel = "";
   try {
     todayLabel = new Intl.DateTimeFormat("fa-IR", {timeZone: "Asia/Tehran",
@@ -927,10 +963,7 @@ async function viewHome() {
     <div class="today-head"><h2>امروز</h2>${todayLabel ? `<span>${esc(todayLabel)}</span>` : ""}</div>
     ${verse && verseStory ? `<section class="daily">
       <div class="verse-card" data-go="#/s/${encodeURIComponent(verse.story)}" role="button" tabindex="0">
-        ${verseArt && CAT.imgPack[verseArt.id] !== undefined
-          ? `<figure data-img="${esc(verseArt.id)}" data-caption="${esc(verseArt.c)}"
-               data-go-story="${esc(verse.story)}"><div class="ph"></div></figure>`
-          : `<figure><div class="ph"></div></figure>`}
+        ${thumbHtml(verseArt, verse.story, "", "")}
         <div class="verse-in">
           <div class="verse-kicker">آیهٔ روز</div>
           <div class="verse-ref"><bdi class="num">${esc(verse.ref)}</bdi></div>
@@ -968,6 +1001,9 @@ async function viewHome() {
       </button></section>` : ""}
 `;
   observeImages(app);
+  app.querySelectorAll(".verse-card figure[data-img], .yv-card figure[data-img]")
+    .forEach(f => fillImage(f));
+  app.querySelectorAll("figure[data-today-img]").forEach(f => fillTodayImage(f));
   const copyVerseBtn = app.querySelector("[data-copy-verse]");
   if (copyVerseBtn && verse) copyVerseBtn.onclick = async e => {
     e.stopPropagation();
