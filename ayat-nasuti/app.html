@@ -351,6 +351,47 @@ bdi.num{unicode-bidi:isolate}
 .yv-card .daily-meta,.yv-card .yv-cap,.yv-card .yv-ex{color:rgba(255,255,255,.82)}
 .yv-card .yv-btn span{background:rgba(255,255,255,.16);color:#fff;
   border:1px solid rgba(255,255,255,.5)}
+
+/* گشایش گرم (خواست علی ۲۰۲۶-۱۲-۲۷): شماره‌های کنار عنوان‌های اصلی حذف شدند؛
+   زیر عهد عتیق و عهد جدید عنوان بدون لینک «ارجاعات» می‌آید و فلسفه، ادبیات
+   و هنر افقی کنار هم‌اند؛ رنگ‌ها گرم و هماهنگ با گوگن‌اند (کرم، سفالی،
+   طلایی ملایم، قهوه‌ای تیره) و در حالت تیره هم گرم می‌مانند؛ نشانهٔ کنار
+   لینک‌ها کتابِ بازِ کوچک SVG است، نه لوزی. پیش‌نمایش: home-preview-warm.png */
+:root{
+  --bg:#f5e9d3; --surface:#fff8ea; --text:#38271a; --muted:#8a6f52;
+  --accent:#a85b2a; --accent-soft:rgba(168,91,42,.12);
+  --border:rgba(150,102,58,.32); --hero-shade:rgba(43,26,12,.74);
+}
+html[data-theme="dark"]{
+  --bg:#211610; --surface:#2e1f15; --text:#f3e5cf; --muted:#c2a37e;
+  --accent:#d99a4e; --accent-soft:rgba(217,154,78,.16);
+  --border:rgba(199,150,92,.34);
+}
+body{background:linear-gradient(180deg,var(--bg),var(--surface) 55%,var(--bg))}
+.home-links{background:linear-gradient(180deg,var(--surface),var(--bg));
+  box-shadow:0 12px 30px rgba(122,74,32,.14)}
+.home-link{gap:10px}
+.home-link .hl-name{font-size:30px}
+.hl-mark{flex:none;align-self:center;width:18px;height:18px;color:var(--accent);
+  border:none;transform:none;
+  fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;
+  stroke-linejoin:round;opacity:.9;transition:transform .15s,opacity .15s}
+.home-link:active .hl-mark{transform:translateY(-1px) scale(1.12);opacity:1}
+.continue-card:active .hl-mark{background:none}
+.refs-head{display:flex;align-items:center;gap:14px;margin:20px 4px 4px;
+  color:var(--accent)}
+.refs-head::before,.refs-head::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.refs-head span{font-family:var(--font-head);font-size:23px;font-weight:900;
+  line-height:1.5}
+.refs-row{display:flex}
+.refs-row .home-link{flex:1;flex-direction:column;align-items:center;gap:2px;
+  padding:12px 4px 14px;border-bottom:none;text-align:center}
+.refs-row .home-link + .home-link{border-inline-start:1px solid var(--border)}
+.refs-row .hl-name{flex:none;font-size:23px}
+.refs-row .hl-mark{width:13px;height:13px}
+.home-links > .home-link:last-of-type{border-bottom:none}
+.hero-cap p{font-size:16px;line-height:1.85}
 </style>
 </head>
 <body>
@@ -733,13 +774,17 @@ function tehranDayIndex() {
 const allStories = [];
 CAT.testaments.forEach(t => t.books.forEach(b => b.stories.forEach(s =>
   allStories.push({meta: s, testament: t.name, book: b.name}))));
-const FA_NUM = ["۱", "۲", "۳", "۴", "۵"];
+const MARK = `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C9.6 3.8 5.9 3.3 2.7 4.1v15.1c3.2-.8 6.9-.3 9.3 1.3 2.4-1.6 6.1-2.1 9.3-1.3V4.1c-3.2-.8-6.9-.3-9.3 1.3Z" fill="currentColor" fill-opacity=".5" stroke="none"/><path d="M12 6.7C9.9 5.2 6.5 4.8 4 5.4v12.9c2.5-.6 5.9-.2 8 1.3 2.1-1.5 5.5-1.9 8-1.3V5.4c-2.5-.6-5.9-.2-8 1.3Z" fill="#fff6e1" stroke="none"/><path d="M12 6.7v12.9M4 18.3c2.5-.6 5.9-.2 8 1.3 2.1-1.5 5.5-1.9 8-1.3" fill="none"/><path d="M5.7 8.4c1.7-.4 3.4-.2 4.8.6M5.7 11.1c1.7-.4 3.4-.2 4.8.6M5.7 13.8c1.7-.4 3.4-.2 4.8.6M13.5 9c1.4-.8 3.1-1 4.8-.6M13.5 11.7c1.4-.8 3.1-1 4.8-.6M13.5 14.4c1.4-.8 3.1-1 4.8-.6" fill="none" stroke-width="1" opacity=".65"/></svg>`;
+
+/* نشان‌های ریز ارجاعات (خواست علی ۲۰۲۶-۱۲-۲۷): برای فلسفه، ادبیات و هنر
+   نشان مناسب خودشان، ریزتر از کتاب باز عهد عتیق/جدید و هم‌سبک با آن. */
+const DOMAIN_MARKS = {
+  "فلسفه": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.2h16M5.6 6.4h12.8M4 19.8h16M5.6 17.6h12.8" fill="none"/><path d="M7.4 6.4v11.2M10.4 6.4v11.2M13.6 6.4v11.2M16.6 6.4v11.2" fill="none" stroke-width="1.1" opacity=".75"/></svg>`,
+  "ادبیات": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 3.4C14 4.2 8.6 8.6 6.2 14.6c-.8 2-1.2 4.2-1.3 6.4 2.2-.1 4.4-.5 6.4-1.3 6-2.4 10.4-7.8 11.2-13.4-.9-1-1.9-2-2.9-2.9Z" fill="currentColor" fill-opacity=".28"/><path d="M5 20.8C8.4 14.6 13.4 9.6 19.4 5M9.4 15.8c1.8.2 3.6 0 5.2-.7M12.4 12c1.7.1 3.4-.2 4.9-.9" fill="none" stroke-width="1.1"/></svg>`,
+  "هنر": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.5 0 2-1 1.6-2-.3-.9.4-1.8 1.5-1.8h1.2a4.4 4.4 0 0 0 4.4-4.4C20.7 7.4 16.8 3.6 12 3.6Z" fill="currentColor" fill-opacity=".28"/><circle cx="8" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.2" r="1.5" fill="currentColor" fill-opacity=".65" stroke="none"/><circle cx="16.2" cy="10" r="1.5" fill="currentColor" fill-opacity=".45" stroke="none"/><circle cx="8.6" cy="14.6" r="1.7" fill="#fff6e1"/></svg>`
+};
 
 async function viewHome() {
-  const entries = [
-    ...CAT.testaments.map((t, ti) => ({label: t.name, go: `#/t/${ti}`})),
-    ...DOMAINS.map(d => ({label: d, go: `#/d/${encodeURIComponent(d)}`}))
-  ];
   const day = tehranDayIndex();
   // قاعدهٔ علی (۲۰۲۶-۱۲-۲۷): تصویر هر کارت «امروز» باید نقاشیِ خود همان
   // داستان باشد، نه تصویر نامرتبط یا گوگن گشایش. پس چرخش «داستان امروز» و
@@ -797,13 +842,17 @@ async function viewHome() {
           <span class="daily-kicker">ادامهٔ خواندن</span>
           <span class="daily-title" style="display:block">${esc(last.title)}</span>
           <span class="daily-meta">${esc(last.testament)} · ${esc(last.book)}</span>
-        </span><span class="hl-mark" aria-hidden="true"></span>
+        </span>${MARK}
       </button></div>` : ""}
-    <nav class="home-links">${entries.map((e, i) =>
-      `<button class="home-link ${i >= CAT.testaments.length ? "domain" : ""} ${i === CAT.testaments.length ? "group-start" : ""}" data-go="${e.go}">
-        <span class="hl-num">${FA_NUM[i]}</span>
-        <span class="hl-name">${esc(e.label)}</span>
-        <span class="hl-mark" aria-hidden="true"></span></button>`).join("")}
+    <nav class="home-links">
+      ${CAT.testaments.map((t, ti) =>
+        `<button class="home-link" data-go="#/t/${ti}">
+          <span class="hl-name">${esc(t.name)}</span>${MARK}</button>`).join("")}
+      <div class="refs-head" aria-hidden="true"><span>ارجاعات</span></div>
+      <div class="refs-row">${DOMAINS.map(d =>
+        `<button class="home-link domain" data-go="#/d/${encodeURIComponent(d)}">
+          <span class="hl-name">${esc(d)}</span>${DOMAIN_MARKS[d] || MARK}</button>`).join("")}
+      </div>
     </nav>
     <div class="today-head"><h2>امروز</h2>${todayLabel ? `<span>${esc(todayLabel)}</span>` : ""}</div>
     ${verse && verseStory ? `<section class="daily">
