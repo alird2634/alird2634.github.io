@@ -164,6 +164,14 @@ figure.scan img{border:1px solid var(--border)}
 .listen{background:var(--accent);color:#fff;border-radius:999px;padding:5px 18px;
   font-weight:800;font-size:14px;display:inline-block}
 .listen.alt{background:none;color:var(--accent);border:1px solid var(--accent)}
+.src-refs{margin:10px 0 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.src-refs .src-label{font-size:13px;color:var(--muted);font-weight:700}
+.src-num{border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;
+  min-width:26px;height:26px;padding:0 7px;font-size:13px;font-weight:800;cursor:pointer}
+.src-num.on{background:var(--accent);color:#fff}
+.src-box{border:1px solid var(--border);background:var(--surface);border-radius:14px;
+  padding:12px 16px;margin:10px 0 4px;font-size:14.5px;line-height:1.95}
+.src-box .src-link{display:inline-block;margin-top:7px;color:var(--accent);font-weight:800}
 .more-reading{border:1px solid var(--border);background:var(--surface);
   border-radius:14px;padding:12px 16px;margin:14px 0 8px}
 .more-reading h4{margin:0 0 8px;font-size:15.5px;font-weight:900;color:var(--accent)}
@@ -538,6 +546,10 @@ function itemPlainText(it) {
     if (b.x) lines.push(b.x);
     else if ((b.t === "i" || b.t === "a") && b.c) lines.push(b.c + (b.url ? "\n" + b.url : ""));
   });
+  (it.sources || []).forEach(s => {
+    lines.push("منبع " + s.n + ": " + (s.text || "") +
+      ((s.urls || []).length ? "\n" + s.urls.join("\n") : ""));
+  });
   (it.music || []).forEach(w => {
     lines.push(w.composer + " — " + w.title + (w.url ? "\n" + w.url : ""));
   });
@@ -662,7 +674,9 @@ function openLightbox(src, caption) {
 function linkify(html) {
   return html.replace(/https?:\/\/[^\s<»«)"']+/g, u => {
     const clean = u.replace(/(?:[.,;:\]]|&quot;|&#39;)+$/, "");
-    return `<a href="${clean}" target="_blank" rel="noopener" dir="ltr">${clean}</a>` +
+    let label = clean;
+    try { label = new URL(clean).hostname.replace(/^www\./, ""); } catch (e) {}
+    return `<a href="${clean}" target="_blank" rel="noopener" dir="ltr">${label}</a>` +
       u.slice(clean.length);
   });
 }
@@ -762,6 +776,7 @@ function moreReadingHtml(it) {
     seen.add(clean);
     links.push([mrLabel(label, clean), clean]);
   };
+  (it.sources || []).forEach(s => (s.urls || []).forEach(url => push(s.text, url)));
   (it.b || []).forEach(b => {
     (b.l || []).forEach(([t, url]) => push(t, url));
     (String(b.x || "").match(/https?:\/\/[^\s<»«)"']+/g) || [])
@@ -778,8 +793,39 @@ function itemHtml(it, story, domain) {
   return `<article class="item" ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${it.g ? `<span class="tag">${esc(it.g)}</span>` : ""}
     ${it.h ? `<h3>${esc(it.h)}</h3>` : ""}
-    <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${moreReadingHtml(it)}
+    <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}</article>`;
+}
+// «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
+// دیدن آنلاین (یوتیوب رسمی/ویمئو/آرشیو آثار عمومی/صفحهٔ رسمی پخش) هست،
+// در آیتم سینما دکمهٔ «دیدن فیلم» هم‌سبک «شنیدن اجرا» می‌آید. داده از
+// film-map.json در build_v2.py به آیتم می‌چسبد (it.films)؛ فیلم بی‌لینک
+// معتبر چیزی اضافه نمی‌کند و متن اصلی دست نمی‌خورد.
+// منبع‌های شماره‌ای (خواست علی ۲۰۲۶-۱۲-۲۷): خط‌های منبع و لینک خام از
+// بدنه برداشته شده‌اند (build_v2.py: extract_sources) و اینجا فقط شمارهٔ
+// ارجاع کوچک می‌آید؛ با زدن شماره، منبع و لینکش در بخش کوچکی باز می‌شود.
+function sourcesHtml(it) {
+  const srcs = it.sources || [];
+  if (!srcs.length) return "";
+  return `<div class="src-refs"><span class="src-label">منبع:</span>` +
+    srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="منبع ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
+    `</div>` + srcs.map(s => `
+    <div class="src-box" data-srcbox="${s.n}" hidden>
+      ${s.text ? `<div>${esc(s.text)}</div>` : ""}
+      ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">دیدن منبع</a>`).join(" ")}
+    </div>`).join("");
+}
+function filmHtml(films) {
+  if (!films || !films.length) return "";
+  return `<div class="music">` + films.map(f => `
+    <div class="work">
+      <div class="w-title">${esc(f.titleFa)}${f.year ? ` (${String(f.year).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d])})` : ""}</div>
+      ${f.titleEn ? `<div class="w-meta" dir="ltr" style="text-align:right">${esc(f.titleEn)}</div>` : ""}
+      <div class="w-meta">${[f.director, f.source, f.access].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="w-actions">
+        <a class="listen" href="${esc(f.url)}" target="_blank" rel="noopener">دیدن فیلم</a>
+      </div>
+    </div>`).join("") + `</div>`;
 }
 function musicHtml(works, heading) {
   if (!works || !works.length) return "";
@@ -888,6 +934,17 @@ document.addEventListener("click", async e => {
     const heart = f.classList.contains("heart") ? f : f.querySelector(".heart");
     if (heart) heart.classList.toggle("on", favs.has(f.dataset.fav));
     if ((location.hash || "").startsWith("#/fav")) render();
+    return;
+  }
+  const srcBtn = e.target.closest("[data-src]");
+  if (srcBtn) {
+    e.stopPropagation();
+    const wrap = srcBtn.closest("article, details") || document;
+    const box = wrap.querySelector(`[data-srcbox="${srcBtn.dataset.src}"]`);
+    const wasHidden = box && box.hidden;
+    wrap.querySelectorAll("[data-srcbox]").forEach(b => b.hidden = true);
+    wrap.querySelectorAll("[data-src]").forEach(b => b.classList.remove("on"));
+    if (box && wasHidden) { box.hidden = false; srcBtn.classList.add("on"); }
     return;
   }
   const note = e.target.closest("[data-note]");
@@ -1038,7 +1095,7 @@ async function viewHome() {
           <span class="daily-title">${esc(daily.meta.title)}</span>
           <span class="daily-meta">${esc(daily.testament)} · ${esc(daily.book)}</span>
           ${dailyArt && dailyArt.c ? `<span class="yv-cap">${esc(dailyArt.c)}</span>` : ""}
-          ${daily.meta.ex ? `<span class="yv-ex">${esc(daily.meta.ex)}</span>` : ""}
+          ${daily.meta.ex ? `<span class="yv-ex">${esc(cleanSummary(daily.meta.ex))}</span>` : ""}
           <span class="yv-btn"><span>خواندن</span></span>
         </span>
       </button></section>` : ""}
@@ -1172,7 +1229,7 @@ async function viewStory(id, tab, targetKey) {
         return `
         <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || "مطلب")}
           ${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
-          <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${moreReadingHtml(it)}
+          <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
           ${itemActionsHtml(key)}</details>`;
       }).join("")}
       </div>` : ""}
@@ -1243,7 +1300,7 @@ async function viewDomain(domain, restoreShown) {
           <span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
-        <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${moreReadingHtml(it)}
+        <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">رفتن به داستان «${esc(s.title)}»</button></p>
       </details>`;
@@ -1256,6 +1313,13 @@ async function viewDomain(domain, restoreShown) {
   while (restoreShown && domainShown < restoreShown && domainShown < items.length) renderMore();
 }
 
+// خلاصهٔ کارت‌ها (خواست علی ۲۰۲۶-۱۲-۲۷): لینک خام طولانی وسط متن فارسی
+// خلاصهٔ کارت‌های فهرست و صفحه‌های دامنه/جست‌وجو چیدمان را خراب می‌کرد؛
+// در خلاصه فقط متن خوانا می‌ماند. لینک‌ها در خود آیتم و «برای مطالعهٔ
+// بیشتر» سر جایشان‌اند و دادهٔ متن دست نمی‌خورد.
+const cleanSummary = s => String(s || "")
+  .replace(/https?:\/\/[^\s<»«)"']+/g, "")
+  .replace(/\s+([.،؛:؟!])/g, "$1").replace(/\s{2,}/g, " ").trim();
 const norm = s => String(s || "")
   .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه")
   .replace(/[ً-ٰٟ]/g, "").replace(/‌/g, " ").toLowerCase();
@@ -1316,7 +1380,7 @@ function viewSearch(initial, restoreY) {
         <button class="result" data-go="#/s/${encodeURIComponent(sm.id)}">
           <span class="r-title">${esc(sm.title)}</span><br>
           <span class="r-meta">${esc(s.testament)} · ${esc(s.book)}${sm.ref ? " · " + esc(sm.ref) : ""}</span>
-          ${snippet ? `<span class="snippet">${esc(snippet)}</span>` : ""}
+          ${snippet ? `<span class="snippet">${esc(cleanSummary(snippet))}</span>` : ""}
         </button>`).join("");
     if (restoreY) { window.scrollTo(0, restoreY); restoreY = 0; }
   }
