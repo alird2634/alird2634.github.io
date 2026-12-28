@@ -549,6 +549,18 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 .first-lang .fl-q-en{font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;font-size:15px;color:var(--muted);margin:0 0 6px}
 .first-lang .lang-row{justify-content:center;text-align:center;padding:20px 18px}
 .first-lang .lang-name{flex:none;font-size:24px}
+/* راهنما در صفحهٔ انتخاب زبان اول ورود (پیشنهاد علی ۲۰۲۶-۱۲-۲۸): گزینهٔ
+   کوچک زیر فارسی و English؛ با انتخابش، پس از انتخاب زبان راهنما به
+   همان زبان باز می‌شود. راهنمای صفحهٔ آغاز هم سر جایش می‌ماند. */
+.fl-guide{display:inline-flex;align-items:center;gap:8px;margin:20px auto 0;
+  padding:9px 22px;border-radius:999px;border:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  box-shadow:var(--warm-shadow);color:var(--accent);font-size:15px;font-weight:800;
+  line-height:1.7}
+.fl-guide svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fl-guide.on{border-color:var(--accent);background:var(--accent-soft)}
+.fl-guide-note{color:var(--muted);font-size:13px;line-height:1.9;margin:9px 8px 0}
 
 /* نسخهٔ انگلیسی (۲۰۲۶-۱۲-۲۷): چپ‌به‌راست، همان پالت گرم. فونت متن و
    عنوان‌های انگلیسی وزیرمتن است، همان فونتی که عنوان مطلب «Philo of
@@ -1399,8 +1411,20 @@ document.addEventListener("click", async e => {
     if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
     return;
   }
+  const fg = e.target.closest("[data-first-guide]");
+  if (fg) {
+    const on = fg.classList.toggle("on");
+    fg.setAttribute("aria-pressed", on ? "true" : "false");
+    return;
+  }
   const lg = e.target.closest("[data-lang]");
-  if (lg) { setLang(lg.dataset.lang, lg.hasAttribute("data-first-lang")); return; }
+  if (lg) {
+    const toGuide = lg.hasAttribute("data-first-lang") &&
+      !!document.querySelector("[data-first-guide].on");
+    setLang(lg.dataset.lang, lg.hasAttribute("data-first-lang"),
+      toGuide ? "guide" : null);
+    return;
+  }
   const bk = e.target.closest("[data-back]");
   if (bk) { goBack(bk.dataset.back); return; }
   const g = e.target.closest("[data-go]");
@@ -1451,11 +1475,11 @@ function applyLang() {
   const brand = document.getElementById("brand");
   if (brand) brand.textContent = T.title;
 }
-function setLang(code, force) {
+function setLang(code, force, dest) {
   const l = LANGS.find(x => x.code === code);
   if (!l || !l.ready || (code === appLang && !force)) return;
   try { localStorage.setItem("ayat-lang", code); } catch (e) {}
-  location.hash = "#/";
+  location.hash = dest === "guide" ? "#/guide" : "#/";
   location.reload();
 }
 applyLang();
@@ -1473,14 +1497,14 @@ function viewGuide() {
     ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
     ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
     ["Access and subscription", `<p>The summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
-    ["Language and channel", `<p>On your first visit the app asks whether your language is Persian or English, and everything then appears in that language; you can change it any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
+    ["Language and channel", `<p>On your first visit you choose the app language, Persian or English, and everything then appears in that language; the guide is also offered on that first screen and opens in the language you choose. You can change the language any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
   ] : [
     ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
     ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`],
     ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
     ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
     ["دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
-    ["زبان برنامه و کانال", `<p>در نخستین ورود، برنامه می‌پرسد زبان شما فارسی است یا انگلیسی و همه‌چیز به همان زبان می‌شود؛ هر وقت بخواهید از گزینهٔ زبان در صفحهٔ آغاز عوضش کنید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
+    ["زبان برنامه و کانال", `<p>در نخستین ورود، زبان برنامه را انتخاب می‌کنید، فارسی یا انگلیسی، و همه‌چیز به همان زبان می‌شود؛ راهنمای برنامه هم همان‌جا هست و به زبان انتخابی شما باز می‌شود. هر وقت بخواهید زبان را از گزینهٔ زبان در صفحهٔ آغاز عوض کنید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
   ];
   app.innerHTML = `
     <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
@@ -1489,22 +1513,26 @@ function viewGuide() {
     ${sections.map(([t, b]) => sec(t, b)).join("")}`;
 }
 
-/* ورود نخست (خواست علی ۲۰۲۶-۱۲-۲۸): پیش از هر چیز از کاربر پرسیده
-   می‌شود زبانش فارسی است یا انگلیسی؛ پس از انتخاب همه‌چیز، از راهنما
-   و عنوان‌ها تا متن‌ها، به همان زبان می‌شود. انتخاب در گوشی می‌ماند و
-   از گزینهٔ زبان صفحهٔ آغاز قابل تغییر است. */
+/* ورود نخست (خواست علی ۲۰۲۶-۱۲-۲۸): پیش از هر چیز «زبان برنامه را
+   انتخاب کنید»؛ پس از انتخاب همه‌چیز، از راهنما و عنوان‌ها تا متن‌ها،
+   به همان زبان می‌شود. انتخاب در گوشی می‌ماند و از گزینهٔ زبان صفحهٔ
+   آغاز قابل تغییر است. زیر گزینه‌های زبان، «راهنمای برنامه / App guide»
+   هم هست (پیشنهاد علی ۲۰۲۶-۱۲-۲۸): اگر انتخاب شود، پس از انتخاب زبان
+   راهنما به همان زبان باز می‌شود؛ راهنمای صفحهٔ آغاز هم می‌ماند. */
 function viewFirstLang() {
   document.getElementById("topnav").innerHTML = "";
   app.innerHTML = `<div class="first-lang">
     <h1>آیات ناسوتی</h1>
     <p class="fl-en" dir="ltr">Verses of the Human Realm</p>
-    <p class="fl-q">زبان شما فارسی است یا انگلیسی؟</p>
-    <p class="fl-q-en" dir="ltr">Is your language Persian or English?</p>
+    <p class="fl-q">زبان برنامه را انتخاب کنید</p>
+    <p class="fl-q-en" dir="ltr">Choose the app language</p>
     <div class="lang-list">${LANGS.map(l => `
       <button class="lang-row" data-lang="${l.code}" data-first-lang="1">
         <span class="lang-name" dir="${l.dir}">${esc(l.label)}</span>
       </button>`).join("")}
     </div>
+    <button class="fl-guide" data-first-guide="1" aria-pressed="false">${GUIDE_MARK}<span>راهنمای برنامه</span><span aria-hidden="true">/</span><span dir="ltr">App guide</span></button>
+    <p class="fl-guide-note">با انتخاب زبان، راهنما به همان زبان باز می‌شود<br><span dir="ltr">The guide opens in the language you choose</span></p>
   </div>`;
 }
 
