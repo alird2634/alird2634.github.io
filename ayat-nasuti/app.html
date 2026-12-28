@@ -542,6 +542,20 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 .lang-row.on{border-color:var(--accent)}
 .lang-row.soon{opacity:.62;cursor:default}
 .lang-note{color:var(--muted);font-size:14px;line-height:2;margin:14px 4px 0;text-align:center}
+
+/* نسخهٔ انگلیسی (۲۰۲۶-۱۲-۲۷): چپ‌به‌راست، همان پالت گرم. فونت متن و
+   عنوان‌های انگلیسی وزیرمتن است، همان فونتی که عنوان مطلب «Philo of
+   Alexandria» با آن دیده می‌شد (۲۰۲۶-۱۲-۲۸، به خواست علی). */
+html[lang="en"] body{font-family:Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.75}
+html[lang="en"] .brand,html[lang="en"] .hero-cap h1,html[lang="en"] .page-title,
+html[lang="en"] .story-head h1,html[lang="en"] .refs-title,html[lang="en"] .other-title,
+html[lang="en"] .hl-name,html[lang="en"] .guide-sec h2,html[lang="en"] .lang-name,
+html[lang="en"] .item h3,html[lang="en"] .daily-title,html[lang="en"] .verse-text,
+html[lang="en"] .verse-ref,html[lang="en"] .refs-head span,html[lang="en"] .paywall-lock h2{
+  font-family:Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif}
+html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-height:1.8}
+.row,.result,.lang-row{text-align:start}
+.prevnext button{text-align:start}
 </style>
 </head>
 <body>
@@ -551,7 +565,13 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261227f";document.write('<script src="v2-catalog.js?v='+encodeURIComponent(V)+'"><\/script>');</script>
+<script>const V=new URLSearchParams(location.search).get("v")||"20261227f";
+window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
+if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
+document.title="Verses of the Human Realm";
+var b=document.getElementById("brand");if(b)b.textContent="Verses of the Human Realm";
+var l=document.querySelector(".loading");if(l)l.textContent="Loading…";}
+document.write('<script src="'+(window.__AYAT_LANG==="en"?"v2-catalog-en.js":"v2-catalog.js")+'?v='+encodeURIComponent(V)+'"><\/script>');</script>
 <script>window.AYAT_PAYWALL_API="https://ayat-nasuti-paywall.a-razzaghi2634.workers.dev";</script>
 <script>
 "use strict";
@@ -564,12 +584,153 @@ if (isDark) document.documentElement.dataset.theme = "dark";
 const CAT = window.CATALOG;
 if (!CAT) {
   document.getElementById("app").innerHTML =
-    '<div class="empty">بارگذاری انجام نشد.<br><button class="morebtn" ' +
-    'onclick="location.replace(location.pathname + \'?v=\' + Date.now())">تلاش دوباره</button></div>';
+    '<div class="empty">' + (window.__AYAT_LANG === "en" ? "Loading failed." : "بارگذاری انجام نشد.") + '<br><button class="morebtn" ' +
+    'onclick="location.replace(location.pathname + \'?v=\' + Date.now())">' + (window.__AYAT_LANG === "en" ? "Try again" : "تلاش دوباره") + '</button></div>';
   throw new Error("catalog missing");
 }
-const DOMAINS = ["فلسفه", "ادبیات", "هنر"];
-const fa = n => Number(n).toLocaleString("fa-IR");
+const appLang = window.__AYAT_LANG === "en" ? "en" : "fa";
+const DOMAINS = appLang === "en" ? ["Philosophy", "Literature", "Art"]
+  : ["فلسفه", "ادبیات", "هنر"];
+const fa = n => Number(n).toLocaleString(appLang === "en" ? "en-US" : "fa-IR");
+const I18N = {
+  fa: {
+    title: "آیات ناسوتی",
+    subtitle: "ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر",
+    back: "› بازگشت", search: "جست‌وجو", favorites: "علاقه‌مندی‌ها",
+    guide: "راهنمای برنامه", references: "ارجاعات", today: "امروز",
+    verseOfDay: "آیهٔ روز", storyOfDay: "داستان امروز",
+    paintingOfDay: "نقاشی روز", copyVerse: "کپی آیه",
+    verseStory: "داستان این آیه", read: "خواندن",
+    viewArt: "دیدن اثر باکیفیت", goStory: "رفتن به داستان",
+    verseCopied: "آیه کپی شد", copyFailed: "کپی انجام نشد",
+    continueReading: "ادامهٔ خواندن", tools: "ابزارهای برنامه",
+    booksStories: (b, n) => `${fa(b)} کتاب · ${fa(n)} داستان`,
+    stories: n => `${fa(n)} داستان`, items: n => `${fa(n)} مطلب`,
+    music: "موسیقی", image: "تصویر", favorite: "علاقه‌مندی",
+    copyText: "کپی متن", copied: "متن کپی شد",
+    favRemoved: "از علاقه‌مندی‌ها حذف شد",
+    favAdded: "به علاقه‌مندی‌ها اضافه شد",
+    source: "منبع", viewSource: "دیدن منبع",
+    furtherReading: "برای مطالعهٔ بیشتر",
+    listen: "شنیدن اجرا", altLink: "پیوند جایگزین",
+    duration: "مدت اجرا: ", watchFilm: "دیدن فیلم",
+    loadingImage: "در حال بارگذاری تصویر…",
+    refsTitle: "اشارات و ارجاعات", otherReadings: "تفسیر و خوانش‌های دیگر",
+    item: "مطلب", prevStory: "داستان پیشین", nextStory: "داستان پسین",
+    storyNotFound: "داستان پیدا نشد.", loadingStory: "در حال بارگذاری داستان…",
+    readVerses: "خواندن آیات", appendix: "گزیدهٔ آیات و نقل‌قول‌ها",
+    notes: "یادداشت‌ها",
+    loadingDomain: d => `در حال بارگذاری اشارات ${d}…`,
+    loadingParts: (d, t) => `در حال بارگذاری… ${fa(d)} از ${fa(t)} بخش`,
+    domainSub: (d, n) => `همهٔ اشارات ${d} در سراسر کتاب · ${fa(n)} مطلب`,
+    domainLock: d => `متن کامل اشارات ${d}، منبع‌ها و لینک‌ها در بخش کامل است.`,
+    showMore: "نمایش بیشتر", goToStory: t => `رفتن به داستان «${t}»`,
+    searchTitle: "جست‌وجو",
+    searchPlaceholder: "جست‌وجو در عنوان داستان‌ها و متن…",
+    searching: "در حال جست‌وجو…",
+    searchLock: "جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.",
+    noHitsFree: q => `برای «${q}» در عنوان و خلاصه‌ها چیزی پیدا نشد.`,
+    noHits: q => `برای «${q}» چیزی پیدا نشد.`,
+    favItems: "مطلب‌ها", favStories: "داستان‌ها",
+    favEmpty: "هنوز چیزی را نشان نکرده‌اید.<br>با قلب کنار هر داستان یا دکمهٔ علاقه‌مندی زیر هر مطلب، آن را اینجا نگه دارید.",
+    favSub: (a, b) => `${fa(a)} داستان · ${fa(b)} مطلب`,
+    removeFav: "حذف از علاقه‌مندی‌ها",
+    loadFailed: "بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.",
+    retry: "تلاش دوباره",
+    quotaFree: n => `هر ماه ${fa(n)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`,
+    quotaLeft: n => `این ماه ${fa(n)} مدخل رایگان دیگر داری.`,
+    quotaDoneOpen: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند.`,
+    quotaDone: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(n)} مدخل تازه رایگان داری.`,
+    quotaDoneOpenLock: "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کن.",
+    quotaDoneLock: "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن.",
+    payNote: "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
+    lockTitle: "متن کامل و لینک‌ها",
+    lockContext: "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.",
+    lockChoose: " برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
+    monthly: "اشتراک ماهانه، پنجاه ستاره",
+    yearly: "اشتراک سالانه، چهارصد ستاره",
+    payOnlyTelegram: "پرداخت فقط داخل تلگرام ممکن است.",
+    invoiceFailed: "ساخت صورت‌حساب انجام نشد؛ دوباره تلاش کنید.",
+    alreadyFull: "دسترسی کامل این اکانت فعال است.",
+    payFailed: "پرداخت انجام نشد.", fullActive: "دسترسی کامل فعال شد.",
+    payRecorded: "پرداخت ثبت شد؛ برنامه را ببندید و دوباره باز کنید.",
+    langTitle: "زبان برنامه",
+    langSub: "زبان نمایش و متن برنامه را انتخاب کنید؛ انتخابتان می‌ماند.",
+    langCurrent: "زبان کنونی", langChoose: "انتخاب", langSoon: "به‌زودی",
+    langNote: "زبان برنامه فارسی یا انگلیسی است و انتخابتان در همین گوشی می‌ماند.",
+    guideSub: "آیات ناسوتی؛ ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر",
+  },
+  en: {
+    title: "Verses of the Human Realm",
+    subtitle: "References, Narratives, and Allusions to the Bible in Philosophy, Literature, and Art",
+    back: "‹ Back", search: "Search", favorites: "Favorites",
+    guide: "Guide", references: "References", today: "Today",
+    verseOfDay: "Verse of the Day", storyOfDay: "Story of the Day",
+    paintingOfDay: "Painting of the Day", copyVerse: "Copy verse",
+    verseStory: "Story of this verse", read: "Read",
+    viewArt: "View the work in high quality", goStory: "Go to the story",
+    verseCopied: "Verse copied", copyFailed: "Copy failed",
+    continueReading: "Continue reading", tools: "App tools",
+    booksStories: (b, n) => `${fa(b)} books · ${fa(n)} ${n === 1 ? "story" : "stories"}`,
+    stories: n => `${fa(n)} ${n === 1 ? "story" : "stories"}`, items: n => `${fa(n)} ${n === 1 ? "item" : "items"}`,
+    music: "Music", image: "Image", favorite: "Favorite",
+    copyText: "Copy text", copied: "Text copied",
+    favRemoved: "Removed from favorites",
+    favAdded: "Added to favorites",
+    source: "Source", viewSource: "View source",
+    furtherReading: "Further Reading",
+    listen: "Listen to the performance", altLink: "Alternative link",
+    duration: "Duration: ", watchFilm: "Watch the film",
+    loadingImage: "Loading image…",
+    refsTitle: "Allusions and References",
+    otherReadings: "Exegesis and Other Readings",
+    item: "Item", prevStory: "Previous story", nextStory: "Next story",
+    storyNotFound: "Story not found.", loadingStory: "Loading the story…",
+    readVerses: "Read the verses",
+    appendix: "Selected Verses and Quotations",
+    notes: "Notes",
+    loadingDomain: d => `Loading ${d} references…`,
+    loadingParts: (d, t) => `Loading… ${fa(d)} of ${fa(t)} parts`,
+    domainSub: (d, n) => `All ${d} references across the book · ${fa(n)} items`,
+    domainLock: d => `The full text of the ${d} references, sources, and links is in the complete section.`,
+    showMore: "Show more", goToStory: t => `Go to the story “${t}”`,
+    searchTitle: "Search",
+    searchPlaceholder: "Search story titles and text…",
+    searching: "Searching…",
+    searchLock: "Searching the full text of all stories is in the complete section.",
+    noHitsFree: q => `Nothing found for “${q}” in titles and summaries.`,
+    noHits: q => `Nothing found for “${q}”.`,
+    favItems: "Items", favStories: "Stories",
+    favEmpty: "You have not marked anything yet.<br>Use the heart beside a story or the Favorite button under an item to keep it here.",
+    favSub: (a, b) => `${fa(a)} ${a === 1 ? "story" : "stories"} · ${fa(b)} ${b === 1 ? "item" : "items"}`,
+    removeFav: "Remove from favorites",
+    loadFailed: "Loading failed. Check your connection and try again.",
+    retry: "Try again",
+    quotaFree: n => `Each month you can read ${fa(n)} complete entries of your choice free of charge.`,
+    quotaLeft: n => `You have ${fa(n)} free entries left this month.`,
+    quotaDoneOpen: n => `This month’s quota of ${fa(n)} free entries is used up; this entry stays open for you until the end of the month.`,
+    quotaDone: n => `This month’s quota of ${fa(n)} free entries is used up; next month you will have ${fa(n)} new free entries.`,
+    quotaDoneOpenLock: "This month’s free quota is used up; this entry stays open for you until the end of the month. To access all entries in full, choose one of the options.",
+    quotaDoneLock: "This month’s free quota is used up; to access everything in full, choose one of the options.",
+    payNote: "Payment is in Telegram Stars, and access is for this account.",
+    lockTitle: "Full Text and Links",
+    lockContext: "The allusions and references, sources, and links of this story are in the complete section.",
+    lockChoose: " To access everything in full, choose one of the options; payment is in Telegram Stars, and access is for this account.",
+    monthly: "Monthly subscription, fifty Stars",
+    yearly: "Yearly subscription, four hundred Stars",
+    payOnlyTelegram: "Payment is only possible inside Telegram.",
+    invoiceFailed: "The invoice could not be created; please try again.",
+    alreadyFull: "Full access is active for this account.",
+    payFailed: "Payment did not go through.", fullActive: "Full access is now active.",
+    payRecorded: "Payment recorded; close the app and open it again.",
+    langTitle: "App Language",
+    langSub: "Choose the language of the app and its text; your choice is saved.",
+    langCurrent: "Current language", langChoose: "Select", langSoon: "Coming soon",
+    langNote: "The app is available in Persian and English, and your choice stays on this phone.",
+    guideSub: "Verses of the Human Realm; references, narratives, and allusions to the Bible in philosophy, literature, and art",
+  },
+};
+const T = I18N[appLang];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app = document.getElementById("app");
@@ -581,7 +742,7 @@ function toggleFav(id) {
   renderTopnav();
 }
 const heartBtn = id =>
-  `<button class="heart ${favs.has(id) ? "on" : ""}" data-fav="${esc(id)}" aria-label="علاقه‌مندی">♥</button>`;
+  `<button class="heart ${favs.has(id) ? "on" : ""}" data-fav="${esc(id)}" aria-label="${T.favorite}">♥</button>`;
 
 // علاقه‌مندی مطلبی، جدا از علاقه‌مندی داستانی (ayat-favs) که حفظ می‌شود.
 let favItems = {};
@@ -612,7 +773,7 @@ function itemPlainText(it) {
     else if ((b.t === "i" || b.t === "a") && b.c) lines.push(b.c + (b.url ? "\n" + b.url : ""));
   });
   (it.sources || []).forEach(s => {
-    lines.push("منبع " + s.n + ": " + (s.text || "") +
+    lines.push(T.source + " " + s.n + ": " + (s.text || "") +
       ((s.urls || []).length ? "\n" + s.urls.join("\n") : ""));
   });
   (it.music || []).forEach(w => {
@@ -623,9 +784,9 @@ function itemPlainText(it) {
 function itemActionsHtml(key) {
   const on = !!favItems[key];
   return `<div class="item-actions">
-    <button class="mini-btn" data-copy="${esc(key)}">کپی متن</button>
+    <button class="mini-btn" data-copy="${esc(key)}">${T.copyText}</button>
     <button class="mini-btn ${on ? "on" : ""}" data-favitem="${esc(key)}">
-      <span class="heart ${on ? "on" : ""}">♥</span> علاقه‌مندی</button>
+      <span class="heart ${on ? "on" : ""}">♥</span> ${T.favorite}</button>
   </div>`;
 }
 let toastTimer = null;
@@ -663,7 +824,7 @@ function loadScript(src) {
 window.FREE_PACKS = window.FREE_PACKS || {};
 async function loadFreePack(n) {
   if (window.FREE_PACKS[n]) return;
-  const res = await fetch(`free-pack-${n}.json?v=` + encodeURIComponent(V));
+  const res = await fetch(`free-pack-${appLang === "en" ? "en-" : ""}${n}.json?v=` + encodeURIComponent(V));
   if (!res.ok) throw new Error("free-pack-" + n);
   window.FREE_PACKS[n] = await res.json();
 }
@@ -781,7 +942,7 @@ async function loadFullPack(n) {
   window.STORY_PACKS = window.STORY_PACKS || {};
   if (window.STORY_PACKS[n]) return;
   const data = await paywallPost("/api/data",
-    { initData: paywallInitData(), pack: n });
+    { initData: paywallInitData(), pack: n, lang: appLang });
   window.STORY_PACKS[n] = data;
 }
 
@@ -791,7 +952,7 @@ async function loadQuotaStory(id, pack) {
   window.FULL_STORIES = window.FULL_STORIES || {};
   if (window.FULL_STORIES[id]) return window.FULL_STORIES[id];
   const data = await paywallPost("/api/story",
-    { initData: paywallInitData(), pack, storyId: id });
+    { initData: paywallInitData(), pack, storyId: id, lang: appLang });
   if (data.freeQuota) paywall.freeQuota = data.freeQuota;
   window.FULL_STORIES[id] = data.story;
   return data.story;
@@ -799,12 +960,10 @@ async function loadQuotaStory(id, pack) {
 
 function freeQuotaText(openedHere) {
   const q = paywall.freeQuota;
-  if (!q) return `هر ماه ${fa(FREE_MONTHLY_LIMIT)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`;
+  if (!q) return T.quotaFree(FREE_MONTHLY_LIMIT);
   if (q.remaining > 0)
-    return `این ماه ${fa(q.remaining)} مدخل رایگان دیگر داری.`;
-  return openedHere
-    ? `سهمیهٔ ${fa(q.limit)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند.`
-    : `سهمیهٔ ${fa(q.limit)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(q.limit)} مدخل تازه رایگان داری.`;
+    return T.quotaLeft(q.remaining);
+return openedHere ? T.quotaDoneOpen(q.limit) : T.quotaDone(q.limit);
 }
 function freeQuotaBannerHtml(openedHere) {
   if (paywall.paid) return "";
@@ -812,10 +971,8 @@ function freeQuotaBannerHtml(openedHere) {
   // سهمیهٔ تمام‌شده هرگز پیام بن‌بست نیست: همان‌جا کارت قفل کامل با
   // هر دو دکمهٔ پرداخت می‌آید، نه فقط در انتهای فهرست عنوان‌های قفل‌شده.
   if (q && q.remaining === 0)
-    return paywallLockHtml(openedHere
-      ? "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کن."
-      : "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن.",
-      "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.");
+    return paywallLockHtml(openedHere ? T.quotaDoneOpenLock : T.quotaDoneLock,
+      T.payNote);
   return `<div class="free-quota">${esc(freeQuotaText(openedHere))}</div>`;
 }
 
@@ -834,26 +991,26 @@ async function loadAllFullData(onProgress) {
 async function buyFullAccess(plan) {
   const tgApp = window.Telegram && window.Telegram.WebApp;
   if (!tgApp || !tgApp.openInvoice || !paywallInitData()) {
-    toast("پرداخت فقط داخل تلگرام ممکن است.");
+    toast(T.payOnlyTelegram);
     return;
   }
   let invoice;
   try {
     invoice = await paywallPost("/api/invoice",
-      { initData: paywallInitData(), plan: plan || "yearly" });
+      { initData: paywallInitData(), plan: plan || "yearly", lang: appLang });
   } catch (e) {
-    toast("ساخت صورت‌حساب انجام نشد؛ دوباره تلاش کنید.");
+    toast(T.invoiceFailed);
     return;
   }
   if (invoice.alreadyPaid) {
     await checkAccess(true);
-    toast("دسترسی کامل این اکانت فعال است.");
+    toast(T.alreadyFull);
     render();
     return;
   }
   tgApp.openInvoice(invoice.invoiceLink, async status => {
     if (status !== "paid") {
-      if (status === "failed") toast("پرداخت انجام نشد.");
+      if (status === "failed") toast(T.payFailed);
       return;
     }
     // webhook ممکن است کمی دیرتر برسد؛ چند بار دسترسی را تازه می‌کنیم.
@@ -863,10 +1020,10 @@ async function buyFullAccess(plan) {
       await new Promise(r => setTimeout(r, 1200));
     }
     if (paywall.paid) {
-      toast("دسترسی کامل فعال شد.");
+      toast(T.fullActive);
       render();
     } else {
-      toast("پرداخت ثبت شد؛ برنامه را ببندید و دوباره باز کنید.");
+      toast(T.payRecorded);
     }
   });
 }
@@ -875,15 +1032,12 @@ async function buyFullAccess(plan) {
 function paywallLockHtml(context, note) {
   return `<section class="paywall-lock">
     <div class="paywall-mark" aria-hidden="true">✦</div>
-    <h2>متن کامل و لینک‌ها</h2>
-    <p>${esc(context || "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.")}</p>
-    <p class="paywall-note">${esc(note || (freeQuotaText(false) +
-      " برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است."))}</p>
+    <h2>${T.lockTitle}</h2>
+    <p>${esc(context || T.lockContext)}</p>
+    <p class="paywall-note">${esc(note || (freeQuotaText(false) + T.lockChoose))}</p>
     <div class="paywall-plans">
-      <button class="paywall-buy" data-buy-full="monthly">
-        اشتراک ماهانه، پنجاه ستاره</button>
-      <button class="paywall-buy" data-buy-full="yearly">
-        اشتراک سالانه، چهارصد ستاره</button>
+      <button class="paywall-buy" data-buy-full="monthly">${T.monthly}</button>
+      <button class="paywall-buy" data-buy-full="yearly">${T.yearly}</button>
     </div>
   </section>`;
 }
@@ -973,13 +1127,13 @@ function blocksHtml(blocks) {
     if (b.t === "a") {
       return `<figure class="art-link">
         ${b.c ? `<figcaption>${esc(b.c)}</figcaption>` : ""}
-        <a class="listen" href="${esc(b.url)}" target="_blank" rel="noopener">دیدن اثر باکیفیت</a>
+        <a class="listen" href="${esc(b.url)}" target="_blank" rel="noopener">${T.viewArt}</a>
       </figure>`;
     }
     if (b.t === "i") {
       const scan = b.k && b.k.startsWith("scanned");
       return `<figure class="art ${scan ? "scan" : ""}" data-img="${esc(b.id)}" data-caption="${esc(b.c)}">
-        <div class="ph">در حال بارگذاری تصویر…</div>
+        <div class="ph">${T.loadingImage}</div>
         ${b.c ? `<figcaption>${esc(b.c)}</figcaption>` : ""}</figure>`;
     }
     return "";
@@ -989,6 +1143,22 @@ function blocksHtml(blocks) {
 // خود هر مطلب، از پیوندهای آمادهٔ بندها (b.l) و نشانی‌های خام داخل متن
 // گرفته می‌شود تا فیش‌های تازهٔ به‌روزرسانی روزانه هم خودکار این بخش را
 // داشته باشند. لینک موسیقی، فیلم و تصویر/موزه در این بخش نمی‌آید.
+const MR_SOURCE_NAMES_EN = [
+  [/sefaria\.org$/, "Sefaria"], [/newadvent\.org$/, "New Advent"],
+  [/ccel\.org$/, "Christian Classics Ethereal Library (CCEL)"],
+  [/gutenberg\./, "Project Gutenberg"], [/ganjoor\.net$/, "Ganjoor"],
+  [/wikisource\.org$/, "Wikisource"], [/doi\.org$/, "DOI"],
+  [/iranicaonline\.org$/, "Encyclopaedia Iranica"], [/chabad\.org$/, "Chabad"],
+  [/st-takla\.org$/, "St-Takla"], [/biblegateway\.com$/, "BibleGateway"],
+  [/biblehub\.com$/, "Bible Hub"], [/tertullian\.org$/, "Tertullian"],
+  [/adfonteslibrary\.org$/, "Ad Fontes"], [/sacred-texts\.com$/, "Sacred Texts"],
+  [/poetryfoundation\.org$/, "Poetry Foundation"], [/books\.google\./, "Google Books"],
+  [/archive\.org$/, "Internet Archive"], [/persee\.fr$/, "Persée"],
+  [/jstor\.org$/, "JSTOR"], [/cambridge\.org$/, "Cambridge"],
+  [/vatican\.va$/, "Vatican"], [/augustinus\.it$/, "Augustinus"],
+  [/hplovecraft\.com$/, "H. P. Lovecraft"], [/sunnah\.com$/, "Sunnah.com"],
+  [/quran\.com$/, "Quran.com"], [/tafsir\.app$/, "Tafsir"],
+];
 const MR_SOURCE_NAMES = [
   [/sefaria\.org$/, "سفاریا"], [/newadvent\.org$/, "نیو ادونت"],
   [/ccel\.org$/, "کتابخانهٔ کلاسیک مسیحی (CCEL)"],
@@ -1007,7 +1177,7 @@ const MR_SOURCE_NAMES = [
 ];
 const MR_EXCLUDE_HOST = /(^|\.)(youtube\.com|youtu\.be|vimeo\.com|spotify\.com|soundcloud\.com|imdb\.com|criterion\.com|music\.apple\.com|classical\.music\.apple\.com|upload\.wikimedia\.org|commons\.wikimedia\.org|catalogimages\.wiley\.com|tile\.loc\.gov|artsandculture\.google\.com|hyperion-records\.co\.uk|englishconcert\.co\.uk|bachvereniging\.nl|conservatoiredeparis\.fr|operadeparis\.fr|librettidopera\.it|librettoarchive\.com|imslp\.org|lieder\.net|hymnary\.org)$|museum|gallery|collections\.|sammlung\.|film|opera|orchestra|choir|chorus|music|audio|mediathek/;
 function mrIsTextual(label, url) {
-  if (/شنیدن|تماشای اجرا|اجرای کامل|پیش‌شنوی|ضبط/.test(label || "")) return false;
+  if (/شنیدن|تماشای اجرا|اجرای کامل|پیش‌شنوی|ضبط|listen|watch the performance/i.test(label || "")) return false;
   let u;
   try { u = new URL(url); } catch (e) { return false; }
   if (MR_EXCLUDE_HOST.test(u.hostname.toLowerCase())) return false;
@@ -1020,7 +1190,7 @@ function mrLabel(label, url) {
   let u;
   try { u = new URL(url); } catch (e) { return url; }
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  const src = (MR_SOURCE_NAMES.find(([re]) => re.test(host)) || [])[1] || host;
+  const src = ((appLang === "en" ? MR_SOURCE_NAMES_EN : MR_SOURCE_NAMES).find(([re]) => re.test(host)) || [])[1] || host;
   let slug = "";
   try { slug = decodeURIComponent(u.pathname); } catch (e) { slug = u.pathname; }
   slug = slug.replace(/\.(html?|php|aspx?|pdf)$/i, "")
@@ -1030,7 +1200,7 @@ function mrLabel(label, url) {
     .replace(/[-_+]+/g, " ").replace(/\s+/g, " ").trim();
   if (/gutenberg/.test(host)) {
     const m = url.match(/(\d{2,})/);
-    if (m) slug = "کتاب " + fa(m[1]);
+    if (m) slug = (appLang === "en" ? "Book " : "کتاب ") + fa(m[1]);
   }
   if (slug.length > 90) slug = slug.slice(0, 90).trim() + "…";
   return slug ? `${src} — ${slug}` : src;
@@ -1050,7 +1220,7 @@ function moreReadingHtml(it) {
       .forEach(url => push("", url));
   });
   if (!links.length) return "";
-  return `<section class="more-reading"><h4>برای مطالعهٔ بیشتر</h4><ul>` +
+  return `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>` +
     links.map(([t, url]) =>
       `<li><a href="${esc(url)}" target="_blank" rel="noopener" dir="auto">${esc(t)}</a></li>`
     ).join("") + `</ul></section>`;
@@ -1074,36 +1244,36 @@ function itemHtml(it, story, domain) {
 function sourcesHtml(it) {
   const srcs = it.sources || [];
   if (!srcs.length) return "";
-  return `<div class="src-refs"><span class="src-label">منبع:</span>` +
-    srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="منبع ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
+  return `<div class="src-refs"><span class="src-label">${T.source}:</span>` +
+    srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="${T.source} ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
     `</div>` + srcs.map(s => `
     <div class="src-box" data-srcbox="${s.n}" hidden>
       ${s.text ? `<div>${esc(s.text)}</div>` : ""}
-      ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">دیدن منبع</a>`).join(" ")}
+      ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">${T.viewSource}</a>`).join(" ")}
     </div>`).join("");
 }
 function filmHtml(films) {
   if (!films || !films.length) return "";
   return `<div class="music">` + films.map(f => `
     <div class="work">
-      <div class="w-title">${esc(f.titleFa)}${f.year ? ` (${String(f.year).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d])})` : ""}</div>
-      ${f.titleEn ? `<div class="w-meta" dir="ltr" style="text-align:right">${esc(f.titleEn)}</div>` : ""}
+      <div class="w-title">${esc(f.titleFa)}${f.year ? ` (${appLang === "en" ? f.year : String(f.year).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d])})` : ""}</div>
+      ${f.titleEn ? `<div class="w-meta" dir="ltr" style="text-align:start">${esc(f.titleEn)}</div>` : ""}
       <div class="w-meta">${[f.director, f.source, f.access].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="w-actions">
-        <a class="listen" href="${esc(f.url)}" target="_blank" rel="noopener">دیدن فیلم</a>
+        <a class="listen" href="${esc(f.url)}" target="_blank" rel="noopener">${T.watchFilm}</a>
       </div>
     </div>`).join("") + `</div>`;
 }
 function musicHtml(works, heading) {
   if (!works || !works.length) return "";
-  return `<div class="music">${heading ? `<div class="subhead">موسیقی</div>` : ""}` + works.map(w => `
+  return `<div class="music">${heading ? `<div class="subhead">${T.music}</div>` : ""}` + works.map(w => `
     <div class="work">
       <div class="w-title" dir="auto">${esc(w.composer)} — ${esc(w.title)}</div>
       ${w.performers ? `<div class="w-meta" dir="auto">${esc(w.performers)}</div>` : ""}
-      ${w.duration ? `<div class="w-meta">مدت اجرا: ${esc(w.duration)}</div>` : ""}
+      ${w.duration ? `<div class="w-meta">${T.duration}${esc(w.duration)}</div>` : ""}
       <div class="w-actions">
-        ${w.url ? `<a class="listen" href="${esc(w.url)}" target="_blank" rel="noopener">شنیدن اجرا</a>` : ""}
-        ${w.alt ? `<a class="listen alt" href="${esc(w.alt)}" target="_blank" rel="noopener">پیوند جایگزین</a>` : ""}
+        ${w.url ? `<a class="listen" href="${esc(w.url)}" target="_blank" rel="noopener">${T.listen}</a>` : ""}
+        ${w.alt ? `<a class="listen alt" href="${esc(w.alt)}" target="_blank" rel="noopener">${T.altLink}</a>` : ""}
       </div>
     </div>`).join("") + `</div>`;
 }
@@ -1160,9 +1330,9 @@ function renderTopnav() {
   document.getElementById("topnav").innerHTML =
     DOMAINS.map(d => `<button class="${route.startsWith("#/d/" + encodeURIComponent(d)) ? "on" : ""}"
         data-go="#/d/${encodeURIComponent(d)}">${d}</button>`).join("") +
-    `<button class="iconbtn" data-go="#/search" aria-label="جست‌وجو">
+    `<button class="iconbtn" data-go="#/search" aria-label="${T.search}">
        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
-     <button class="iconbtn" data-go="#/fav" aria-label="علاقه‌مندی‌ها">
+     <button class="iconbtn" data-go="#/fav" aria-label="${T.favorites}">
        <span style="font-size:19px;color:${favs.size + Object.keys(favItems).length ? "#b83a2e" : "inherit"}">♥</span>
        ${favs.size + Object.keys(favItems).length ? `<span class="favcount">${fa(favs.size + Object.keys(favItems).length)}</span>` : ""}</button>`;
 }
@@ -1171,20 +1341,20 @@ document.addEventListener("click", async e => {
   if (cp) {
     e.stopPropagation();
     const rec = itemRegistry[cp.dataset.copy];
-    if (rec) toast(await copyText(itemPlainText(rec.it)) ? "متن کپی شد" : "کپی انجام نشد");
+    if (rec) toast(await copyText(itemPlainText(rec.it)) ? T.copied : T.copyFailed);
     return;
   }
   const fi = e.target.closest("[data-favitem]");
   if (fi) {
     e.stopPropagation();
     const key = fi.dataset.favitem;
-    if (favItems[key]) { delete favItems[key]; toast("از علاقه‌مندی‌ها حذف شد"); }
+    if (favItems[key]) { delete favItems[key]; toast(T.favRemoved); }
     else {
       const rec = itemRegistry[key];
       if (!rec) return;
       favItems[key] = {storyId: rec.storyId, storyTitle: rec.storyTitle,
         domain: rec.domain, title: rec.it.h || rec.it.g || rec.storyTitle};
-      toast("به علاقه‌مندی‌ها اضافه شد");
+      toast(T.favAdded);
     }
     saveFavItems();
     const on = !!favItems[key];
@@ -1248,38 +1418,37 @@ const MARK = `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path 
 /* نشان‌های ریز ارجاعات (خواست علی ۲۰۲۶-۱۲-۲۷): برای فلسفه، ادبیات و هنر
    نشان مناسب خودشان، ریزتر از کتاب باز عهد عتیق/جدید و هم‌سبک با آن. */
 const DOMAIN_MARKS = {
+  "Philosophy": null, "Literature": null, "Art": null,
   "فلسفه": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.2h16M5.6 6.4h12.8M4 19.8h16M5.6 17.6h12.8" fill="none"/><path d="M7.4 6.4v11.2M10.4 6.4v11.2M13.6 6.4v11.2M16.6 6.4v11.2" fill="none" stroke-width="1.1" opacity=".75"/></svg>`,
   "ادبیات": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 3.4C14 4.2 8.6 8.6 6.2 14.6c-.8 2-1.2 4.2-1.3 6.4 2.2-.1 4.4-.5 6.4-1.3 6-2.4 10.4-7.8 11.2-13.4-.9-1-1.9-2-2.9-2.9Z" fill="currentColor" fill-opacity=".28"/><path d="M5 20.8C8.4 14.6 13.4 9.6 19.4 5M9.4 15.8c1.8.2 3.6 0 5.2-.7M12.4 12c1.7.1 3.4-.2 4.9-.9" fill="none" stroke-width="1.1"/></svg>`,
   "هنر": `<svg class="hl-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.5 0 2-1 1.6-2-.3-.9.4-1.8 1.5-1.8h1.2a4.4 4.4 0 0 0 4.4-4.4C20.7 7.4 16.8 3.6 12 3.6Z" fill="currentColor" fill-opacity=".28"/><circle cx="8" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="12.4" cy="7.2" r="1.5" fill="currentColor" fill-opacity=".65" stroke="none"/><circle cx="16.2" cy="10" r="1.5" fill="currentColor" fill-opacity=".45" stroke="none"/><circle cx="8.6" cy="14.6" r="1.7" fill="#fff6e1"/></svg>`
 };
+DOMAIN_MARKS.Philosophy = DOMAIN_MARKS["فلسفه"];
+DOMAIN_MARKS.Literature = DOMAIN_MARKS["ادبیات"];
+DOMAIN_MARKS.Art = DOMAIN_MARKS["هنر"];
 
 
-/* انتخاب زبان برنامه (خواست علی ۲۰۲۶-۱۲-۲۷): فارسی فعال است و انتخاب کاربر
-   در localStorage می‌ماند؛ انگلیسی تا کامل‌شدن ترجمه «به‌زودی» است.
-   با آماده‌شدن ترجمه فقط ready انگلیسی true می‌شود و دادهٔ ترجمه به
-   همین ساختار وصل می‌شود، بدون بازطراحی صفحهٔ آغاز. */
+/* انتخاب زبان برنامه (خواست علی ۲۰۲۶-۱۲-۲۷): فارسی و انگلیسی هر دو
+   فعال‌اند؛ انتخاب در localStorage می‌ماند و با تعویض زبان برنامه
+   دوباره بارگذاری می‌شود تا کاتالوگ و دادهٔ همان زبان بیاید. */
 const LANGS = [
   {code: "fa", label: "فارسی", dir: "rtl", ready: true},
-  {code: "en", label: "English", dir: "ltr", ready: false}
+  {code: "en", label: "English", dir: "ltr", ready: true}
 ];
-let appLang = "fa";
-try {
-  const saved = localStorage.getItem("ayat-lang");
-  if (LANGS.some(l => l.code === saved && l.ready)) appLang = saved;
-} catch (e) {}
 function applyLang() {
   const l = LANGS.find(x => x.code === appLang) || LANGS[0];
   document.documentElement.lang = l.code;
   document.documentElement.dir = l.dir;
+  document.title = T.title;
+  const brand = document.getElementById("brand");
+  if (brand) brand.textContent = T.title;
 }
 function setLang(code) {
   const l = LANGS.find(x => x.code === code);
-  if (!l || !l.ready) { toast("ترجمهٔ انگلیسی به‌زودی می‌آید"); return; }
-  appLang = code;
+  if (!l || !l.ready || code === appLang) return;
   try { localStorage.setItem("ayat-lang", code); } catch (e) {}
-  applyLang();
-  toast("زبان برنامه: " + l.label);
-  render();
+  location.hash = "#/";
+  location.reload();
 }
 applyLang();
 
@@ -1290,31 +1459,41 @@ const SEARCH_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11"
 function viewGuide() {
   const sec = (title, body) => `<section class="guide-sec">
     <h2>${GUIDE_MARK}${title}</h2>${body}</section>`;
+  const sections = appLang === "en" ? [
+    ["How the app is arranged", `<p>The stories follow the order of the Bible itself: first the <b>Old Testament</b>, then the <b>New Testament</b>, each with its books and the stories under each book. On every story page you will find the narrative and summary, followed by <b>Allusions and References</b> in three sections: <b>Philosophy</b>, <b>Literature</b>, and <b>Art</b>. From the home page you can also enter each of the three sections directly and see all its items together.</p>`],
+    ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. Under every item there is also a <b>Copy text</b> button.</p>`],
+    ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
+    ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
+    ["Access and subscription", `<p>The summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
+    ["Language and channel", `<p>Choose the app language from the language option on the home page; Persian and English are both available. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
+  ] : [
+    ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
+    ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`],
+    ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
+    ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
+    ["دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
+    ["زبان برنامه و کانال", `<p>زبان برنامه را از گزینهٔ زبان در صفحهٔ آغاز انتخاب کنید؛ فارسی و انگلیسی هر دو در دسترس‌اند. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
+  ];
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
-    <h1 class="page-title">راهنمای برنامه</h1>
-    <p class="page-sub">آیات ناسوتی؛ ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p>
-    ${sec("ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`)}
-    ${sec("جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`)}
-    ${sec("متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`)}
-    ${sec("امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`)}
-    ${sec("دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`)}
-    ${sec("زبان برنامه و کانال", `<p>زبان برنامه را از گزینهٔ زبان در صفحهٔ آغاز انتخاب کنید؛ فارسی فعال است و انگلیسی به‌زودی می‌آید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`)}`;
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${T.guide === "Guide" ? "App Guide" : T.guide}</h1>
+    <p class="page-sub">${T.guideSub}</p>
+    ${sections.map(([t, b]) => sec(t, b)).join("")}`;
 }
 
 function viewLang() {
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
-    <h1 class="page-title">زبان برنامه</h1>
-    <p class="page-sub">زبان نمایش و متن برنامه را انتخاب کنید؛ انتخابتان می‌ماند.</p>
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${T.langTitle}</h1>
+    <p class="page-sub">${T.langSub}</p>
     <div class="lang-list">${LANGS.map(l => `
       <button class="lang-row ${appLang === l.code ? "on" : ""} ${l.ready ? "" : "soon"}"
         data-lang="${l.code}" ${l.ready ? "" : "aria-disabled=\"true\""}>
         <span class="lang-name" dir="${l.dir}">${esc(l.label)}</span>
-        <span class="lang-state">${appLang === l.code ? "زبان کنونی" : (l.ready ? "انتخاب" : "به‌زودی")}</span>
+        <span class="lang-state">${appLang === l.code ? T.langCurrent : (l.ready ? T.langChoose : T.langSoon)}</span>
       </button>`).join("")}
     </div>
-    <p class="lang-note">ترجمهٔ انگلیسی کل برنامه در دست انجام است و همین‌جا فعال می‌شود.</p>`;
+    <p class="lang-note">${T.langNote}</p>`;
 }
 
 async function viewHome() {
@@ -1325,7 +1504,7 @@ async function viewHome() {
   // دارند و «نقاشی روز» هم از همان فهرست اثرهای داستان‌دار می‌آید.
   // قاعدهٔ علی (۲۰۲۶-۱۲-۲۷): پوستر فیلم و تصویر کارتونی در کارت‌های «امروز»
   // نیاید؛ فقط نقاشی جدی. پوسترها از زیرنویسشان شناخته می‌شوند.
-  const FILM_POSTER = /پوستر|فیلم|وِجی|کارتون|کازان|مالیک|تارکوفسکی|دمیل|پازولینی|اسکورسیزی|برگمان|رکس اینگرام/;
+  const FILM_POSTER = /پوستر|فیلم|وِجی|کارتون|کازان|مالیک|تارکوفسکی|دمیل|پازولینی|اسکورسیزی|برگمان|رکس اینگرام|poster|VeggieTales|Kazan|Malick|Tarkovsky|DeMille|Pasolini|Scorsese|Bergman|Rex Ingram/i;
   const arts = (CAT.artworks || []).filter(a => storyMeta[a.story] && !a.poster && !FILM_POSTER.test(a.c || ""));
   // علت سیاهی کارت‌ها (۲۰۲۶-۱۲-۲۷): بعد از لینک‌کردن تصاویر باکیفیت فقط
   // ۶ اثر تصویر جاسازی‌شده داشتند و چرخهٔ امروز فقط همان‌ها بود؛ مینیاتورهای
@@ -1355,7 +1534,7 @@ async function viewHome() {
   // خود کتاب است (v2-daily.js) و کلیکش به داستان همان آیه می‌رود.
   let verse = null;
   try {
-    if (!window.DAILY_VERSES) await loadScript("v2-daily.js");
+    if (!window.DAILY_VERSES) await loadScript(appLang === "en" ? "v2-daily-en.js" : "v2-daily.js");
     const pool = (window.DAILY_VERSES || []).filter(v => artsByStory.has(v.story));
     if (pool.length) verse = pool[(day * 7 + 3) % pool.length];
   } catch (e) {}
@@ -1372,11 +1551,11 @@ async function viewHome() {
     if (a && CAT.imgPack[a.id] !== undefined)
       return `<figure class="${cls}" data-img="${esc(a.id)}" data-caption="${esc(a.c)}"
          data-go-story="${esc(storyId)}"><div class="ph"></div></figure>`;
-    return `<figure class="${cls}"><div class="ph">${esc(fallback || "آ")}</div></figure>`;
+    return `<figure class="${cls}"><div class="ph">${esc(fallback || (appLang === "en" ? "A" : "آ"))}</div></figure>`;
   };
   let todayLabel = "";
   try {
-    todayLabel = new Intl.DateTimeFormat("fa-IR", {timeZone: "Asia/Tehran",
+    todayLabel = new Intl.DateTimeFormat(appLang === "en" ? "en-GB" : "fa-IR", {timeZone: "Asia/Tehran",
       weekday: "long", day: "numeric", month: "long"}).format(new Date());
   } catch (e) {}
   let last = null;
@@ -1384,45 +1563,45 @@ async function viewHome() {
   if (last && !storyMeta[last.id]) last = null;
   app.innerHTML = `
     <section class="hero"><span data-cover="${esc(CAT.hero)}"></span>
-      <div class="hero-cap"><h1>آیات ناسوتی</h1><div class="rule"></div>
-      <p>ارجاعات، روایات و اشارات کتاب‌مقدسی در فلسفه، ادبیات و هنر</p></div>
+      <div class="hero-cap"><h1>${T.title}</h1><div class="rule"></div>
+      <p>${T.subtitle}</p></div>
     </section>
-    <nav class="home-tools" aria-label="ابزارهای برنامه">
-      <button class="tool-btn" data-go="#/search">${SEARCH_MARK}<span>جست‌وجو</span></button>
-      <button class="tool-btn" data-go="#/fav"><span class="tool-heart">♥</span><span>علاقه‌مندی‌ها</span></button>
-      <button class="tool-btn" data-go="#/guide">${GUIDE_MARK}<span>راهنمای برنامه</span></button>
+    <nav class="home-tools" aria-label="${T.tools}">
+      <button class="tool-btn" data-go="#/search">${SEARCH_MARK}<span>${T.search}</span></button>
+      <button class="tool-btn" data-go="#/fav"><span class="tool-heart">♥</span><span>${T.favorites}</span></button>
+      <button class="tool-btn" data-go="#/guide">${GUIDE_MARK}<span>${T.guide}</span></button>
       <button class="tool-btn" data-go="#/lang">${LANG_MARK}<span>${esc((LANGS.find(l => l.code === appLang) || LANGS[0]).label)}</span></button>
     </nav>
     ${last ? `<div class="daily">
       <button class="continue-card" data-go="#/s/${encodeURIComponent(last.id)}">
         <span class="cc-main">
-          <span class="daily-kicker">ادامهٔ خواندن</span>
-          <span class="daily-title" style="display:block">${esc(last.title)}</span>
-          <span class="daily-meta">${esc(last.testament)} · ${esc(last.book)}</span>
+          <span class="daily-kicker">${T.continueReading}</span>
+          <span class="daily-title" style="display:block">${esc(storyMeta[last.id].meta.title)}</span>
+          <span class="daily-meta">${esc(storyMeta[last.id].testament.name)} · ${esc(storyMeta[last.id].book.name)}</span>
         </span>${MARK}
       </button></div>` : ""}
     <nav class="home-links">
       ${CAT.testaments.map((t, ti) =>
         `<button class="home-link" data-go="#/t/${ti}">
           <span class="hl-name">${esc(t.name)}</span>${MARK}</button>`).join("")}
-      <div class="refs-head" aria-hidden="true"><span>ارجاعات</span></div>
+      <div class="refs-head" aria-hidden="true"><span>${T.references}</span></div>
       <div class="refs-row">${DOMAINS.map(d =>
         `<button class="home-link domain" data-go="#/d/${encodeURIComponent(d)}">
           <span class="hl-name">${esc(d)}</span>${DOMAIN_MARKS[d] || MARK}</button>`).join("")}
       </div>
     </nav>
-    <div class="today-head"><h2>امروز</h2>${todayLabel ? `<span>${esc(todayLabel)}</span>` : ""}</div>
+    <div class="today-head"><h2>${T.today}</h2>${todayLabel ? `<span>${esc(todayLabel)}</span>` : ""}</div>
     ${verse && verseStory ? `<section class="daily">
       <div class="verse-card" data-go="#/s/${encodeURIComponent(verse.story)}" role="button" tabindex="0">
         ${thumbHtml(verseArt, verse.story, "", "")}
         <div class="verse-in">
-          <div class="verse-kicker">آیهٔ روز</div>
+          <div class="verse-kicker">${T.verseOfDay}</div>
           <div class="verse-ref"><bdi class="num">${esc(verse.ref)}</bdi></div>
           <p class="verse-text">${esc(verse.x)}</p>
           ${verseArt && verseArt.c ? `<div class="verse-cap">${esc(verseArt.c)}</div>` : ""}
           <div class="verse-actions">
-            <button data-copy-verse>کپی آیه</button>
-            <button data-go="#/s/${encodeURIComponent(verse.story)}">داستان این آیه</button>
+            <button data-copy-verse>${T.copyVerse}</button>
+            <button data-go="#/s/${encodeURIComponent(verse.story)}">${T.verseStory}</button>
           </div>
         </div>
       </div></section>` : ""}
@@ -1430,24 +1609,24 @@ async function viewHome() {
       <button class="yv-card" data-go="#/s/${encodeURIComponent(daily.meta.id)}">
         ${thumbHtml(dailyArt, daily.meta.id, daily.book.slice(0, 1))}
         <span class="yv-main">
-          <span class="daily-kicker">داستان امروز</span>
+          <span class="daily-kicker">${T.storyOfDay}</span>
           <span class="daily-title">${esc(daily.meta.title)}</span>
           <span class="daily-meta">${esc(daily.testament)} · ${esc(daily.book)}</span>
           ${dailyArt && dailyArt.c ? `<span class="yv-cap">${esc(dailyArt.c)}</span>` : ""}
           ${daily.meta.ex ? `<span class="yv-ex">${esc(cleanSummary(daily.meta.ex))}</span>` : ""}
-          <span class="yv-btn"><span>خواندن</span></span>
+          <span class="yv-btn"><span>${T.read}</span></span>
         </span>
       </button></section>` : ""}
     ${art && artStory ? `<section class="daily">
       <button class="yv-card" data-go="#/s/${encodeURIComponent(art.story)}">
-        ${thumbHtml(art, art.story, "هنر")}
+        ${thumbHtml(art, art.story, appLang === "en" ? "Art" : "هنر")}
         <span class="yv-main">
-          <span class="daily-kicker">نقاشی روز</span>
+          <span class="daily-kicker">${T.paintingOfDay}</span>
           <span class="daily-title">${esc(art.c)}</span>
           <span class="daily-meta">${esc(artStory.testament.name)} · ${esc(artStory.book.name)} · ${esc(artStory.meta.title)}</span>
           <span class="yv-btn">${art.url
-            ? `<span data-art-url="${esc(art.url)}">دیدن اثر باکیفیت</span>`
-            : `<span>رفتن به داستان</span>`}</span>
+            ? `<span data-art-url="${esc(art.url)}">${T.viewArt}</span>`
+            : `<span>${T.goStory}</span>`}</span>
         </span>
       </button></section>` : ""}
 `;
@@ -1458,7 +1637,7 @@ async function viewHome() {
   const copyVerseBtn = app.querySelector("[data-copy-verse]");
   if (copyVerseBtn && verse) copyVerseBtn.onclick = async e => {
     e.stopPropagation();
-    toast(await copyText(verse.x + "\n" + verse.ref) ? "آیه کپی شد" : "کپی انجام نشد");
+    toast(await copyText(verse.x + "\n" + verse.ref) ? T.verseCopied : T.copyFailed);
   };
   app.querySelectorAll("[data-art-url]").forEach(el => el.onclick = e => {
     e.stopPropagation();
@@ -1475,13 +1654,13 @@ function viewTestament(ti) {
   const t = CAT.testaments[ti];
   if (!t) return viewHome();
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
     <h1 class="page-title">${esc(t.name)}</h1>
-    <p class="page-sub">${fa(t.books.length)} کتاب · ${fa(t.books.reduce((s,b)=>s+b.stories.length,0))} داستان</p>
+    <p class="page-sub">${T.booksStories(t.books.length, t.books.reduce((s,b)=>s+b.stories.length,0))}</p>
     <div class="list">${t.books.map((b, bi) => `
       <button class="row" data-go="#/b/${ti}/${bi}">
         <span class="r-main"><span class="r-title">${esc(b.name)}</span></span>
-        <span class="r-count">${fa(b.stories.length)} داستان</span>
+        <span class="r-count">${T.stories(b.stories.length)}</span>
       </button>`).join("")}
     </div>`;
 }
@@ -1489,8 +1668,8 @@ function storyRow(s, showBook) {
   const m = storyMeta[s.id];
   const badges = DOMAINS.filter(d => s.counts[d])
     .map(d => `<span class="badge">${d} ${fa(s.counts[d])}</span>`).join("") +
-    (s.hasMusic ? `<span class="badge">موسیقی</span>` : "") +
-    (s.hasImg ? `<span class="badge">تصویر</span>` : "");
+    (s.hasMusic ? `<span class="badge">${T.music}</span>` : "") +
+    (s.hasImg ? `<span class="badge">${T.image}</span>` : "");
   return `<div class="row" data-go="#/s/${encodeURIComponent(s.id)}" role="button" tabindex="0">
     <span class="r-main">
       <span class="r-title">${esc(s.title)}</span>
@@ -1502,9 +1681,9 @@ function viewBook(ti, bi) {
   const t = CAT.testaments[ti], b = t && t.books[bi];
   if (!b) return viewHome();
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/t/${ti}">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/t/${ti}">${T.back}</button></div>
     <h1 class="page-title">${esc(b.name)}</h1>
-    <p class="page-sub">${fa(b.stories.length)} داستان</p>
+    <p class="page-sub">${T.stories(b.stories.length)}</p>
     <div class="list">${b.stories.map(s => storyRow(s, false)).join("")}</div>`;
 }
 
@@ -1513,7 +1692,7 @@ let currentTab = null;
 async function viewStoryFree(id, m) {
   await loadFreePack(m.meta.pack);
   const s = freeStoryData(id);
-  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
+  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
       id: s.id, title: s.title, book: m.book.name, testament: m.testament.name}));
@@ -1522,10 +1701,10 @@ async function viewStoryFree(id, m) {
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
   const lockedList = items => items.length
     ? `<ul class="locked-headings">${items.map(it =>
-        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || "مطلب")}</span>${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
+        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || T.item)}</span>${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
     : "";
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
       <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
       <button data-go="#/b/${m.ti}/${m.bi}">${esc(m.book.name)}</button>
@@ -1535,32 +1714,32 @@ async function viewStoryFree(id, m) {
       ${s.ref ? `<p class="story-ref">${esc(s.ref)}</p>` : ""}
       <div class="story-actions">
         <button class="favbtn" data-fav="${esc(s.id)}">
-          <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> علاقه‌مندی</button>
+          <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> ${T.favorite}</button>
       </div>
     </div>
     ${s.summary ? `<div class="prose" style="margin-top:16px"><p>${esc(s.summary)}</p></div>` : ""}
     ${(s.images || []).map(im => `
       <figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}">
-        <div class="ph">در حال بارگذاری تصویر…</div>
+        <div class="ph">${T.loadingImage}</div>
         ${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("")}
     ${freeQuotaBannerHtml(false)}
-    <h2 class="refs-title">اشارات و ارجاعات</h2>
+    <h2 class="refs-title">${T.refsTitle}</h2>
     ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
       ${lockedList(s.tabs[d])}`).join("")}
-    ${s.other.length ? `<h2 class="other-title">تفسیر و خوانش‌های دیگر</h2>${lockedList(s.other)}` : ""}
+    ${s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>${lockedList(s.other)}` : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
     <nav class="prevnext">
-      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>داستان پیشین</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
-      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:left"><small>داستان پسین</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
+      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
+      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
     </nav>`;
   observeImages(app);
 }
 
 async function viewStory(id, tab, targetKey) {
   const m = storyMeta[id];
-  if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
-  app.innerHTML = `<div class="loading">در حال بارگذاری داستان…</div>`;
+  if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
+  app.innerHTML = `<div class="loading">${T.loadingStory}</div>`;
   await checkAccess();
   let s = null, openedWithQuota = false;
   if (paywall.paid) {
@@ -1577,12 +1756,12 @@ async function viewStory(id, tab, targetKey) {
   } else {
     return viewStoryFree(id, m);
   }
-  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div><div class="empty">داستان پیدا نشد.</div>`; return; }
+  if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
       id: s.id, title: s.title, book: m.book.name, testament: m.testament.name}));
   } catch (e) {}
-  const tabs = DOMAINS.filter(d => s.tabs[d].length || (d === "هنر" && s.music.length));
+  const tabs = DOMAINS.filter(d => s.tabs[d].length || ((d === "هنر" || d === "Art") && s.music.length));
   if (targetKey) {
     const found = DOMAINS.find(d => s.tabs[d].some(it => itemKey(s.id, it) === targetKey));
     if (found) tab = found;
@@ -1591,7 +1770,7 @@ async function viewStory(id, tab, targetKey) {
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
       <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
       <button data-go="#/b/${m.ti}/${m.bi}">${esc(m.book.name)}</button>
@@ -1601,7 +1780,7 @@ async function viewStory(id, tab, targetKey) {
       ${s.ref ? `<p class="story-ref">${esc(s.ref)}</p>` : ""}
       <div class="story-actions">
         <button class="favbtn" data-fav="${esc(s.id)}">
-          <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> علاقه‌مندی</button>
+          <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> ${T.favorite}</button>
       </div>
     </div>
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
@@ -1613,38 +1792,38 @@ async function viewStory(id, tab, targetKey) {
             return grp.map(([name]) => `<div class="vl-name">${esc(name)}</div>`).join("") +
             Array.from({length: Math.max(1,...grp.map(([,l])=>l.length))}, (_,r) =>
               grp.map(([,links]) => links[r]
-                ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length>1?esc(links[r][0]):"خواندن آیات"}</a>`
+                ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length>1?esc(links[r][0]):T.readVerses}</a>`
                 : `<span class="vl-none">—</span>`).join("")).join(""); }).join("")}
         </div>
       </section>`
       : `<details class="verses" open>
         <summary>${esc(s.verses.h)}</summary>
         <div class="prose">${blocksHtml(s.verses.b)}</div></details>`) : ""}
-    ${tabs.length ? `<h2 class="refs-title">اشارات و ارجاعات</h2>
+    ${tabs.length ? `<h2 class="refs-title">${T.refsTitle}</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
           <span class="n">${fa(s.tabs[d].length)}</span></button>`).join("")}
       </div><div id="tabpanel"></div>` : ""}
-    ${s.other.length ? `<h2 class="other-title">تفسیر و خوانش‌های دیگر</h2>
+    ${s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>
       <div>${s.other.map(it => {
-        const key = registerItem(s.id, s.title, it.g || "تفسیر و خوانش‌های دیگر", it);
+        const key = registerItem(s.id, s.title, it.g || T.otherReadings, it);
         return `
-        <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || "مطلب")}
+        <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
           ${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
           <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
           ${itemActionsHtml(key)}</details>`;
       }).join("")}
       </div>` : ""}
     ${s.app.length ? `<section class="appendix">
-        <h2 class="other-title">گزیدهٔ آیات و نقل‌قول‌ها</h2>
+        <h2 class="other-title">${T.appendix}</h2>
         <div class="prose">${blocksHtml(s.app)}</div></section>` : ""}
-    ${s.notes.length ? `<section class="notes"><h2 class="other-title" style="color:var(--text)">یادداشت‌ها</h2>
+    ${s.notes.length ? `<section class="notes"><h2 class="other-title" style="color:var(--text)">${T.notes}</h2>
         <ol>${s.notes.map(([nid, blocks]) =>
           `<li id="note-${esc(nid)}" value="${esc(nid)}">${blocks.map(paraHtml).join("")}</li>`).join("")}
         </ol></section>` : ""}
     <nav class="prevnext">
-      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>داستان پیشین</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
-      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:left"><small>داستان پسین</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
+      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
+      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
     </nav>`;
   const panel = document.getElementById("tabpanel");
   function renderTab() {
@@ -1671,10 +1850,10 @@ async function viewStory(id, tab, targetKey) {
 let domainShown = 0;
 async function viewDomain(domain, restoreShown) {
   if (!DOMAINS.includes(domain)) return viewHome();
-  app.innerHTML = `<div class="loading">در حال بارگذاری اشارات ${esc(domain)}…</div>`;
+  app.innerHTML = `<div class="loading">${esc(T.loadingDomain(domain))}</div>`;
   await loadAllData((done, total) => {
     const el = app.querySelector(".loading");
-    if (el) el.textContent = `در حال بارگذاری… ${fa(done)} از ${fa(total)} بخش`;
+    if (el) el.textContent = T.loadingParts(done, total);
   });
   if (!paywall.paid) {
     const locked = [];
@@ -1684,10 +1863,10 @@ async function viewDomain(domain, restoreShown) {
       (s.tabs[domain] || []).forEach(it => locked.push({it, s}));
     })));
     app.innerHTML = `
-      <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+      <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
       <h1 class="page-title">${esc(domain)}</h1>
-      <p class="page-sub">همهٔ اشارات ${esc(domain)} در سراسر کتاب · ${fa(locked.length)} مطلب</p>
-      ${paywallLockHtml("متن کامل اشارات " + domain + "، منبع‌ها و لینک‌ها در بخش کامل است.")}
+      <p class="page-sub">${esc(T.domainSub(domain, locked.length))}</p>
+      ${paywallLockHtml(T.domainLock(domain))}
       <ul class="locked-headings">${locked.slice(0, 60).map(({it, s}) => `
         <li><span class="lock">✦</span><span>${esc(it.h || it.g || s.title)}<br>
         <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span></span></li>`).join("")}</ul>`;
@@ -1701,11 +1880,11 @@ async function viewDomain(domain, restoreShown) {
   })));
   domainShown = 0;
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
     <h1 class="page-title">${esc(domain)}</h1>
-    <p class="page-sub">همهٔ اشارات ${esc(domain)} در سراسر کتاب · ${fa(items.length)} مطلب</p>
+    <p class="page-sub">${esc(T.domainSub(domain, items.length))}</p>
     <div id="domain-list"></div>
-    <button class="morebtn" id="domain-more">نمایش بیشتر</button>`;
+    <button class="morebtn" id="domain-more">${T.showMore}</button>`;
   const list = document.getElementById("domain-list");
   const more = document.getElementById("domain-more");
   function renderMore() {
@@ -1721,7 +1900,7 @@ async function viewDomain(domain, restoreShown) {
         </summary>
         <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
-        <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">رفتن به داستان «${esc(s.title)}»</button></p>
+        <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">${esc(T.goToStory(s.title))}</button></p>
       </details>`;
     }).join(""));
     observeImages(list);
@@ -1756,9 +1935,9 @@ function storyText(s) {
 }
 function viewSearch(initial, restoreY) {
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
-    <h1 class="page-title">جست‌وجو</h1>
-    <input class="searchbox" id="q" type="search" placeholder="جست‌وجو در عنوان داستان‌ها و متن…"
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${T.searchTitle}</h1>
+    <input class="searchbox" id="q" type="search" placeholder="${T.searchPlaceholder}"
       value="${esc(initial || "")}">
     <div id="results"></div>`;
   const input = document.getElementById("q");
@@ -1771,21 +1950,21 @@ function viewSearch(initial, restoreY) {
     const nq = norm(q);
     const titleHits = new Set(Object.values(storyMeta)
       .filter(m => norm(m.meta.title).includes(nq)).map(m => m.meta.id));
-    results.innerHTML = `<div class="loading">در حال جست‌وجو…</div>`;
+    results.innerHTML = `<div class="loading">${T.searching}</div>`;
     await checkAccess();
     if (!paywall.paid) {
       const hits = Object.values(storyMeta).filter(m =>
         norm(m.meta.title).includes(nq) || norm(m.meta.ex || "").includes(nq));
       if (my !== seq) return;
-      results.innerHTML = paywallLockHtml("جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.") + (hits.length
-        ? `<p class="page-sub" style="margin-top:14px">${fa(hits.length)} داستان</p>` +
+      results.innerHTML = paywallLockHtml(T.searchLock) + (hits.length
+        ? `<p class="page-sub" style="margin-top:14px">${T.stories(hits.length)}</p>` +
           hits.slice(0, 80).map(m => `
             <button class="result" data-go="#/s/${encodeURIComponent(m.meta.id)}">
               <span class="r-title">${esc(m.meta.title)}</span><br>
               <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)}${m.meta.ref ? " · " + esc(m.meta.ref) : ""}</span>
               ${m.meta.ex ? `<span class="snippet">${esc(cleanSummary(m.meta.ex))}</span>` : ""}
             </button>`).join("")
-        : `<div class="empty">برای «${esc(q)}» در عنوان و خلاصه‌ها چیزی پیدا نشد.</div>`);
+        : `<div class="empty">${esc(T.noHitsFree(q))}</div>`);
       return;
     }
     await loadAllData();
@@ -1807,10 +1986,10 @@ function viewSearch(initial, restoreY) {
     })));
     hits.sort((a, b) => (b.inTitle - a.inTitle));
     if (!hits.length) {
-      results.innerHTML = `<div class="empty">برای «${esc(q)}» چیزی پیدا نشد.</div>`;
+      results.innerHTML = `<div class="empty">${esc(T.noHits(q))}</div>`;
       return;
     }
-    results.innerHTML = `<p class="page-sub" style="margin-top:14px">${fa(hits.length)} داستان</p>` +
+    results.innerHTML = `<p class="page-sub" style="margin-top:14px">${T.stories(hits.length)}</p>` +
       hits.slice(0, 80).map(({sm, s, snippet}) => `
         <button class="result" data-go="#/s/${encodeURIComponent(sm.id)}">
           <span class="r-title">${esc(sm.title)}</span><br>
@@ -1836,25 +2015,25 @@ function viewFavs() {
       return ma.ti - mb.ti || ma.bi - mb.bi || ma.si - mb.si;
     });
   app.innerHTML = `
-    <div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>
-    <h1 class="page-title">علاقه‌مندی‌ها</h1>
-    <p class="page-sub">${fa(list.length)} داستان · ${fa(items.length)} مطلب</p>
-    ${items.length ? `<h2 class="other-title">مطلب‌ها</h2>
+    <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${T.favorites}</h1>
+    <p class="page-sub">${T.favSub(list.length, items.length)}</p>
+    ${items.length ? `<h2 class="other-title">${T.favItems}</h2>
       <div class="list">${items.map(([key, v]) => {
         const m = storyMeta[v.storyId];
         return `<div class="row" data-go="#/s/${encodeURIComponent(v.storyId)}/${encodeURIComponent(v.domain)}/${encodeURIComponent(key)}" role="button" tabindex="0">
           <span class="r-main">
             <span class="r-title">${esc(v.title)}</span>
-            <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)} · ${esc(v.storyTitle)}</span>
+            <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)} · ${esc(m.meta.title)}</span>
             ${v.domain ? `<span class="badges"><span class="badge">${esc(v.domain)}</span></span>` : ""}
           </span>
-          <button class="heart on" data-favitem="${esc(key)}" aria-label="حذف از علاقه‌مندی‌ها">♥</button>
+          <button class="heart on" data-favitem="${esc(key)}" aria-label="${T.removeFav}">♥</button>
         </div>`;
       }).join("")}</div>` : ""}
-    ${list.length ? `<h2 class="other-title">داستان‌ها</h2>
+    ${list.length ? `<h2 class="other-title">${T.favStories}</h2>
       <div class="list">${list.map(s => storyRow(s, true)).join("")}</div>` : ""}
     ${!list.length && !items.length
-      ? `<div class="empty">هنوز چیزی را نشان نکرده‌اید.<br>با قلب کنار هر داستان یا دکمهٔ علاقه‌مندی زیر هر مطلب، آن را اینجا نگه دارید.</div>` : ""}`;
+      ? `<div class="empty">${T.favEmpty}</div>` : ""}`;
 }
 
 async function render() {
@@ -1880,9 +2059,9 @@ async function render() {
     else if (parts[0] === "lang") viewLang();
     else await viewHome();
   } catch (e) {
-    app.innerHTML = `${hash !== "#/" ? `<div class="backrow"><button class="backbtn" data-back="#/">› بازگشت</button></div>` : ""}
-      <div class="empty">بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.<br>
-      <button class="morebtn" onclick="location.reload()">تلاش دوباره</button></div>`;
+    app.innerHTML = `${hash !== "#/" ? `<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>` : ""}
+      <div class="empty">${T.loadFailed}<br>
+      <button class="morebtn" onclick="location.reload()">${T.retry}</button></div>`;
   }
   observeImages(app);
   if (restore) {
