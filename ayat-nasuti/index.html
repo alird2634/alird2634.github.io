@@ -18,7 +18,7 @@ p{font-size:15px;opacity:.85}</style>
 // and redirects to the versioned app page. Bump version.txt on every publish.
 (function () {
   var hash = location.hash || "";
-  function go(v) { location.replace("app.html?v=" + encodeURIComponent(v) + hash); }
+  function go(v) { var start=new URLSearchParams(location.search).get("tgWebAppStartParam"); location.replace("app.html?v=" + encodeURIComponent(v) + (start?"&tgWebAppStartParam="+encodeURIComponent(start):"") + hash); }
   fetch("version.txt", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
     .then(function (t) { go(t.trim() || Date.now()); })

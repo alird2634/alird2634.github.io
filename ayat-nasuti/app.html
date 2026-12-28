@@ -32,7 +32,7 @@ html[data-theme="dark"]{
   --border:rgba(190,160,105,.3);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto} .wrap{overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:var(--font-text);line-height:1.95;font-size:16px;
   -webkit-tap-highlight-color:transparent}
@@ -187,7 +187,17 @@ details.item-d .tag{margin-inline-start:8px}
 .notes{margin-top:34px;font-size:13.5px;color:var(--muted)}
 .notes ol{padding-inline-start:22px;margin:8px 0}
 .notes li{margin-bottom:7px;line-height:1.9;overflow-wrap:break-word}
-.notes p{margin:0;display:inline}
+.notes p{margin:0;display:block;text-align:start;unicode-bidi:plaintext}
+.notes p[dir="ltr"],.src-box [dir="ltr"],.prose p[dir="ltr"]{text-align:left;direction:ltr;unicode-bidi:isolate}
+.notes p[dir="rtl"],.src-box [dir="rtl"]{text-align:right}
+.item,.domain-item,.tabs,#tabpanel,.verses{scroll-margin-top:calc(var(--topbar-height,58px) + 10px)}
+.daily-share{display:flex;justify-content:center;margin:8px 0 2px}
+.daily-share button,.daily-share a{border:1px solid var(--border);border-radius:999px;padding:7px 18px;font-weight:700}
+.verse-reader{padding:10px 0}.verse-reader summary{font-weight:800;cursor:pointer}
+.verse-reader h3{margin:14px 0 4px;font-size:15px}.verse-reader p{white-space:pre-line;text-align:start;line-height:2;unicode-bidi:isolate}
+.verse-reader .verse-link-list{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.verse-reader .verse-link-list a{display:inline-flex}
+
 .prevnext{display:flex;gap:10px;margin-top:38px}
 .prevnext button{flex:1;background:var(--surface);border:1px solid var(--border);
   border-radius:14px;padding:11px 14px;text-align:right;font-size:14px;line-height:1.8}
@@ -628,6 +638,24 @@ const isDark = tg ? tg.colorScheme === "dark"
   : window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
 if (isDark) document.documentElement.dataset.theme = "dark";
 
+// Only unambiguous orthographic corrections; never change URLs or ids.
+function polishFa(value) {
+  return String(value == null ? "" : value).split(/(https?:\/\/[^\s<»«)"']+)/g).map((part,i) => {
+    if (i % 2) return part;
+    return part.replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
+      .replace(/(فلسفهٔ |قوای |قوهٔ |تهذیب |تربیت |پرورش |مهار |مجاهده با |حرمت |انفعالات |تقسیم سه‌گانهٔ |وضعیت |سرنوشت |ماهیت |نیروهای |گوهرهای مستقل |گوهر |اصلاح |مراقبت اخلاقی |بزرگی |خودِ? |پیوند وجودی )نَفَس/gu, "$1نَفْس")
+      .replace(/نَفَس(?= (?:تقسیم|در فاصلهٔ میان مرگ|صورت طبیعی بدن|نباید از هر اندوختنی|نیز ممکن است|و نه گوهر بدن|به جهت درست|انسان|آدمی|دارای عقل|پس از مرگ|بلافاصله پس از مرگ|و بدن|و خاستگاه|طرح مسئله|ساختن تصویر|این دو آیه|بهره‌مندی|همین جهان|آبستنی|قضیه|عمل|میان بخش))/gu,"نَفْس")
+      .replace(/نَفَس(?=ِ (?:انسان|آدمی|قضیه))/gu,"نَفْس");
+  }).join("");
+}
+function textDir(value) {
+  const clean=String(value||"").replace(/https?:\/\/[^\s]+/g,"");
+  const latin=(clean.match(/[\p{Script=Latin}\p{Script=Greek}]/gu)||[]).length;
+  const rtl=(clean.match(/[\p{Script=Arabic}\p{Script=Hebrew}]/gu)||[]).length;
+  if (latin && !rtl) return "ltr";
+  if (rtl && !latin) return "rtl";
+  return "auto";
+}
 const CAT = window.CATALOG;
 if (!CAT) {
   document.getElementById("app").innerHTML =
@@ -782,7 +810,7 @@ const I18N = {
   },
 };
 const T = I18N[appLang];
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+const esc = s => polishFa(s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app = document.getElementById("app");
 
@@ -849,8 +877,8 @@ function shareExcerpt(it, chosen) {
 async function shareArtworkSrc(rec) {
   const own = (rec.it.b || []).find(b => b.t === "i" && b.id &&
     !(b.k && b.k.startsWith("scanned")));
-  const art = own ? {id: own.id, c: own.c}
-    : (CAT.artworks || []).find(a => a.story === rec.storyId && !a.poster);
+  const art = rec.art || (own ? {id: own.id, c: own.c}
+    : (CAT.artworks || []).find(a => a.story === rec.storyId && !a.poster));
   if (!art) return null;
   const pack = (CAT.imgPack || {})[art.id];
   if (pack !== undefined) {
@@ -867,6 +895,15 @@ async function shareArtworkSrc(rec) {
       const src = window.TODAY_IMG_PACKS[tp][art.id];
       if (src) return {src, caption: art.c || ""};
     } catch (e) {}
+  }
+  if(rec.art && art.url){
+    const m=art.url.match(/\/wiki\/File:(.+)$/);
+    if(m){
+      try{
+        const res=await fetch("https://commons.wikimedia.org/wiki/Special:FilePath/"+m[1]+"?width=900",{mode:"cors"});
+        if(res.ok){const blob=await res.blob();const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});return {src,caption:art.c||""};}
+      }catch(e){}
+    }
   }
   return null;
 }
@@ -995,6 +1032,7 @@ async function showShareCard(rec) {
   const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
   if (!blob) { toast(T.shareFailed); return; }
   const url = URL.createObjectURL(blob);
+  const destination=rec.hash?routeLink(rec.hash):SHARE_URL;
   const file = new File([blob], "ayat-nasuti-card.png", {type: "image/png"});
   const modal = document.createElement("div");
   modal.className = "share-modal";
@@ -1003,6 +1041,7 @@ async function showShareCard(rec) {
     <div class="share-btns">
       <button class="share-send">${T.share}</button>
       <button class="share-save">${T.shareSave}</button>
+      <button class="share-link">${appLang==="en"?"Share link":"ارسال لینک"}</button>
       <button class="share-close">${T.shareClose}</button>
     </div></div>`;
   document.body.appendChild(modal);
@@ -1014,15 +1053,16 @@ async function showShareCard(rec) {
     a.href = url; a.download = "ayat-nasuti-card.png"; a.click();
     toast(T.shareSaved);
   };
+  modal.querySelector(".share-link").onclick=()=>shareDailyLink(rec);
   modal.querySelector(".share-send").onclick = async () => {
-    const text = `${rec.storyTitle}${rec.it.h ? " — " + rec.it.h : ""}\n${T.title}\n${SHARE_URL}`;
+    const text = `${rec.storyTitle}${rec.it.h ? " — " + rec.it.h : ""}\n${T.title}\n${destination}`;
     if (navigator.canShare && navigator.canShare({files: [file]})) {
       try { await navigator.share({files: [file], text, title: T.title}); close(); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
     if (tg && tg.openTelegramLink) {
       tg.openTelegramLink("https://t.me/share/url?url=" +
-        encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(text));
+        encodeURIComponent(destination) + "&text=" + encodeURIComponent(text));
       close(); return;
     }
     const a = document.createElement("a");
@@ -1416,7 +1456,7 @@ async function fillImage(fig) {
     if (!src) return;
     const img = document.createElement("img");
     img.loading = "lazy"; img.src = src; img.alt = fig.dataset.caption || "";
-    img.onclick = fig.dataset.goStory
+    if(!fig.closest(".daily")) img.onclick = fig.dataset.goStory
       ? () => go("#/s/" + encodeURIComponent(fig.dataset.goStory))
       : () => openLightbox(src, fig.dataset.caption || "");
     const ph = fig.querySelector(".ph");
@@ -1459,7 +1499,64 @@ function paraHtml(b) {
   anchors.forEach((a, i) => { html = html.replace("\u0001" + i + "\u0002", a); });
   if (b.fn) html += b.fn.map(id =>
     `<sup class="fn"><a href="#note-${esc(id)}" data-note="${esc(id)}">${fa(id)}</a></sup>`).join("");
-  return `<p>${html}</p>`;
+  return `<p dir="${textDir(text)}">${html}</p>`;
+}
+function rangeParts(label){
+  const n=String(label||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+  const m=n.match(/(?:فصل|Chapter)\s*(\d+)\s*[,،:]?\s*(?:آیات?|verse[s]?)\s*(\d+)(?:\s*(?:تا|[-–—])\s*(\d+))?$/i);
+  return m ? {ch:+m[1],start:+m[2],end:+(m[3]||m[2])} : null;
+}
+function rangeLabel(r){
+  return appLang==="en"? "Chapter "+r.ch+", "+(r.start===r.end?"verse "+r.start:"verses "+r.start+"–"+r.end)
+    : "فصل "+fa(r.ch)+"، "+(r.start===r.end?"آیهٔ "+fa(r.start):"آیات "+fa(r.start)+" تا "+fa(r.end));
+}
+function isWebUrl(s){return /^https?:\/\/[^\s]+$/i.test(String(s||""));}
+function joinVerseUrls(a,b,from,to){
+  try{
+    const x=new URL(a), y=new URL(b);
+    if(x.origin!==y.origin)return null;
+    // YouVersion: same book, chapter, translation and query.
+    if(["www.bible.com","bible.com"].includes(x.hostname)){
+      const re=/(\/bible\/\d+\/[A-Za-z0-9]+\.\d+\.)(\d+)(?:[-–](\d+))?(\.[A-Za-z0-9_-]+)?$/;
+      const p=x.pathname.match(re),q=y.pathname.match(re);
+      if(p&&q&&p[1]===q[1]&&p[4]===q[4]&&x.search===y.search&&x.hash===y.hash){
+        x.pathname=p[1]+from+"-"+to+(p[4]||"");return x.href;
+      }
+    }
+    // BibleGateway: same translation and same chapter, with explicit adjacent verse endpoints.
+    if(["www.biblegateway.com","biblegateway.com"].includes(x.hostname)&&x.pathname==="/passage/"&&y.pathname===x.pathname){
+      const re=/^(.*?\d+:)\s*(\d+)(?:[-–](\d+))?$/;
+      const p=(x.searchParams.get("search")||"").match(re),q=(y.searchParams.get("search")||"").match(re);
+      const xp=new URLSearchParams(x.search),yp=new URLSearchParams(y.search);xp.delete("search");yp.delete("search");
+      if(p&&q&&p[1]===q[1]&&xp.toString()===yp.toString()&&x.hash===y.hash){
+        x.searchParams.set("search",p[1]+from+"-"+to);return x.href;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function groupVerses(items){
+  const groups=[];
+  for(const [label,body] of items||[]){
+    const r=rangeParts(label), isUrl=isWebUrl(body), prev=groups[groups.length-1];
+    if(r&&prev&&prev.r&&prev.r.ch===r.ch&&prev.r.end+1===r.start&&prev.isUrl===isUrl){
+      prev.r.end=r.end;
+      if(isUrl){
+        const merged=prev.parts.length===1&&joinVerseUrls(prev.parts[0][1],body,prev.r.start,r.end);
+        if(merged)prev.parts=[[rangeLabel(prev.r),merged]];
+        else prev.parts.push([rangeLabel(r),body]);
+      }else if(!prev.parts.some(p=>p[1]===body))prev.parts.push([rangeLabel(r),body]);
+    }else groups.push({r,label,isUrl,parts:[[r?rangeLabel(r):label,body]]});
+  }
+  return groups;
+}
+function verseSection(v){
+  if(!v.links)return `<details class="verses" open><summary>${esc(v.h)}</summary><div class="prose">${blocksHtml(v.b)}</div></details>`;
+  return `<section class="verses verse-links"><div class="vl-head"><span class="vl-title">${esc(v.h)}</span></div>
+    ${v.links.map(([name,items])=>`<details class="verse-reader"><summary>${esc(name)}</summary>${groupVerses(items).map(g=>{
+      const heading=g.r?rangeLabel(g.r):g.label;
+      return `<h3>${esc(heading)}</h3>${g.isUrl?`<div class="verse-link-list">${g.parts.map(([label,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.parts.length===1?T.readVerses:label)}</a>`).join("")}</div>`:`<p dir="${textDir(g.parts.map(p=>p[1]).join("\n"))}">${esc(g.parts.map(p=>p[1]).join("\n"))}</p>`}`;
+    }).join("")}</details>`).join("")}</section>`;
 }
 function blocksHtml(blocks) {
   return (blocks || []).map(b => {
@@ -1590,7 +1687,7 @@ function sourcesHtml(it) {
     srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="${T.source} ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
     `</div>` + srcs.map(s => `
     <div class="src-box" data-srcbox="${s.n}" hidden>
-      ${s.text ? `<div>${esc(s.text)}</div>` : ""}
+      ${s.text ? `<div dir="${textDir(s.text)}">${esc(s.text)}</div>` : ""}
       ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">${T.viewSource}</a>`).join(" ")}
     </div>`).join("");
 }
@@ -1626,6 +1723,36 @@ function musicHtml(works, heading) {
 // کارت امروز/جست‌وجو/علاقه‌مندی/دامنه به همان‌جا، نه همیشه گشایش).
 // ورود مستقیم (بدون تاریخچه) به صفحهٔ والد برمی‌گردد.
 const navStack = [];
+let renderSeq=0;
+function resetScroll() {
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+  document.documentElement.scrollTop=0; document.body.scrollTop=0;
+}
+function jumpStart(el) {
+  if(!el || !el.isConnected) return;
+  const bar=document.querySelector(".topbar");
+  const tabs=el.closest(".story-page") && document.querySelector(".tabs");
+  const offset=(bar ? bar.getBoundingClientRect().height : 0)+(tabs && !el.classList.contains("tabs") ? tabs.getBoundingClientRect().height : 0)+8;
+  window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-offset),behavior:"instant"});
+}
+function isCurrent(seq) { return seq===renderSeq; }
+try { history.scrollRestoration="manual"; } catch(e) {}
+function routeLink(hash) {
+  const bytes=new TextEncoder().encode(hash);
+  const token=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return SHARE_URL+"?startapp="+token;
+}
+function startRoute() {
+  const token=(tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam");
+  if(!token || !/^[A-Za-z0-9_-]{1,512}$/.test(token)) return null;
+  try {
+    const raw=atob(token.replace(/-/g,"+").replace(/_/g,"/"));
+    const route=new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));
+    return /^#\/(?:s|v|a)\/[^#\s]+$/.test(route) ? route : null;
+  }catch(e){return null;}
+}
+const launchRoute=startRoute();
+if(launchRoute && (!location.hash || location.hash==="#/" || !location.hash.startsWith("#/"))) history.replaceState(null,"",launchRoute);
 let currentHash = location.hash || "#/";
 let pendingRestore = null;
 let internalNav = false;
@@ -1637,7 +1764,7 @@ function captureState() {
   return st;
 }
 function go(hash) {
-  if (hash === currentHash) { window.scrollTo({top: 0, behavior: "smooth"}); return; }
+  if (hash === currentHash) { resetScroll(); return; }
   navStack.push(captureState());
   internalNav = true;
   location.hash = hash;
@@ -1682,6 +1809,8 @@ document.addEventListener("contextmenu", e => {
   if (e.target.closest(".story-page")) e.preventDefault();
 });
 document.addEventListener("click", async e => {
+  const ds=e.target.closest("[data-share-daily]");
+  if(ds){e.stopPropagation();const rec=dailyRegistry[ds.dataset.shareDaily];if(rec)showShareCard(rec);return;}
   const sh = e.target.closest("[data-shareitem]");
   if (sh) {
     e.stopPropagation();
@@ -1803,7 +1932,7 @@ function setLang(code, force, dest) {
   const l = LANGS.find(x => x.code === code);
   if (!l || !l.ready || (code === appLang && !force)) return;
   try { localStorage.setItem("ayat-lang", code); } catch (e) {}
-  location.hash = dest === "guide" ? "#/guide" : "#/";
+  location.hash = dest === "guide" ? "#/guide" : (force && /^#\/(?:s|v|a)\//.test(location.hash) ? location.hash : "#/");
   location.reload();
 }
 applyLang();
@@ -1875,7 +2004,66 @@ function viewLang() {
     <p class="lang-note">${T.langNote}</p>`;
 }
 
-async function viewHome() {
+const dailyRegistry={};
+const storyRoute=id=>"#/s/"+encodeURIComponent(id);
+const artRoute=id=>"#/a/"+encodeURIComponent(id);
+const verseRoute=v=>"#/v/"+encodeURIComponent(v.story)+"/"+encodeURIComponent(v.ref)+"/"+(window.DAILY_VERSES||[]).indexOf(v);
+function dailyRecord(kind,data,art){
+  const storyId=kind==="story"?data.meta.id:kind==="painting"?data.story:data.story;
+  const m=storyMeta[storyId]; if(!m)return null;
+  const hash=kind==="story"?storyRoute(storyId):kind==="painting"?artRoute(data.id):verseRoute(data);
+  const title=kind==="story"?m.meta.title:kind==="painting"?data.c:data.ref;
+  const excerpt=kind==="story"?m.meta.ex||"":kind==="painting"?"":data.x;
+  return {storyId,storyTitle:m.meta.title,domain:kind==="story"?T.storyOfDay:kind==="painting"?T.paintingOfDay:T.verseOfDay,
+    it:{h:title,b:[]},art:art||null,excerptText:excerpt,hash};
+}
+function shareDailyHtml(rec){
+  if(!rec)return "";
+  dailyRegistry[rec.hash]=rec;
+  return `<div class="daily-share"><button type="button" data-share-daily="${esc(rec.hash)}">${T.share}</button></div>`;
+}
+async function shareDailyLink(rec){
+  const url=rec.hash?routeLink(rec.hash):SHARE_URL;
+  const text=[rec.it.h||rec.storyTitle,rec.excerptText||"",T.title].filter(Boolean).join("\n");
+  if(navigator.share){try{await navigator.share({title:T.title,text,url});return;}catch(e){if(e.name==="AbortError")return;}}
+  const target="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text);
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink(target);return;}
+  window.open(target,"_blank","noopener");
+}
+function artworkFigure(art){
+  if(!art)return "";
+  const caption=esc(art.c||"");
+  if((CAT.todayImgPack||{})[art.id]!==undefined)
+    return `<figure class="art" data-today-img="${esc(art.id)}" data-caption="${caption}"><div class="ph"></div><figcaption>${caption}</figcaption></figure>`;
+  if((CAT.imgPack||{})[art.id]!==undefined)
+    return `<figure class="art" data-img="${esc(art.id)}" data-caption="${caption}"><div class="ph"></div><figcaption>${caption}</figcaption></figure>`;
+  const m=art.url&&art.url.match(/\/wiki\/File:(.+)$/);
+  return m?`<figure class="art"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${esc(m[1])}?width=900" alt="${caption}"><figcaption>${caption}</figcaption></figure>`:"";
+}
+async function viewDailyVerse(id,ref,index,seq){
+  if(!window.DAILY_VERSES)await loadScript(appLang==="en"?"v2-daily-en.js":"v2-daily.js");
+  if(!isCurrent(seq))return;
+  const pool=window.DAILY_VERSES||[];
+  const byIndex=pool[Number(index)];
+  const v=pool.find(x=>x.story===id&&x.ref===ref)||(byIndex&&byIndex.story===id?byIndex:null);
+  if(!v||!storyMeta[id]){app.innerHTML=`<div class="empty">${T.storyNotFound}</div>`;return;}
+  const art=(CAT.artworks||[]).find(a=>a.story===id&&!a.poster);
+  const rec=dailyRecord("verse",v,art);
+  app.innerHTML=`<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${esc(v.ref)}</h1><div class="prose"><p dir="${textDir(v.x)}">${esc(v.x)}</p></div>
+    ${artworkFigure(art)}<button class="morebtn" data-go="${esc(storyRoute(id))}">${T.verseStory}</button>${shareDailyHtml(rec)}`;
+  app.querySelectorAll("figure[data-today-img]").forEach(fillTodayImage);
+}
+function viewDailyArt(id){
+  const art=(CAT.artworks||[]).find(a=>a.id===id);
+  if(!art||!storyMeta[art.story]){app.innerHTML=`<div class="empty">${T.storyNotFound}</div>`;return;}
+  app.innerHTML=`<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
+    <h1 class="page-title">${esc(art.c)}</h1>${artworkFigure(art)}
+    ${art.url?`<a class="listen" href="${esc(art.url)}" target="_blank" rel="noopener">${T.viewArt}</a>`:""}
+    <button class="morebtn" data-go="${esc(storyRoute(art.story))}">${T.goStory}</button>${shareDailyHtml(dailyRecord("painting",art,art))}`;
+  app.querySelectorAll("figure[data-today-img]").forEach(fillTodayImage);
+}
+async function viewHome(seq=renderSeq) {
   const day = tehranDayIndex();
   // قاعدهٔ علی (۲۰۲۶-۱۲-۲۷): تصویر هر کارت «امروز» باید نقاشیِ خود همان
   // داستان باشد، نه تصویر نامرتبط یا گوگن گشایش. پس چرخش «داستان امروز» و
@@ -1917,6 +2105,7 @@ async function viewHome() {
     const pool = (window.DAILY_VERSES || []).filter(v => artsByStory.has(v.story));
     if (pool.length) verse = pool[(day * 7 + 3) % pool.length];
   } catch (e) {}
+  if(!isCurrent(seq)) return;
   const verseStory = verse ? storyMeta[verse.story] : null;
   const verseArt = verse ? pickArt(verse.story) : null;
   const thumbHtml = (a, storyId, fallback, cls) => {
@@ -1971,7 +2160,7 @@ async function viewHome() {
     </nav>
     <div class="today-head"><h2>${T.today}</h2>${todayLabel ? `<span>${esc(todayLabel)}</span>` : ""}</div>
     ${verse && verseStory ? `<section class="daily">
-      <div class="verse-card" data-go="#/s/${encodeURIComponent(verse.story)}" role="button" tabindex="0">
+      <div class="verse-card" data-go="${esc(verseRoute(verse))}" role="button" tabindex="0">
         ${thumbHtml(verseArt, verse.story, "", "")}
         <div class="verse-in">
           <div class="verse-kicker">${T.verseOfDay}</div>
@@ -1982,7 +2171,7 @@ async function viewHome() {
             <button data-go="#/s/${encodeURIComponent(verse.story)}">${T.verseStory}</button>
           </div>
         </div>
-      </div></section>` : ""}
+      </div>${shareDailyHtml(dailyRecord("verse",verse,verseArt))}</section>` : ""}
     ${daily ? `<section class="daily">
       <button class="yv-card" data-go="#/s/${encodeURIComponent(daily.meta.id)}">
         ${thumbHtml(dailyArt, daily.meta.id, daily.book.slice(0, 1))}
@@ -1994,19 +2183,17 @@ async function viewHome() {
           ${daily.meta.ex ? `<span class="yv-ex">${esc(cleanSummary(daily.meta.ex))}</span>` : ""}
           <span class="yv-btn"><span>${T.read}</span></span>
         </span>
-      </button></section>` : ""}
+      </button>${shareDailyHtml(dailyRecord("story",daily,dailyArt))}</section>` : ""}
     ${art && artStory ? `<section class="daily">
-      <button class="yv-card" data-go="#/s/${encodeURIComponent(art.story)}">
+      <button class="yv-card" data-go="${esc(artRoute(art.id))}">
         ${thumbHtml(art, art.story, appLang === "en" ? "Art" : "هنر")}
         <span class="yv-main">
           <span class="daily-kicker">${T.paintingOfDay}</span>
           <span class="daily-title">${esc(art.c)}</span>
           <span class="daily-meta">${esc(artStory.testament.name)} · ${esc(artStory.book.name)} · ${esc(artStory.meta.title)}</span>
-          <span class="yv-btn">${art.url
-            ? `<span data-art-url="${esc(art.url)}">${T.viewArt}</span>`
-            : `<span>${T.goStory}</span>`}</span>
+          <span class="yv-btn"><span>${T.viewArt}</span></span>
         </span>
-      </button></section>` : ""}
+      </button>${shareDailyHtml(dailyRecord("painting",art,art))}</section>` : ""}
 `;
   observeImages(app);
   app.querySelectorAll(".verse-card figure[data-img], .yv-card figure[data-img]")
@@ -2017,6 +2204,7 @@ async function viewHome() {
     window.open(el.dataset.artUrl, "_blank", "noopener");
   });
   try { await loadImgPack(0); } catch (e) { return; }
+  if(!isCurrent(seq)) return;
   app.querySelectorAll("[data-cover]").forEach(span => {
     const src = window.IMG_PACKS[0][span.dataset.cover];
     if (src) span.innerHTML = `<img src="${src}" alt="">`;
@@ -2062,9 +2250,11 @@ function viewBook(ti, bi) {
 
 let currentTab = null;
 
-async function viewStoryFree(id, m) {
+async function viewStoryFree(id, m, seq) {
   await loadFreePack(m.meta.pack);
+  if(!isCurrent(seq)) return;
   const s = freeStoryData(id);
+  if(!isCurrent(seq)) return;
   if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
@@ -2109,11 +2299,12 @@ async function viewStoryFree(id, m) {
   observeImages(app);
 }
 
-async function viewStory(id, tab, targetKey) {
+async function viewStory(id, tab, targetKey, seq) {
   const m = storyMeta[id];
   if (!m) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
   app.innerHTML = `<div class="loading">${T.loadingStory}</div>`;
   await checkAccess();
+  if(!isCurrent(seq)) return;
   let s = null, openedWithQuota = false;
   if (paywall.paid) {
     await loadFullPack(m.meta.pack);
@@ -2124,11 +2315,12 @@ async function viewStory(id, tab, targetKey) {
       openedWithQuota = true;
     } catch (e) {
       if (e.data && e.data.freeQuota) paywall.freeQuota = e.data.freeQuota;
-      return viewStoryFree(id, m);
+      return viewStoryFree(id, m, seq);
     }
   } else {
-    return viewStoryFree(id, m);
+    return viewStoryFree(id, m, seq);
   }
+  if(!isCurrent(seq)) return;
   if (!s) { app.innerHTML = `<div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div><div class="empty">${T.storyNotFound}</div>`; return; }
   try {
     localStorage.setItem("ayat-last-story", JSON.stringify({
@@ -2158,20 +2350,7 @@ async function viewStory(id, tab, targetKey) {
     </div>
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
-    ${s.verses ? (s.verses.links ? `<section class="verses verse-links">
-        <div class="vl-head"><span class="vl-title">${esc(s.verses.h)}</span></div>
-        <div class="vl-grid" style="grid-template-columns:repeat(3,1fr)">
-          ${[0,3].map(g => { const grp=s.verses.links.slice(g,g+3); if(!grp.length) return "";
-            return grp.map(([name]) => `<div class="vl-name">${esc(name)}</div>`).join("") +
-            Array.from({length: Math.max(1,...grp.map(([,l])=>l.length))}, (_,r) =>
-              grp.map(([,links]) => links[r]
-                ? `<a href="${esc(links[r][1])}" target="_blank" rel="noopener">${links.length>1?esc(links[r][0]):T.readVerses}</a>`
-                : `<span class="vl-none">—</span>`).join("")).join(""); }).join("")}
-        </div>
-      </section>`
-      : `<details class="verses" open>
-        <summary>${esc(s.verses.h)}</summary>
-        <div class="prose">${blocksHtml(s.verses.b)}</div></details>`) : ""}
+    ${s.verses ? verseSection(s.verses) : ""}
     ${tabs.length ? `<h2 class="refs-title">${T.refsTitle}</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
@@ -2207,7 +2386,7 @@ async function viewStory(id, tab, targetKey) {
       b.classList.toggle("on", b.dataset.tab === currentTab));
   }
   app.querySelectorAll("[data-tab]").forEach(b =>
-    b.onclick = () => { currentTab = b.dataset.tab; renderTab(); });
+    b.onclick = () => { currentTab = b.dataset.tab; renderTab(); jumpStart(panel); });
   renderTab();
   observeImages(app);
   if (targetKey) {
@@ -2215,19 +2394,20 @@ async function viewStory(id, tab, targetKey) {
     if (el) {
       if (el.tagName === "DETAILS") el.open = true;
       el.classList.add("flash");
-      setTimeout(() => el.scrollIntoView({behavior: "smooth", block: "start"}), 60);
+      requestAnimationFrame(() => { if(isCurrent(seq)) jumpStart(el); });
     }
   }
 }
 
 let domainShown = 0;
-async function viewDomain(domain, restoreShown) {
+async function viewDomain(domain, restoreShown, seq) {
   if (!DOMAINS.includes(domain)) return viewHome();
   app.innerHTML = `<div class="loading">${esc(T.loadingDomain(domain))}</div>`;
   await loadAllData((done, total) => {
     const el = app.querySelector(".loading");
     if (el) el.textContent = T.loadingParts(done, total);
   });
+  if(!isCurrent(seq)) return;
   if (!paywall.paid) {
     const locked = [];
     CAT.testaments.forEach(t => t.books.forEach(b => b.stories.forEach(sm => {
@@ -2279,6 +2459,9 @@ async function viewDomain(domain, restoreShown) {
     observeImages(list);
     more.style.display = domainShown >= items.length ? "none" : "";
   }
+  list.addEventListener("toggle",e=>{
+    if(e.target.matches("details.domain-item") && e.target.open) jumpStart(e.target);
+  },true);
   more.onclick = renderMore;
   renderMore();
   while (restoreShown && domainShown < restoreShown && domainShown < items.length) renderMore();
@@ -2291,7 +2474,7 @@ async function viewDomain(domain, restoreShown) {
 const cleanSummary = s => String(s || "")
   .replace(/https?:\/\/[^\s<»«)"']+/g, "")
   .replace(/\s+([.،؛:؟!])/g, "$1").replace(/\s{2,}/g, " ").trim();
-const norm = s => String(s || "")
+const norm = s => polishFa(s)
   .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه")
   .replace(/[ً-ٰٟ]/g, "").replace(/‌/g, " ").toLowerCase();
 function storyText(s) {
@@ -2369,7 +2552,7 @@ function viewSearch(initial, restoreY) {
           <span class="r-meta">${esc(s.testament)} · ${esc(s.book)}${sm.ref ? " · " + esc(sm.ref) : ""}</span>
           ${snippet ? `<span class="snippet">${esc(cleanSummary(snippet))}</span>` : ""}
         </button>`).join("");
-    if (restoreY) { window.scrollTo(0, restoreY); restoreY = 0; }
+    if (restoreY && results.isConnected) { window.scrollTo({top:restoreY,behavior:"instant"}); restoreY = 0; }
   }
   input.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 350); };
   if (initial) run(); else input.focus();
@@ -2410,6 +2593,7 @@ function viewFavs() {
 }
 
 async function render() {
+  const seq=++renderSeq;
   if (!window.__AYAT_LANG_CHOSEN) {
     if (tg && tg.BackButton) tg.BackButton.hide();
     viewFirstLang();
@@ -2421,7 +2605,7 @@ async function render() {
   const restore = pendingRestore;
   pendingRestore = null;
   const parts = hash.replace(/^#\//, "").split("/").map(decodeURIComponent);
-  if (!restore) window.scrollTo(0, 0);
+  if (!restore) resetScroll();
   if (tg && tg.BackButton) {
     if (hash === "#/" || hash === "#" || hash === "") tg.BackButton.hide();
     else tg.BackButton.show();
@@ -2429,23 +2613,29 @@ async function render() {
   try {
     if (parts[0] === "t") viewTestament(+parts[1]);
     else if (parts[0] === "b") viewBook(+parts[1], +parts[2]);
-    else if (parts[0] === "s") await viewStory(parts[1], parts[2], parts[3]);
-    else if (parts[0] === "d") await viewDomain(parts[1], restore ? restore.domainShown : 0);
+    else if (parts[0] === "s") await viewStory(parts[1], parts[2], parts[3],seq);
+    else if(parts[0]==="v") await viewDailyVerse(parts[1],parts[2],parts[3],seq);
+    else if(parts[0]==="a") viewDailyArt(parts[1]);
+    else if (parts[0] === "d") await viewDomain(parts[1], restore ? restore.domainShown : 0,seq);
     else if (parts[0] === "search") viewSearch(restore && restore.q ? restore.q : (parts[1] || ""), restore ? restore.scrollY : 0);
     else if (parts[0] === "fav") viewFavs();
     else if (parts[0] === "guide") viewGuide();
     else if (parts[0] === "lang") viewLang();
-    else await viewHome();
+    else await viewHome(seq);
   } catch (e) {
+    if(!isCurrent(seq)) return;
     app.innerHTML = `${hash !== "#/" ? `<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>` : ""}
       <div class="empty">${T.loadFailed}<br>
       <button class="morebtn" onclick="location.reload()">${T.retry}</button></div>`;
   }
+  if(!isCurrent(seq)) return;
+  document.documentElement.style.setProperty("--topbar-height", (document.querySelector(".topbar")?.getBoundingClientRect().height||58)+"px");
   observeImages(app);
   if (restore) {
     const y = restore.scrollY || 0;
-    requestAnimationFrame(() => window.scrollTo(0, y));
-    setTimeout(() => { if ((location.hash || "#/") === hash) window.scrollTo(0, y); }, 90);
+    requestAnimationFrame(() => { if(isCurrent(seq)) window.scrollTo({top:y,behavior:"instant"}); });
+  } else if (!(parts[0]==="s" && parts[3])) {
+    resetScroll();
   }
 }
 if (tg && tg.BackButton) {
