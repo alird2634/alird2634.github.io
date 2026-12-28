@@ -617,7 +617,7 @@ html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-heigh
 .row,.result,.lang-row{text-align:start}
 .prevnext button{text-align:start}
 </style>
-<link rel="stylesheet" href="reading.css?v=20261228k">
+<link rel="stylesheet" href="reading.css?v=20261228l">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -626,7 +626,7 @@ html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-heigh
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261227f";
+<script>const V=new URLSearchParams(location.search).get("v")||"20261228l";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -706,7 +706,7 @@ const I18N = {
     listen: "شنیدن اجرا", altLink: "پیوند جایگزین",
     duration: "مدت اجرا: ", watchFilm: "دیدن فیلم",
     loadingImage: "در حال بارگذاری تصویر…",
-    refsTitle: "اشارات و ارجاعات", otherReadings: "تفسیر و خوانش‌های دیگر",
+    refsTitle: "اشارات و ارجاعات", otherReadings: "خوانش و تفسیر متن",
     item: "مطلب", prevStory: "داستان پیشین", nextStory: "داستان پسین",
     storyNotFound: "داستان پیدا نشد.", loadingStory: "در حال بارگذاری داستان…",
     readVerses: "خواندن آیات", appendix: "گزیدهٔ آیات و نقل‌قول‌ها",
@@ -846,6 +846,7 @@ function saveFavItems() {
   renderTopnav();
 }
 function itemKey(storyId, it) {
+  if (typeof it.legacyKey === "string" && /^i[0-9a-z]+$/.test(it.legacyKey)) return it.legacyKey;
   const first = (it.b || []).find(b => b.x);
   const seed = storyId + "|" + (it.h || "") + "|" + (it.g || "") + "|" +
     ((first && first.x) || "").slice(0, 120);
@@ -1730,8 +1731,9 @@ function musicHtml(works, heading) {
       ${w.performers ? `<div class="w-meta" dir="auto">${esc(w.performers)}</div>` : ""}
       ${w.duration ? `<div class="w-meta">${T.duration}${esc(w.duration)}</div>` : ""}
       <div class="w-actions">
-        ${w.url ? `<a class="listen" href="${esc(w.url)}" target="_blank" rel="noopener">${T.listen}</a>` : ""}
-        ${w.alt ? `<a class="listen alt" href="${esc(w.alt)}" target="_blank" rel="noopener">${T.altLink}</a>` : ""}
+        ${w.url && /^https:\/\//i.test(w.url) ? `<a class="listen" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.urlLabel || T.listen)}</a>` : ""}
+        ${w.alt && /^https:\/\//i.test(w.alt) ? `<a class="listen alt" href="${esc(w.alt)}" target="_blank" rel="noopener">${esc(w.altLabel || T.altLink)}</a>` : ""}
+        ${(Array.isArray(w.links) ? w.links : []).filter(l => l && typeof l.url === "string" && /^https:\/\//i.test(l.url)).map(l => `<a class="listen alt" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || T.altLink)}</a>`).join("")}
       </div>
     </div>`).join("") + `</div>`;
 }
@@ -2281,10 +2283,11 @@ async function viewStoryFree(id, m, seq) {
   } catch (e) {}
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
-  const lockedList = items => items.length
+  const lockedList = (items, showTags=true) => items.length
     ? `<ul class="locked-headings">${items.map(it =>
-        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || T.item)}</span>${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
+        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || T.item)}</span>${showTags && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
     : "";
+  const readingsHtml = s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>${lockedList(s.other,appLang === "en")}` : "";
   app.innerHTML = `<section class="story-page">
     <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
@@ -2305,11 +2308,12 @@ async function viewStoryFree(id, m, seq) {
         <div class="ph">${T.loadingImage}</div>
         ${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("")}
     ${freeQuotaBannerHtml(false)}
+    ${appLang === "fa" ? readingsHtml : ""}
     <h2 class="refs-title">${T.refsTitle}</h2>
     ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
       ${lockedList(s.tabs[d])}`).join("")}
-    ${s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>${lockedList(s.other)}` : ""}
+    ${appLang === "en" ? readingsHtml : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
     <nav class="prevnext">
       ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
@@ -2353,6 +2357,17 @@ async function viewStory(id, tab, targetKey, seq) {
   currentTab = tabs.includes(tab) ? tab : tabs[0];
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
+  const classified = appLang === "fa" && Object.values(s.tabs).flat().concat(s.other).some(it=>it.legacyKey);
+  const readingsHtml = s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>
+      <div>${s.other.map(it => {
+        const key = registerItem(s.id, s.title, appLang === "fa" ? T.otherReadings : (it.g || T.otherReadings), it);
+        return `
+        <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
+          ${appLang === "en" && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
+          <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+          ${itemActionsHtml(key)}</details>`;
+      }).join("")}
+      </div>` : "";
   app.innerHTML = `<section class="story-page">
     <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
@@ -2370,21 +2385,13 @@ async function viewStory(id, tab, targetKey, seq) {
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
     ${s.verses ? verseSection(s.verses) : ""}
+    ${classified ? readingsHtml : ""}
     ${tabs.length ? `<h2 class="refs-title">${T.refsTitle}</h2>
       <div class="tabs">${tabs.map(d => `
         <button class="tab ${d === currentTab ? "on" : ""}" data-tab="${d}">${d}
           <span class="n">${fa(s.tabs[d].length)}</span></button>`).join("")}
       </div><div id="tabpanel"></div>` : ""}
-    ${s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>
-      <div>${s.other.map(it => {
-        const key = registerItem(s.id, s.title, it.g || T.otherReadings, it);
-        return `
-        <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
-          ${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
-          <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
-          ${itemActionsHtml(key)}</details>`;
-      }).join("")}
-      </div>` : ""}
+    ${!classified ? readingsHtml : ""}
     ${s.app.length ? `<section class="appendix">
         <h2 class="other-title">${T.appendix}</h2>
         <div class="prose">${blocksHtml(s.app)}</div></section>` : ""}
@@ -2600,7 +2607,7 @@ function viewFavs() {
           <span class="r-main">
             <span class="r-title">${esc(v.title)}</span>
             <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)} · ${esc(m.meta.title)}</span>
-            ${v.domain ? `<span class="badges"><span class="badge">${esc(v.domain)}</span></span>` : ""}
+            ${(itemRegistry[key]?.domain || v.domain) && (appLang === "en" || DOMAINS.includes(itemRegistry[key]?.domain || v.domain) || (itemRegistry[key]?.domain || v.domain) === T.otherReadings) ? `<span class="badges"><span class="badge">${esc(itemRegistry[key]?.domain || v.domain)}</span></span>` : ""}
           </span>
           <button class="heart on" data-favitem="${esc(key)}" aria-label="${T.removeFav}">♥</button>
         </div>`;
@@ -2675,6 +2682,6 @@ window.addEventListener("hashchange", () => {
 });
 render();
 </script>
-<script src="reading.js?v=20261228k"></script>
+<script src="reading.js?v=20261228l"></script>
 </body>
 </html>
