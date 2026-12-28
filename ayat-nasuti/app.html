@@ -323,11 +323,13 @@ details.item-d .tag{margin-inline-start:8px}
 .story-page .prose::selection,.domain-item .prose::selection{
   background:rgba(168,91,42,.32)}
 .excerpt-share{position:fixed;z-index:125;transform:translate(-50%,-100%);
-  border:1px solid var(--accent);background:var(--accent);color:#fff8ec;
-  border-radius:999px;padding:9px 18px;font-family:inherit;font-size:14.5px;
-  font-weight:800;box-shadow:0 10px 28px rgba(43,29,18,.35);cursor:pointer;
-  -webkit-user-select:none;user-select:none;white-space:nowrap}
-.excerpt-share:active{opacity:.85}
+  display:flex;gap:6px;-webkit-user-select:none;user-select:none;white-space:nowrap}
+.excerpt-share button{border:1px solid var(--accent);background:var(--accent);
+  color:#fff8ec;border-radius:999px;padding:9px 16px;font-family:inherit;
+  font-size:14.5px;font-weight:800;box-shadow:0 10px 28px rgba(43,29,18,.35);
+  cursor:pointer;white-space:nowrap}
+.excerpt-share button.card{background:var(--surface);color:var(--accent)}
+.excerpt-share button:active{opacity:.85}
 .item-actions{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
 .mini-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);
   background:var(--surface);border-radius:999px;padding:3px 13px;font-size:13px;color:var(--muted)}
@@ -653,7 +655,7 @@ const I18N = {
     music: "موسیقی", image: "تصویر", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
     sharePreparing: "در حال ساخت کارت…", shareFailed: "ساخت کارت انجام نشد؛ دوباره تلاش کنید.",
     shareSave: "ذخیرهٔ تصویر", shareClose: "بستن", shareSaved: "تصویر کارت ذخیره شد.",
-    shareExcerpt: "اشتراک‌گذاری بریده", shareExcerptHint: "بریده‌ای از متن را انتخاب کنید تا با کارت واترمارک‌دار فرستاده شود.",
+    shareExcerpt: "اشتراک‌گذاری بریده", shareExcerptText: "فرستادن متن بریده", shareExcerptCard: "کارت تصویری", shareExcerptHint: "بریده‌ای از متن را انتخاب کنید تا به‌صورت متن یا کارت واترمارک‌دار فرستاده شود.",
     favRemoved: "از علاقه‌مندی‌ها حذف شد",
     favAdded: "به علاقه‌مندی‌ها اضافه شد",
     source: "منبع", viewSource: "دیدن منبع",
@@ -722,7 +724,7 @@ const I18N = {
     music: "Music", image: "Image", favorite: "Favorite", share: "Share",
     sharePreparing: "Preparing the card…", shareFailed: "The card could not be made; please try again.",
     shareSave: "Save image", shareClose: "Close", shareSaved: "Card image saved.",
-    shareExcerpt: "Share excerpt", shareExcerptHint: "Select a passage to send it on a watermarked card.",
+    shareExcerpt: "Share excerpt", shareExcerptText: "Send excerpt text", shareExcerptCard: "Image card", shareExcerptHint: "Select a passage to send it as text or on a watermarked card.",
     favRemoved: "Removed from favorites",
     favAdded: "Added to favorites",
     source: "Source", viewSource: "View source",
@@ -1029,9 +1031,35 @@ async function showShareCard(rec) {
   };
 }
 // اشتراک‌گذاری هر بریدهٔ متن (خواست علی ۲۰۲۶-۱۲-۲۸): خواننده بخشی از
-// روایت یا مطلب را انتخاب می‌کند و دکمهٔ شناور «اشتراک‌گذاری بریده» همان
+// روایت یا مطلب را انتخاب می‌کند و دو راه دارد: «فرستادن متن بریده»
+// متن انتخابی را با نام داستان و مطلب و «آیات ناسوتی» و نشانی برنامه
+// به‌صورت متن آمادهٔ فرستادن در تلگرام می‌دهد، و «کارت تصویری» همان
 // بریده را روی کارت واترمارک‌دار می‌فرستد. انتخاب فقط برای همین است؛
-// کپی و بریدن با رویدادهای copy/cut در صفحهٔ داستان بسته می‌مانند.
+// کپی آزاد و بریدن با رویدادهای copy/cut در صفحهٔ داستان بسته می‌مانند.
+function excerptShareText(rec) {
+  let text = String(rec.excerptText || "").replace(/\s+/g, " ").trim();
+  if (text.length > 3000) text = text.slice(0, 3000).trim() + "…";
+  const lines = ["«" + text + "»", ""];
+  lines.push(rec.storyTitle + (rec.it.h && rec.it.h !== rec.storyTitle
+    ? " — " + rec.it.h : ""));
+  lines.push(T.title);
+  lines.push(SHARE_URL);
+  return lines.join("\n");
+}
+async function sendExcerptText(rec) {
+  const text = excerptShareText(rec);
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink("https://t.me/share/url?url=" +
+      encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(text));
+    return;
+  }
+  if (navigator.share) {
+    try { await navigator.share({text, title: T.title}); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  window.open("https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) +
+    "&text=" + encodeURIComponent(text), "_blank", "noopener");
+}
 let excerptBtn = null, excerptSel = null;
 function hideExcerptBtn() {
   if (excerptBtn) { excerptBtn.remove(); excerptBtn = null; }
@@ -1064,22 +1092,28 @@ function updateExcerptBtn() {
   if (!rect.width && !rect.height) { hideExcerptBtn(); return; }
   excerptSel = ctxRec;
   if (!excerptBtn) {
-    excerptBtn = document.createElement("button");
+    excerptBtn = document.createElement("div");
     excerptBtn.className = "excerpt-share";
-    excerptBtn.type = "button";
+    const textBtn = document.createElement("button");
+    textBtn.type = "button"; textBtn.textContent = T.shareExcerptText;
+    const cardBtn = document.createElement("button");
+    cardBtn.type = "button"; cardBtn.className = "card";
+    cardBtn.textContent = T.shareExcerptCard;
+    excerptBtn.append(textBtn, cardBtn);
     document.body.appendChild(excerptBtn);
     excerptBtn.addEventListener("pointerdown", e => e.preventDefault());
-    excerptBtn.onclick = () => {
+    const take = () => {
       const rec = excerptSel;
       hideExcerptBtn();
       const s2 = window.getSelection();
       if (s2) s2.removeAllRanges();
-      if (rec) showShareCard(rec);
+      return rec;
     };
+    textBtn.onclick = () => { const rec = take(); if (rec) sendExcerptText(rec); };
+    cardBtn.onclick = () => { const rec = take(); if (rec) showShareCard(rec); };
   }
-  excerptBtn.textContent = T.shareExcerpt;
-  const x = Math.min(Math.max(rect.left + rect.width / 2, 96),
-    window.innerWidth - 96);
+  const x = Math.min(Math.max(rect.left + rect.width / 2, 170),
+    window.innerWidth - 170);
   const y = rect.top > 70 ? rect.top - 10 : rect.bottom + 52;
   excerptBtn.style.left = x + "px";
   excerptBtn.style.top = y + "px";
@@ -1783,14 +1817,14 @@ function viewGuide() {
     <h2>${GUIDE_MARK}${title}</h2>${body}</section>`;
   const sections = appLang === "en" ? [
     ["How the app is arranged", `<p>The stories follow the order of the Bible itself: first the <b>Old Testament</b>, then the <b>New Testament</b>, each with its books and the stories under each book. On every story page you will find the narrative and summary, followed by <b>Allusions and References</b> in three sections: <b>Philosophy</b>, <b>Literature</b>, and <b>Art</b>. From the home page you can also enter each of the three sections directly and see all its items together.</p>`],
-    ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. With the <b>Share</b> button beneath an item you can send a card of that item, with a short excerpt and the app’s watermark. You can also select any passage of a story or item and send it on the same watermarked card with <b>Share excerpt</b>.</p>`],
+    ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. With the <b>Share</b> button beneath an item you can send a card of that item, with a short excerpt and the app’s watermark. You can also select any passage of a story or item and send it as text, with the story and item names and the app’s name and address, or on the same watermarked card.</p>`],
     ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
     ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
     ["Access and subscription", `<p>From your first visit, <b>your first week is free with full access</b> to all texts and links. After that, the summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
     ["Language and channel", `<p>On your first visit you choose the app language, Persian or English, and everything then appears in that language; the guide is also offered on that first screen and opens in the language you choose. You can change the language any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
   ] : [
     ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
-    ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. با دکمهٔ <b>اشتراک‌گذاری</b> زیر هر مطلب هم کارت همان مطلب، با گزیده‌ای کوتاه و واترمارک برنامه، فرستاده می‌شود. هر بریده‌ای از متن داستان یا مطلب را هم که انتخاب کنید، با دکمهٔ <b>اشتراک‌گذاری بریده</b> روی همان کارت واترمارک‌دار فرستاده می‌شود.</p>`],
+    ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. با دکمهٔ <b>اشتراک‌گذاری</b> زیر هر مطلب هم کارت همان مطلب، با گزیده‌ای کوتاه و واترمارک برنامه، فرستاده می‌شود. هر بریده‌ای از متن داستان یا مطلب را هم که انتخاب کنید، می‌توانید با <b>فرستادن متن بریده</b> به‌صورت متن، همراه نام داستان و مطلب و نام و نشانی برنامه، بفرستید یا با <b>کارت تصویری</b> روی همان کارت واترمارک‌دار.</p>`],
     ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
     ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
     ["دسترسی و اشتراک", `<p>از نخستین ورود، <b>یک هفته دسترسی کامل به همهٔ متن‌ها و لینک‌ها رایگان است</b>. پس از آن خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان می‌ماند و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
