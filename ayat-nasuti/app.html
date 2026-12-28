@@ -658,15 +658,15 @@ const I18N = {
     loadFailed: "بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.",
     retry: "تلاش دوباره",
     quotaFree: n => `هر ماه ${fa(n)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`,
-    quotaLeft: n => `این ماه ${fa(n)} مدخل رایگان دیگر داری.`,
-    quotaDoneOpen: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند.`,
-    quotaDone: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(n)} مدخل تازه رایگان داری.`,
-    quotaDoneOpenLock: "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایت باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کن.",
-    quotaDoneLock: "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن.",
+    quotaLeft: n => `این ماه ${fa(n)} مدخل رایگان دیگر دارید.`,
+    quotaDoneOpen: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایتان باز می‌ماند.`,
+    quotaDone: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(n)} مدخل تازه رایگان دارید.`,
+    quotaDoneOpenLock: "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایتان باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کنید.",
+    quotaDoneLock: "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید.",
     payNote: "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
     lockTitle: "متن کامل و لینک‌ها",
     lockContext: "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.",
-    lockChoose: " برای دسترسی کامل یکی از گزینه‌ها را انتخاب کن؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
+    lockChoose: "برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
     monthly: "اشتراک ماهانه، پنجاه ستاره",
     yearly: "اشتراک سالانه، چهارصد ستاره",
     payOnlyTelegram: "پرداخت فقط داخل تلگرام ممکن است.",
@@ -735,7 +735,7 @@ const I18N = {
     payNote: "Payment is in Telegram Stars, and access is for this account.",
     lockTitle: "Full Text and Links",
     lockContext: "The allusions and references, sources, and links of this story are in the complete section.",
-    lockChoose: " To access everything in full, choose one of the options; payment is in Telegram Stars, and access is for this account.",
+    lockChoose: "To access everything in full, choose one of the options; payment is in Telegram Stars, and access is for this account.",
     monthly: "Monthly subscription, fifty Stars",
     yearly: "Yearly subscription, four hundred Stars",
     payOnlyTelegram: "Payment is only possible inside Telegram.",
@@ -1054,7 +1054,7 @@ function paywallLockHtml(context, note) {
     <div class="paywall-mark" aria-hidden="true">✦</div>
     <h2>${T.lockTitle}</h2>
     <p>${esc(context || T.lockContext)}</p>
-    <p class="paywall-note">${esc(note || (freeQuotaText(false) + T.lockChoose))}</p>
+    <p class="paywall-note">${esc(note || (freeQuotaText(false) + " " + T.lockChoose))}</p>
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">${T.monthly}</button>
       <button class="paywall-buy" data-buy-full="yearly">${T.yearly}</button>
