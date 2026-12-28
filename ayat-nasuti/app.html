@@ -492,6 +492,10 @@ html[data-theme="dark"]{--surface-2:#38261a;--accent-2:#e0aa5e;--warm-shadow:0 8
   margin:14px 0;box-shadow:var(--warm-shadow)}
 .item:first-child{border-top:1px solid var(--border)}
 .item h3{color:var(--text)}
+.reading-item .prose > p:first-child{margin-top:0}
+.reading-domain-item[open] > summary .di-title,
+.reading-domain-item[open] > summary .tag{display:none}
+.reading-domain-item[open] > summary br{display:none}
 .tag{background:var(--accent-soft);color:var(--accent);font-weight:800}
 .subhead{color:var(--accent)}
 figure.art img{border:1px solid var(--border);box-shadow:var(--warm-shadow)}
@@ -639,10 +643,20 @@ const isDark = tg ? tg.colorScheme === "dark"
 if (isDark) document.documentElement.dataset.theme = "dark";
 
 // Only unambiguous orthographic corrections; never change URLs or ids.
+// Restore the spelling already established in the Persian corpus for proper names.
+const faProperNames = new Map(Object.entries({
+  "جلیات":"جُلیات","ابشالوم":"اَبشالوم","ابیملک":"اَبیمَلِک","ابرام":"اَبرام",
+  "ملکیصدق":"مَلکیصِدِق","حزقیال":"حِزقیال","زکریا":"زَکَریا","یفتاح":"یَفتاح",
+  "جدعون":"جِدعون","الیشع":"اِلیشَع","یوسفوس":"یوسِفوس","اشعیا":"اِشَعیا",
+  "ارمیا":"اِرمیا","حبقوق":"حَبَقّوق","صفنیا":"صَفَنیا","نحمیا":"نِحِمیا",
+  "عزرا":"عِزرا","نبوکدنصر":"نَبوکَدنَصَّر","دلیله":"دَلیلَه","رحبعام":"رَحَبعام",
+  "بتشبع":"بَتشَبَع","حزقیا":"حِزقِیا","خنوخ":"خَنوخ","اخاب":"اَخاب","هاجر":"هاجَر"
+}));
+const faProperPattern = new RegExp("(^|[^\\p{L}\\p{M}])("+[...faProperNames.keys()].join("|")+")(?=$|[^\\p{L}]|[\\p{M}])","gu");
 function polishFa(value) {
   return String(value == null ? "" : value).split(/(https?:\/\/[^\s<»«)"']+)/g).map((part,i) => {
     if (i % 2) return part;
-    return part.replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
+    return part.replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
       .replace(/(فلسفهٔ |قوای |قوهٔ |تهذیب |تربیت |پرورش |مهار |مجاهده با |حرمت |انفعالات |تقسیم سه‌گانهٔ |وضعیت |سرنوشت |ماهیت |نیروهای |گوهرهای مستقل |گوهر |اصلاح |مراقبت اخلاقی |بزرگی |خودِ? |پیوند وجودی )نَفَس/gu, "$1نَفْس")
       .replace(/نَفَس(?= (?:تقسیم|در فاصلهٔ میان مرگ|صورت طبیعی بدن|نباید از هر اندوختنی|نیز ممکن است|و نه گوهر بدن|به جهت درست|انسان|آدمی|دارای عقل|پس از مرگ|بلافاصله پس از مرگ|و بدن|و خاستگاه|طرح مسئله|ساختن تصویر|این دو آیه|بهره‌مندی|همین جهان|آبستنی|قضیه|عمل|میان بخش))/gu,"نَفْس")
       .replace(/نَفَس(?=ِ (?:انسان|آدمی|قضیه))/gu,"نَفْس");
@@ -1664,11 +1678,15 @@ function moreReadingHtml(it) {
       `<li><a href="${esc(url)}" target="_blank" rel="noopener" dir="auto">${esc(t)}</a></li>`
     ).join("") + `</ul></section>`;
 }
+// Importer headings are navigation metadata, not part of the prose.
+// Retain them for search, saved items, accessibility and stable deep links.
+function hasReadingProse(it) { return (it.b || []).some(b => b.t === "p" && String(b.x || "").trim()); }
 function itemHtml(it, story, domain) {
   const key = story ? registerItem(story.id, story.title, domain, it) : "";
-  return `<article class="item" ${key ? `data-itemkey="${esc(key)}"` : ""}>
-    ${it.g ? `<span class="tag">${esc(it.g)}</span>` : ""}
-    ${it.h ? `<h3>${esc(it.h)}</h3>` : ""}
+  const continuous = hasReadingProse(it);
+  return `<article class="item ${continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
+    ${!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : ""}
+    ${!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : ""}
     <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}</article>`;
 }
@@ -2446,7 +2464,7 @@ async function viewDomain(domain, restoreShown, seq) {
     list.insertAdjacentHTML("beforeend", slice.map(({it, s}) => {
       const key = registerItem(s.id, s.title, domain, it);
       return `
-      <details class="domain-item" data-itemkey="${esc(key)}">
+      <details class="domain-item ${hasReadingProse(it) ? "reading-domain-item" : ""}" data-itemkey="${esc(key)}">
         <summary>
           <span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
