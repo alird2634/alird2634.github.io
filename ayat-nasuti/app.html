@@ -542,6 +542,13 @@ details.item-d{background:linear-gradient(180deg,var(--surface),var(--surface-2)
 .lang-row.on{border-color:var(--accent)}
 .lang-row.soon{opacity:.62;cursor:default}
 .lang-note{color:var(--muted);font-size:14px;line-height:2;margin:14px 4px 0;text-align:center}
+.first-lang{max-width:460px;margin:9vh auto 0;text-align:center}
+.first-lang h1{font-family:var(--font-head);font-size:34px;font-weight:900;margin:0 0 4px}
+.first-lang .fl-en{font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;font-size:22px;font-weight:800;color:var(--accent);margin:0 0 22px}
+.first-lang .fl-q{font-size:17px;line-height:2;margin:0}
+.first-lang .fl-q-en{font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;font-size:15px;color:var(--muted);margin:0 0 6px}
+.first-lang .lang-row{justify-content:center;text-align:center;padding:20px 18px}
+.first-lang .lang-name{flex:none;font-size:24px}
 
 /* نسخهٔ انگلیسی (۲۰۲۶-۱۲-۲۷): چپ‌به‌راست، همان پالت گرم. فونت متن و
    عنوان‌های انگلیسی وزیرمتن است، همان فونتی که عنوان مطلب «Philo of
@@ -566,6 +573,7 @@ html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-heigh
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
 <script>const V=new URLSearchParams(location.search).get("v")||"20261227f";
+window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
 document.title="Verses of the Human Realm";
@@ -1392,7 +1400,7 @@ document.addEventListener("click", async e => {
     return;
   }
   const lg = e.target.closest("[data-lang]");
-  if (lg) { setLang(lg.dataset.lang); return; }
+  if (lg) { setLang(lg.dataset.lang, lg.hasAttribute("data-first-lang")); return; }
   const bk = e.target.closest("[data-back]");
   if (bk) { goBack(bk.dataset.back); return; }
   const g = e.target.closest("[data-go]");
@@ -1443,9 +1451,9 @@ function applyLang() {
   const brand = document.getElementById("brand");
   if (brand) brand.textContent = T.title;
 }
-function setLang(code) {
+function setLang(code, force) {
   const l = LANGS.find(x => x.code === code);
-  if (!l || !l.ready || code === appLang) return;
+  if (!l || !l.ready || (code === appLang && !force)) return;
   try { localStorage.setItem("ayat-lang", code); } catch (e) {}
   location.hash = "#/";
   location.reload();
@@ -1465,20 +1473,39 @@ function viewGuide() {
     ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
     ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
     ["Access and subscription", `<p>The summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
-    ["Language and channel", `<p>Choose the app language from the language option on the home page; Persian and English are both available. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
+    ["Language and channel", `<p>On your first visit the app asks whether your language is Persian or English, and everything then appears in that language; you can change it any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
   ] : [
     ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
     ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`],
     ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
     ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
     ["دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
-    ["زبان برنامه و کانال", `<p>زبان برنامه را از گزینهٔ زبان در صفحهٔ آغاز انتخاب کنید؛ فارسی و انگلیسی هر دو در دسترس‌اند. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
+    ["زبان برنامه و کانال", `<p>در نخستین ورود، برنامه می‌پرسد زبان شما فارسی است یا انگلیسی و همه‌چیز به همان زبان می‌شود؛ هر وقت بخواهید از گزینهٔ زبان در صفحهٔ آغاز عوضش کنید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
   ];
   app.innerHTML = `
     <div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
     <h1 class="page-title">${T.guide === "Guide" ? "App Guide" : T.guide}</h1>
     <p class="page-sub">${T.guideSub}</p>
     ${sections.map(([t, b]) => sec(t, b)).join("")}`;
+}
+
+/* ورود نخست (خواست علی ۲۰۲۶-۱۲-۲۸): پیش از هر چیز از کاربر پرسیده
+   می‌شود زبانش فارسی است یا انگلیسی؛ پس از انتخاب همه‌چیز، از راهنما
+   و عنوان‌ها تا متن‌ها، به همان زبان می‌شود. انتخاب در گوشی می‌ماند و
+   از گزینهٔ زبان صفحهٔ آغاز قابل تغییر است. */
+function viewFirstLang() {
+  document.getElementById("topnav").innerHTML = "";
+  app.innerHTML = `<div class="first-lang">
+    <h1>آیات ناسوتی</h1>
+    <p class="fl-en" dir="ltr">Verses of the Human Realm</p>
+    <p class="fl-q">زبان شما فارسی است یا انگلیسی؟</p>
+    <p class="fl-q-en" dir="ltr">Is your language Persian or English?</p>
+    <div class="lang-list">${LANGS.map(l => `
+      <button class="lang-row" data-lang="${l.code}" data-first-lang="1">
+        <span class="lang-name" dir="${l.dir}">${esc(l.label)}</span>
+      </button>`).join("")}
+    </div>
+  </div>`;
 }
 
 function viewLang() {
@@ -2037,6 +2064,11 @@ function viewFavs() {
 }
 
 async function render() {
+  if (!window.__AYAT_LANG_CHOSEN) {
+    if (tg && tg.BackButton) tg.BackButton.hide();
+    viewFirstLang();
+    return;
+  }
   renderTopnav();
   const hash = location.hash || "#/";
   currentHash = hash;
