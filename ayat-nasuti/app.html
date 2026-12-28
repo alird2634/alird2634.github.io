@@ -315,12 +315,37 @@ details.item-d .tag{margin-inline-start:8px}
 .continue-card .daily-title{font-size:19px;margin:2px 0 0}
 .continue-card .hl-mark{opacity:1}
 .continue-card:active .hl-mark{background:var(--accent)}
+.story-page,.story-page *{-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none}
+/* انتخاب بریده فقط برای اشتراک‌گذاری است؛ کپی با رویداد copy/cut بسته می‌ماند. */
+.story-page .prose,.story-page .prose *,.domain-item .prose,.domain-item .prose *{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:none}
+.story-page .prose::selection,.domain-item .prose::selection{
+  background:rgba(168,91,42,.32)}
+.excerpt-share{position:fixed;z-index:125;transform:translate(-50%,-100%);
+  border:1px solid var(--accent);background:var(--accent);color:#fff8ec;
+  border-radius:999px;padding:9px 18px;font-family:inherit;font-size:14.5px;
+  font-weight:800;box-shadow:0 10px 28px rgba(43,29,18,.35);cursor:pointer;
+  -webkit-user-select:none;user-select:none;white-space:nowrap}
+.excerpt-share:active{opacity:.85}
 .item-actions{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
 .mini-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);
   background:var(--surface);border-radius:999px;padding:3px 13px;font-size:13px;color:var(--muted)}
 .mini-btn:active{border-color:var(--accent);color:var(--accent)}
 .mini-btn.on{color:#b83a2e;border-color:rgba(184,58,46,.45)}
 .mini-btn .heart{padding:0;font-size:15px}
+.mini-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.share-modal{position:fixed;inset:0;z-index:130;background:rgba(20,14,8,.72);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.share-box{background:var(--bg);border:1px solid var(--border);border-radius:18px;
+  padding:14px;max-width:420px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.share-box img{width:100%;display:block;border-radius:12px}
+.share-btns{display:flex;gap:8px;margin-top:12px}
+.share-btns button{flex:1;border-radius:999px;padding:10px 8px;font-family:inherit;
+  font-size:14.5px;font-weight:800;cursor:pointer}
+.share-send{border:1px solid var(--accent);background:var(--accent);color:#fff8ec}
+.share-save,.share-close{border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .item.flash,.domain-item.flash,details.item-d.flash{outline:2px solid var(--accent);
   outline-offset:4px;border-radius:12px}
 .toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom,0px));inset-inline:0;
@@ -619,15 +644,16 @@ const I18N = {
     back: "› بازگشت", search: "جست‌وجو", favorites: "علاقه‌مندی‌ها",
     guide: "راهنمای برنامه", references: "ارجاعات", today: "امروز",
     verseOfDay: "آیهٔ روز", storyOfDay: "داستان امروز",
-    paintingOfDay: "نقاشی روز", copyVerse: "کپی آیه",
+    paintingOfDay: "نقاشی روز",
     verseStory: "داستان این آیه", read: "خواندن",
     viewArt: "دیدن اثر باکیفیت", goStory: "رفتن به داستان",
-    verseCopied: "آیه کپی شد", copyFailed: "کپی انجام نشد",
     continueReading: "ادامهٔ خواندن", tools: "ابزارهای برنامه",
     booksStories: (b, n) => `${fa(b)} کتاب · ${fa(n)} داستان`,
     stories: n => `${fa(n)} داستان`, items: n => `${fa(n)} مطلب`,
-    music: "موسیقی", image: "تصویر", favorite: "علاقه‌مندی",
-    copyText: "کپی متن", copied: "متن کپی شد",
+    music: "موسیقی", image: "تصویر", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
+    sharePreparing: "در حال ساخت کارت…", shareFailed: "ساخت کارت انجام نشد؛ دوباره تلاش کنید.",
+    shareSave: "ذخیرهٔ تصویر", shareClose: "بستن", shareSaved: "تصویر کارت ذخیره شد.",
+    shareExcerpt: "اشتراک‌گذاری بریده", shareExcerptHint: "بریده‌ای از متن را انتخاب کنید تا با کارت واترمارک‌دار فرستاده شود.",
     favRemoved: "از علاقه‌مندی‌ها حذف شد",
     favAdded: "به علاقه‌مندی‌ها اضافه شد",
     source: "منبع", viewSource: "دیدن منبع",
@@ -658,6 +684,7 @@ const I18N = {
     loadFailed: "بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.",
     retry: "تلاش دوباره",
     quotaFree: n => `هر ماه ${fa(n)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`,
+    trialActive: d => `هفتهٔ رایگان شما فعال است؛ ${fa(d)} روز دیگر دسترسی کامل دارید.`,
     quotaLeft: n => `این ماه ${fa(n)} مدخل رایگان دیگر دارید.`,
     quotaDoneOpen: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایتان باز می‌ماند.`,
     quotaDone: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(n)} مدخل تازه رایگان دارید.`,
@@ -666,7 +693,7 @@ const I18N = {
     payNote: "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
     lockTitle: "متن کامل و لینک‌ها",
     lockContext: "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.",
-    lockChoose: "برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید؛ پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
+    lockChoose: "از نخستین ورود یک هفته دسترسی کامل رایگان است؛ پس از آن برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید. پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
     monthly: "اشتراک ماهانه، پنجاه ستاره",
     yearly: "اشتراک سالانه، چهارصد ستاره",
     payOnlyTelegram: "پرداخت فقط داخل تلگرام ممکن است.",
@@ -686,15 +713,16 @@ const I18N = {
     back: "‹ Back", search: "Search", favorites: "Favorites",
     guide: "Guide", references: "References", today: "Today",
     verseOfDay: "Verse of the Day", storyOfDay: "Story of the Day",
-    paintingOfDay: "Painting of the Day", copyVerse: "Copy verse",
+    paintingOfDay: "Painting of the Day",
     verseStory: "Story of this verse", read: "Read",
     viewArt: "View the work in high quality", goStory: "Go to the story",
-    verseCopied: "Verse copied", copyFailed: "Copy failed",
     continueReading: "Continue reading", tools: "App tools",
     booksStories: (b, n) => `${fa(b)} books · ${fa(n)} ${n === 1 ? "story" : "stories"}`,
     stories: n => `${fa(n)} ${n === 1 ? "story" : "stories"}`, items: n => `${fa(n)} ${n === 1 ? "item" : "items"}`,
-    music: "Music", image: "Image", favorite: "Favorite",
-    copyText: "Copy text", copied: "Text copied",
+    music: "Music", image: "Image", favorite: "Favorite", share: "Share",
+    sharePreparing: "Preparing the card…", shareFailed: "The card could not be made; please try again.",
+    shareSave: "Save image", shareClose: "Close", shareSaved: "Card image saved.",
+    shareExcerpt: "Share excerpt", shareExcerptHint: "Select a passage to send it on a watermarked card.",
     favRemoved: "Removed from favorites",
     favAdded: "Added to favorites",
     source: "Source", viewSource: "View source",
@@ -727,6 +755,7 @@ const I18N = {
     loadFailed: "Loading failed. Check your connection and try again.",
     retry: "Try again",
     quotaFree: n => `Each month you can read ${fa(n)} complete entries of your choice free of charge.`,
+    trialActive: d => `Your free week is active; you have ${fa(d)} more ${d === 1 ? "day" : "days"} of full access.`,
     quotaLeft: n => `You have ${fa(n)} free entries left this month.`,
     quotaDoneOpen: n => `This month’s quota of ${fa(n)} free entries is used up; this entry stays open for you until the end of the month.`,
     quotaDone: n => `This month’s quota of ${fa(n)} free entries is used up; next month you will have ${fa(n)} new free entries.`,
@@ -735,7 +764,7 @@ const I18N = {
     payNote: "Payment is in Telegram Stars, and access is for this account.",
     lockTitle: "Full Text and Links",
     lockContext: "The allusions and references, sources, and links of this story are in the complete section.",
-    lockChoose: "To access everything in full, choose one of the options; payment is in Telegram Stars, and access is for this account.",
+    lockChoose: "Your first week from your first visit is free with full access; after that, to access everything in full, choose one of the options. Payment is in Telegram Stars, and access is for this account.",
     monthly: "Monthly subscription, fifty Stars",
     yearly: "Yearly subscription, four hundred Stars",
     payOnlyTelegram: "Payment is only possible inside Telegram.",
@@ -785,29 +814,291 @@ function registerItem(storyId, storyTitle, domain, it) {
   itemRegistry[key] = {storyId, storyTitle, domain, it};
   return key;
 }
-function itemPlainText(it) {
-  const lines = [];
-  if (it.h) lines.push(it.h);
-  (it.b || []).forEach(b => {
-    if (b.x) lines.push(b.x);
-    else if ((b.t === "i" || b.t === "a") && b.c) lines.push(b.c + (b.url ? "\n" + b.url : ""));
-  });
-  (it.sources || []).forEach(s => {
-    lines.push(T.source + " " + s.n + ": " + (s.text || "") +
-      ((s.urls || []).length ? "\n" + s.urls.join("\n") : ""));
-  });
-  (it.music || []).forEach(w => {
-    lines.push(w.composer + " — " + w.title + (w.url ? "\n" + w.url : ""));
-  });
-  return lines.join("\n\n");
-}
 function itemActionsHtml(key) {
   const on = !!favItems[key];
   return `<div class="item-actions">
-    <button class="mini-btn" data-copy="${esc(key)}">${T.copyText}</button>
     <button class="mini-btn ${on ? "on" : ""}" data-favitem="${esc(key)}">
       <span class="heart ${on ? "on" : ""}">♥</span> ${T.favorite}</button>
+    <button class="mini-btn" data-shareitem="${esc(key)}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.8M8.3 13.2l6.9 4"/></svg>${T.share}</button>
   </div>`;
+}
+
+// اشتراک‌گذاری مطلب با واترمارک برنامه (خواست علی ۲۰۲۶-۱۲-۲۸): کنار هر
+// مطلب دکمهٔ «اشتراک‌گذاری» کارت تصویری می‌سازد؛ عنوان داستان و مطلب،
+// گزیدهٔ کوتاه (نه متن کامل)، نقاشی همان داستان اگر هست، و واترمارک روشن
+// «آیات ناسوتی» و نشانی برنامه روی کارت. هر دو زبان.
+const SHARE_URL = "https://t.me/AyatnasutiBot/ayatnasuti";
+function shareExcerpt(it, chosen) {
+  let text = chosen || (it.b || []).filter(b => b.t === "p" && b.x).map(b => b.x).join(" ")
+    .replace(/https?:\/\/[^\s<»«)"']+/g, "")
+    .replace(/\[[۰-۹0-9]+\]/g, "").replace(/\s+/g, " ").trim();
+  const cap = chosen ? 620 : (appLang === "en" ? 300 : 260);
+  const limit = chosen ? cap : (text.length <= cap ? Math.floor(cap * 0.65) : cap);
+  if (text.length > limit) {
+    text = text.slice(0, limit);
+    const cut = Math.max(text.lastIndexOf("۔"), text.lastIndexOf("."),
+      text.lastIndexOf("؛"), text.lastIndexOf("،"), text.lastIndexOf(" "));
+    if (cut > limit * 0.55) text = text.slice(0, cut + 1);
+    text = text.trim() + "…";
+  }
+  return text;
+}
+async function shareArtworkSrc(rec) {
+  const own = (rec.it.b || []).find(b => b.t === "i" && b.id &&
+    !(b.k && b.k.startsWith("scanned")));
+  const art = own ? {id: own.id, c: own.c}
+    : (CAT.artworks || []).find(a => a.story === rec.storyId && !a.poster);
+  if (!art) return null;
+  const pack = (CAT.imgPack || {})[art.id];
+  if (pack !== undefined) {
+    try {
+      await loadImgPack(pack);
+      const src = window.IMG_PACKS[pack][art.id];
+      if (src) return {src, caption: art.c || ""};
+    } catch (e) {}
+  }
+  const tp = (CAT.todayImgPack || {})[art.id];
+  if (tp !== undefined) {
+    try {
+      await loadTodayImgPack(tp);
+      const src = window.TODAY_IMG_PACKS[tp][art.id];
+      if (src) return {src, caption: art.c || ""};
+    } catch (e) {}
+  }
+  return null;
+}
+function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const trial = line ? line + " " + w : w;
+    if (ctx.measureText(trial).width <= maxWidth || !line) line = trial;
+    else { lines.push(line); line = w; if (lines.length === maxLines) break; }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  return lines;
+}
+async function makeShareCard(rec) {
+  const W = 1080, rtl = appLang !== "en";
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load("700 44px Vazirmatn"),
+        document.fonts.load("900 44px 'Noto Naskh Arabic'")]),
+      new Promise(r => setTimeout(r, 1200))]);
+  } catch (e) {}
+  const headFont = rtl ? "'Noto Naskh Arabic', Vazirmatn, serif" : "Vazirmatn, sans-serif";
+  const bodyFont = "Vazirmatn, Tahoma, sans-serif";
+  const art = await shareArtworkSrc(rec);
+  // بلندی کارت به اندازهٔ محتواست تا پایین کارت خالی نماند.
+  ctx.font = `900 47px ${headFont}`;
+  const storyLines = wrapCanvasLines(ctx, rec.storyTitle, W - 152, 2).length;
+  ctx.font = `800 38px ${headFont}`;
+  const itemLines = rec.it.h && rec.it.h !== rec.storyTitle
+    ? wrapCanvasLines(ctx, rec.it.h, W - 152, 2).length : 0;
+  ctx.font = `400 33px ${bodyFont}`;
+  const excerptLines = wrapCanvasLines(ctx, shareExcerpt(rec.it, rec.excerptText), W - 152, 10).length;
+  const H = Math.max(1020, Math.min(1620,
+    (art ? 612 : 270) + (rec.domain ? 58 : 0) + storyLines * 66 +
+    (itemLines ? itemLines * 56 + 6 : 0) + 22 + excerptLines * 56 + 190));
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = "#f7efe0"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+  let y = 84;
+  if (art) {
+    const img = await new Promise((res, rej) => {
+      const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = art.src;
+    }).catch(() => null);
+    if (img) {
+      const ih = 540, scale = Math.max(W / img.width, ih / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, ih); ctx.clip();
+      ctx.drawImage(img, (W - dw) / 2, (ih - dh) / 2, dw, dh);
+      // واترمارک روشن روی خود نقاشی
+      ctx.translate(W / 2, ih / 2); ctx.rotate(-0.32);
+      ctx.font = `900 64px ${headFont}`; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,248,235,.42)";
+      ctx.shadowColor = "rgba(43,29,18,.55)"; ctx.shadowBlur = 10;
+      ctx.fillText(T.title, 0, 0);
+      ctx.restore();
+      const grad = ctx.createLinearGradient(0, ih - 130, 0, ih);
+      grad.addColorStop(0, "rgba(43,29,18,0)");
+      grad.addColorStop(1, "rgba(43,29,18,.78)");
+      ctx.fillStyle = grad; ctx.fillRect(0, ih - 130, W, 130);
+      ctx.direction = rtl ? "rtl" : "ltr";
+      ctx.textAlign = rtl ? "right" : "left";
+      ctx.fillStyle = "#fff3dd"; ctx.font = `900 40px ${headFont}`;
+      ctx.fillText(T.title, rtl ? W - 64 : 64, ih - 58);
+      ctx.direction = "ltr"; ctx.textAlign = rtl ? "left" : "right";
+      ctx.font = `700 27px ${bodyFont}`; ctx.fillStyle = "rgba(255,243,221,.92)";
+      ctx.fillText("t.me/AyatnasutiBot/ayatnasuti", rtl ? 64 : W - 64, ih - 58);
+      y = ih + 72;
+    }
+  }
+  if (!art || y === 84) {
+    ctx.direction = rtl ? "rtl" : "ltr"; ctx.textAlign = "center";
+    ctx.fillStyle = "#a85b2a"; ctx.font = `900 58px ${headFont}`;
+    ctx.fillText(T.title, W / 2, 150);
+    ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(340, 190); ctx.lineTo(W - 340, 190); ctx.stroke();
+    y = 270;
+  }
+  const x = rtl ? W - 76 : 76;
+  ctx.direction = rtl ? "rtl" : "ltr";
+  ctx.textAlign = rtl ? "right" : "left";
+  if (rec.domain) {
+    ctx.fillStyle = "#a85b2a"; ctx.font = `800 30px ${bodyFont}`;
+    ctx.fillText(rec.domain, x, y); y += 58;
+  }
+  ctx.fillStyle = "#3a2a1a"; ctx.font = `900 47px ${headFont}`;
+  for (const line of wrapCanvasLines(ctx, rec.storyTitle, W - 152, 2)) {
+    ctx.fillText(line, x, y); y += 66;
+  }
+  const itemTitle = rec.it.h || "";
+  if (itemTitle && itemTitle !== rec.storyTitle) {
+    y += 6; ctx.fillStyle = "#6d4c2f"; ctx.font = `800 38px ${headFont}`;
+    for (const line of wrapCanvasLines(ctx, itemTitle, W - 152, 2)) {
+      ctx.fillText(line, x, y); y += 56;
+    }
+  }
+  y += 22;
+  ctx.fillStyle = "#46351f"; ctx.font = `400 33px ${bodyFont}`;
+  for (const line of wrapCanvasLines(ctx, shareExcerpt(rec.it, rec.excerptText), W - 152, 10)) {
+    ctx.fillText(line, x, y); y += 56;
+  }
+  // واترمارک و نشانی برنامه در پانویس کارت
+  ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(76, H - 128); ctx.lineTo(W - 76, H - 128); ctx.stroke();
+  ctx.direction = rtl ? "rtl" : "ltr"; ctx.textAlign = rtl ? "right" : "left";
+  ctx.fillStyle = "#8a4b21"; ctx.font = `900 38px ${headFont}`;
+  ctx.fillText(T.title, x, H - 66);
+  ctx.direction = "ltr"; ctx.textAlign = rtl ? "left" : "right";
+  ctx.fillStyle = "#7a6248"; ctx.font = `700 28px ${bodyFont}`;
+  ctx.fillText("t.me/AyatnasutiBot/ayatnasuti", rtl ? 76 : W - 76, H - 66);
+  return canvas;
+}
+async function shareItemCard(key) {
+  const rec = itemRegistry[key];
+  if (rec) showShareCard(rec);
+}
+async function showShareCard(rec) {
+  toast(T.sharePreparing);
+  let canvas;
+  try { canvas = await makeShareCard(rec); }
+  catch (e) { toast(T.shareFailed); return; }
+  const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+  if (!blob) { toast(T.shareFailed); return; }
+  const url = URL.createObjectURL(blob);
+  const file = new File([blob], "ayat-nasuti-card.png", {type: "image/png"});
+  const modal = document.createElement("div");
+  modal.className = "share-modal";
+  modal.innerHTML = `<div class="share-box">
+    <img src="${url}" alt="">
+    <div class="share-btns">
+      <button class="share-send">${T.share}</button>
+      <button class="share-save">${T.shareSave}</button>
+      <button class="share-close">${T.shareClose}</button>
+    </div></div>`;
+  document.body.appendChild(modal);
+  const close = () => { modal.remove(); URL.revokeObjectURL(url); };
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  modal.querySelector(".share-close").onclick = close;
+  modal.querySelector(".share-save").onclick = () => {
+    const a = document.createElement("a");
+    a.href = url; a.download = "ayat-nasuti-card.png"; a.click();
+    toast(T.shareSaved);
+  };
+  modal.querySelector(".share-send").onclick = async () => {
+    const text = `${rec.storyTitle}${rec.it.h ? " — " + rec.it.h : ""}\n${T.title}\n${SHARE_URL}`;
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], text, title: T.title}); close(); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink("https://t.me/share/url?url=" +
+        encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(text));
+      close(); return;
+    }
+    const a = document.createElement("a");
+    a.href = url; a.download = "ayat-nasuti-card.png"; a.click();
+    toast(T.shareSaved);
+  };
+}
+// اشتراک‌گذاری هر بریدهٔ متن (خواست علی ۲۰۲۶-۱۲-۲۸): خواننده بخشی از
+// روایت یا مطلب را انتخاب می‌کند و دکمهٔ شناور «اشتراک‌گذاری بریده» همان
+// بریده را روی کارت واترمارک‌دار می‌فرستد. انتخاب فقط برای همین است؛
+// کپی و بریدن با رویدادهای copy/cut در صفحهٔ داستان بسته می‌مانند.
+let excerptBtn = null, excerptSel = null;
+function hideExcerptBtn() {
+  if (excerptBtn) { excerptBtn.remove(); excerptBtn = null; }
+  excerptSel = null;
+}
+function selectionContext(sel) {
+  const node = sel.anchorNode;
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  if (!el || !el.closest(".prose")) return null;
+  if (!el.closest(".story-page") && !el.closest(".domain-item")) return null;
+  const text = sel.toString().replace(/\s+/g, " ").trim();
+  if (text.length < 12) return null;
+  const itemEl = el.closest("[data-itemkey]");
+  const rec = itemEl ? itemRegistry[itemEl.dataset.itemkey] : null;
+  if (rec) return {...rec, excerptText: text};
+  const head = document.querySelector(".story-head h1");
+  const tab = document.querySelector(".tab.on");
+  const m = (location.hash || "").match(/^#\/s\/(.+)$/);
+  return {storyId: m ? decodeURIComponent(m[1]) : "",
+    storyTitle: head ? head.textContent.trim() : T.title,
+    domain: tab ? tab.textContent.replace(/[۰-۹0-9]+\s*$/, "").trim() : "",
+    it: {h: "", b: []}, excerptText: text};
+}
+function updateExcerptBtn() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) { hideExcerptBtn(); return; }
+  const ctxRec = selectionContext(sel);
+  if (!ctxRec) { hideExcerptBtn(); return; }
+  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  if (!rect.width && !rect.height) { hideExcerptBtn(); return; }
+  excerptSel = ctxRec;
+  if (!excerptBtn) {
+    excerptBtn = document.createElement("button");
+    excerptBtn.className = "excerpt-share";
+    excerptBtn.type = "button";
+    document.body.appendChild(excerptBtn);
+    excerptBtn.addEventListener("pointerdown", e => e.preventDefault());
+    excerptBtn.onclick = () => {
+      const rec = excerptSel;
+      hideExcerptBtn();
+      const s2 = window.getSelection();
+      if (s2) s2.removeAllRanges();
+      if (rec) showShareCard(rec);
+    };
+  }
+  excerptBtn.textContent = T.shareExcerpt;
+  const x = Math.min(Math.max(rect.left + rect.width / 2, 96),
+    window.innerWidth - 96);
+  const y = rect.top > 70 ? rect.top - 10 : rect.bottom + 52;
+  excerptBtn.style.left = x + "px";
+  excerptBtn.style.top = y + "px";
+}
+let excerptTimer = null;
+document.addEventListener("selectionchange", () => {
+  clearTimeout(excerptTimer);
+  excerptTimer = setTimeout(updateExcerptBtn, 180);
+});
+document.addEventListener("scroll", () => { if (excerptBtn) updateExcerptBtn(); },
+  {passive: true, capture: true});
+for (const ev of ["copy", "cut"]) {
+  document.addEventListener(ev, e => {
+    const sel = window.getSelection();
+    const node = sel && sel.anchorNode;
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (el && (el.closest(".story-page") || el.closest(".domain-item")))
+      e.preventDefault();
+  });
 }
 let toastTimer = null;
 function toast(msg) {
@@ -818,17 +1109,6 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
-  const ta = document.createElement("textarea");
-  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta); ta.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch (e) {}
-  ta.remove();
-  return ok;
-}
-
 const scriptCache = {};
 function loadScript(src) {
   if (!scriptCache[src]) scriptCache[src] = new Promise((res, rej) => {
@@ -906,6 +1186,8 @@ const paywall = {
   checked: false,
   paid: false,
   owner: false,
+  source: null,
+  trial: null,
   freeQuota: null,
   checking: null,
 };
@@ -942,11 +1224,15 @@ async function checkAccess(force) {
         { initData: paywallInitData() });
       paywall.paid = Boolean(data.paid);
       paywall.owner = Boolean(data.owner);
+      paywall.source = data.source || null;
+      paywall.trial = data.trial || null;
       paywall.freeQuota = data.freeQuota || null;
     } catch (e) {
       // بیرون تلگرام یا قطع شبکه: فقط بخش رایگان دیده می‌شود.
       paywall.paid = false;
       paywall.owner = false;
+      paywall.source = null;
+      paywall.trial = null;
       paywall.freeQuota = null;
     }
     paywall.checked = true;
@@ -986,6 +1272,8 @@ function freeQuotaText(openedHere) {
 return openedHere ? T.quotaDoneOpen(q.limit) : T.quotaDone(q.limit);
 }
 function freeQuotaBannerHtml(openedHere) {
+  if (paywall.paid && paywall.source === "trial" && paywall.trial)
+    return `<div class="free-quota">${esc(T.trialActive(paywall.trial.daysLeft))}</div>`;
   if (paywall.paid) return "";
   const q = paywall.freeQuota;
   // سهمیهٔ تمام‌شده هرگز پیام بن‌بست نیست: همان‌جا کارت قفل کامل با
@@ -1356,12 +1644,14 @@ function renderTopnav() {
        <span style="font-size:19px;color:${favs.size + Object.keys(favItems).length ? "#b83a2e" : "inherit"}">♥</span>
        ${favs.size + Object.keys(favItems).length ? `<span class="favcount">${fa(favs.size + Object.keys(favItems).length)}</span>` : ""}</button>`;
 }
+document.addEventListener("contextmenu", e => {
+  if (e.target.closest(".story-page")) e.preventDefault();
+});
 document.addEventListener("click", async e => {
-  const cp = e.target.closest("[data-copy]");
-  if (cp) {
+  const sh = e.target.closest("[data-shareitem]");
+  if (sh) {
     e.stopPropagation();
-    const rec = itemRegistry[cp.dataset.copy];
-    if (rec) toast(await copyText(itemPlainText(rec.it)) ? T.copied : T.copyFailed);
+    shareItemCard(sh.dataset.shareitem);
     return;
   }
   const fi = e.target.closest("[data-favitem]");
@@ -1493,17 +1783,17 @@ function viewGuide() {
     <h2>${GUIDE_MARK}${title}</h2>${body}</section>`;
   const sections = appLang === "en" ? [
     ["How the app is arranged", `<p>The stories follow the order of the Bible itself: first the <b>Old Testament</b>, then the <b>New Testament</b>, each with its books and the stories under each book. On every story page you will find the narrative and summary, followed by <b>Allusions and References</b> in three sections: <b>Philosophy</b>, <b>Literature</b>, and <b>Art</b>. From the home page you can also enter each of the three sections directly and see all its items together.</p>`],
-    ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. Under every item there is also a <b>Copy text</b> button.</p>`],
+    ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. With the <b>Share</b> button beneath an item you can send a card of that item, with a short excerpt and the app’s watermark. You can also select any passage of a story or item and send it on the same watermarked card with <b>Share excerpt</b>.</p>`],
     ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
     ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
-    ["Access and subscription", `<p>The summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
+    ["Access and subscription", `<p>From your first visit, <b>your first week is free with full access</b> to all texts and links. After that, the summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
     ["Language and channel", `<p>On your first visit you choose the app language, Persian or English, and everything then appears in that language; the guide is also offered on that first screen and opens in the language you choose. You can change the language any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
   ] : [
     ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
-    ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. زیر هر مطلب دکمهٔ <b>کپی متن</b> هم هست تا متن همان مطلب را بردارید.</p>`],
+    ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. با دکمهٔ <b>اشتراک‌گذاری</b> زیر هر مطلب هم کارت همان مطلب، با گزیده‌ای کوتاه و واترمارک برنامه، فرستاده می‌شود. هر بریده‌ای از متن داستان یا مطلب را هم که انتخاب کنید، با دکمهٔ <b>اشتراک‌گذاری بریده</b> روی همان کارت واترمارک‌دار فرستاده می‌شود.</p>`],
     ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
     ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
-    ["دسترسی و اشتراک", `<p>خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان است و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
+    ["دسترسی و اشتراک", `<p>از نخستین ورود، <b>یک هفته دسترسی کامل به همهٔ متن‌ها و لینک‌ها رایگان است</b>. پس از آن خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان می‌ماند و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
     ["زبان برنامه و کانال", `<p>در نخستین ورود، زبان برنامه را انتخاب می‌کنید، فارسی یا انگلیسی، و همه‌چیز به همان زبان می‌شود؛ راهنمای برنامه هم همان‌جا هست و به زبان انتخابی شما باز می‌شود. هر وقت بخواهید زبان را از گزینهٔ زبان در صفحهٔ آغاز عوض کنید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
   ];
   app.innerHTML = `
@@ -1655,7 +1945,6 @@ async function viewHome() {
           <p class="verse-text">${esc(verse.x)}</p>
           ${verseArt && verseArt.c ? `<div class="verse-cap">${esc(verseArt.c)}</div>` : ""}
           <div class="verse-actions">
-            <button data-copy-verse>${T.copyVerse}</button>
             <button data-go="#/s/${encodeURIComponent(verse.story)}">${T.verseStory}</button>
           </div>
         </div>
@@ -1689,11 +1978,6 @@ async function viewHome() {
   app.querySelectorAll(".verse-card figure[data-img], .yv-card figure[data-img]")
     .forEach(f => fillImage(f));
   app.querySelectorAll("figure[data-today-img]").forEach(f => fillTodayImage(f));
-  const copyVerseBtn = app.querySelector("[data-copy-verse]");
-  if (copyVerseBtn && verse) copyVerseBtn.onclick = async e => {
-    e.stopPropagation();
-    toast(await copyText(verse.x + "\n" + verse.ref) ? T.verseCopied : T.copyFailed);
-  };
   app.querySelectorAll("[data-art-url]").forEach(el => el.onclick = e => {
     e.stopPropagation();
     window.open(el.dataset.artUrl, "_blank", "noopener");
@@ -1758,7 +2042,7 @@ async function viewStoryFree(id, m) {
     ? `<ul class="locked-headings">${items.map(it =>
         `<li><span class="lock">✦</span><span>${esc(it.h || it.g || T.item)}</span>${it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
     : "";
-  app.innerHTML = `
+  app.innerHTML = `<section class="story-page">
     <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
       <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
@@ -1787,7 +2071,7 @@ async function viewStoryFree(id, m) {
     <nav class="prevnext">
       ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
       ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
-    </nav>`;
+    </nav></section>`;
   observeImages(app);
 }
 
@@ -1824,7 +2108,7 @@ async function viewStory(id, tab, targetKey) {
   currentTab = tabs.includes(tab) ? tab : tabs[0];
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
-  app.innerHTML = `
+  app.innerHTML = `<section class="story-page">
     <div class="backrow"><button class="backbtn" data-back="#/b/${m.ti}/${m.bi}">${T.back}</button></div>
     <div class="crumbs">
       <button data-go="#/t/${m.ti}">${esc(m.testament.name)}</button><span>·</span>
@@ -1879,7 +2163,7 @@ async function viewStory(id, tab, targetKey) {
     <nav class="prevnext">
       ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
       ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
-    </nav>`;
+    </nav></section>`;
   const panel = document.getElementById("tabpanel");
   function renderTab() {
     if (!panel) return;
