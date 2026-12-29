@@ -203,6 +203,13 @@ details.item-d .tag{margin-inline-start:8px}
   border-radius:14px;padding:11px 14px;text-align:right;font-size:14px;line-height:1.8}
 .prevnext button small{display:block;color:var(--muted);font-size:12px}
 .prevnext .spacer{flex:1}
+.prevnext button{min-width:0;overflow-wrap:break-word;text-align:start}
+.prevnext .previous-story{order:0}
+.prevnext .next-story{order:1}
+html[lang="fa"] .prevnext .next-story{order:0;text-align:right}
+html[lang="fa"] .prevnext .previous-story{order:1;text-align:right}
+html[lang="en"] .prevnext button{text-align:left}
+
 .searchbox{width:100%;padding:13px 16px;border:1px solid var(--border);border-radius:14px;
   background:var(--surface);color:var(--text);font:inherit;font-size:16px;margin-top:14px}
 .searchbox:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
@@ -728,6 +735,10 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 .artwork-link-row>span[dir="rtl"]{text-align:right}
 .artwork-link-row>span[dir="ltr"]{text-align:left}
 .artwork-view{flex:0 1 auto;text-align:center;white-space:normal;min-height:38px}
+.artwork-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.artwork-inline{padding:10px 14px;margin:12px 0 20px}
+#app .artwork-inline figcaption[dir="ltr"]{text-align:left!important;text-align-last:left!important}
+#app .artwork-inline figcaption[dir="rtl"]{text-align:right!important;text-align-last:right!important}
 </style>
 </head>
 <body>
@@ -836,7 +847,7 @@ const I18N = {
     duration: "مدت اجرا: ", watchFilm: "دیدن فیلم",
     loadingImage: "در حال بارگذاری تصویر…",
     refsTitle: "اشارات و ارجاعات", otherReadings: "خوانش و تفسیر متن",
-    item: "مطلب", prevStory: "داستان پیشین", nextStory: "داستان پسین",
+    item: "مطلب", prevStory: "داستان قبلی", nextStory: "داستان بعدی",
     storyNotFound: "داستان پیدا نشد.", loadingStory: "در حال بارگذاری داستان…",
     readVerses: "خواندن آیات", appendix: "گزیدهٔ آیات و نقل‌قول‌ها",
     notes: "یادداشت‌ها",
@@ -1904,25 +1915,98 @@ function supplementalMedia(it){
   if(/^[«“"]?مکاشفه[»”"]?$|^[«“"]?the apocalypse[»”"]?$/.test(h)&&/دورر|dürer|durer/.test(body)&&/بابل|babylon/.test(body))out.push(["https://www.metmuseum.org/art/collection/search/336214","مکاشفه، آلبرشت دورر — متروپولیتن","Albrecht Dürer, The Apocalypse — The Met","art"]);
   return out;
 }
-function artworkLinksHtml(it){
+function artworkLinkEntries(it){
   const shown=new Set((it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url));
   (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>shown.add(u)));
   (it.films||[]).forEach(w=>shown.add(w.url));
   const links=new Map(),labels=new Map();
-  const push=(label,url,extra)=>{
+  const push=(label,url,extra,origin=-1)=>{
     const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
     if(!clean||shown.has(clean))return;
-    const page=extra||mediaRecordPage(clean);if(!page||links.has(page.url)||shown.has(page.url))return;
+    const page=extra||mediaRecordPage(clean);if(!page||shown.has(page.url))return;
+    if(links.has(page.url)){if(origin>=0)links.get(page.url).origin=origin;return}
     const title=page.label||mrLabel(label,clean),count=(labels.get(title)||0)+1;labels.set(title,count);
-    links.set(page.url,{title:count>1?title+" ("+fa(count)+")":title,kind:page.kind});
+    links.set(page.url,{url:page.url,title:count>1?title+" ("+fa(count)+")":title,kind:page.kind,raw:label||"",origin});
   };
   (it.sources||[]).forEach(r=>(r.urls||[]).forEach(u=>push(r.text,u)));
-  (it.b||[]).forEach(b=>{(b.l||[]).forEach(([t,u])=>push(t,u));
-    (String(b.x||"").match(/https?:\/\/[^\s<»«)"']+/g)||[]).forEach(u=>push("",u));});
+  (it.b||[]).forEach((b,i)=>{(b.l||[]).forEach(([t,u])=>push(t,u,null,i));
+    (String(b.x||"").match(/https?:\/\/[^\s<»«)"']+/g)||[]).forEach(u=>push("",u,null,i));});
   supplementalMedia(it).forEach(([url,faLabel,enLabel,kind])=>push("",url,{url,label:appLang==="en"?enLabel:faLabel,kind}));
-  if(!links.size)return "";
-  const labelsByKind={art:["دیدن اثر","View artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"]};
-  return `<section class="artwork-links"><h4>${appLang==="en"?"Works and recordings":"پیوند آثار"}</h4>${[...links].map(([url,{title,kind}])=>`<div class="artwork-link-row"><span dir="${textDir(title)}">${esc(title)}</span><a class="listen artwork-view" href="${esc(url)}" target="_blank" rel="noopener">${labelsByKind[kind][appLang==="en"?1:0]}</a></div>`).join("")}</section>`;
+  return [...links.values()];
+}
+const MEDIA_BUTTON_NAMES={art:["دیدن نسخهٔ باکیفیت","View high-quality artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"]};
+function mediaButton(link){
+  return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0]}</a>`;
+}
+function individualMediaCard(link,showTitle=true){
+  return `<figure class="art-link artwork-inline">${showTitle?`<figcaption dir="${textDir(link.title)}">${esc(link.title)}</figcaption>`:""}<div class="artwork-actions">${mediaButton(link)}</div></figure>`;
+}
+// Source captions are imported verbatim alongside their corresponding image. Match that
+// caption rather than attaching a collection of unrelated links at the end of the article.
+function mediaMatchText(v){return artPlain(v).replace(/[^\p{L}\p{N}]+/gu," ").trim()}
+function chooseMediaBlock(link,blocks,all){
+  const images=blocks.map((b,i)=>({b,i})).filter(({b})=>b.t==="i");
+  if(link.kind==="art"&&images.length){
+    const raw=mediaMatchText(link.raw),title=mediaMatchText(link.title);
+    const exact=images.filter(({b})=>{const c=mediaMatchText(b.c||"");return c.length>6&&(c===raw||c===title||(raw.length>8&&c.includes(raw))||(title.length>8&&c.includes(title)));});
+    if(exact.length===1)return {at:exact[0].i,inside:true};
+    if(images.length===1&&all.filter(l=>l.kind==="art").length===1)return {at:images[0].i,inside:true};
+  }
+  if(link.origin>=0)return {at:link.origin,inside:false};
+  // The four independent images in the Nehemiah article have precise paragraph-level anchors.
+  const concrete=[
+    [/469985/,/متروپولیتن|metropolitan|حرف نخست متن لاتینی|initial letter/i],
+    [/117100/,/مریان|merian/i],
+    [/45\.(?:376|938)/,/لایکن|لویکن|لویْکن|luyken/i]
+  ].find(([re])=>re.test(link.url));
+  if(concrete){const hits=blocks.map((b,i)=>({b,i})).filter(({b})=>b.t==="p"&&concrete[1].test(artPlain(b.x||"")));if(hits.length)return {at:hits[0].i,inside:false};}
+  // For source-only artwork descriptions, use distinctive caption words, not collection names.
+  const words=mediaMatchText(link.raw||link.title).split(" ").filter(w=>w.length>=4&&!/^(?:موزه|مجموعه|کتابخانه|ویبگاه|آرشیو|museum|collection|official|www|https|library|record|image|details|page|artwork)$/.test(w)&&!/^[۰-۹0-9]+$/.test(w));
+  const scored=blocks.map((b,i)=>({b,i,score:0})).filter(({b})=>b.t==="p").map(x=>({...x,score:[...new Set(words)].filter(w=>mediaMatchText(x.b.x||"").split(" ").includes(w)).length})).sort((a,b)=>b.score-a.score);
+  if(scored[0]?.score>=2&&scored[0].score>(scored[1]?.score||0))return {at:scored[0].i,inside:false};
+  if(scored.length===1)return {at:scored[0].i,inside:false};
+  // Unmatched source-only links still get their own work caption and button; do not
+  // guess that a link belongs to a different artwork's image.
+  return {at:blocks.length-1,inside:false};
+}
+function artworkLinksHtml(it){return artworkLinkEntries(it).map(l=>individualMediaCard(l)).join("")}
+// Short, fact-checked introductions only for entries that formerly begin with scripture.
+// All original paragraphs are retained; unknown attribution is stated rather than invented.
+const ART_INTRODUCTIONS=[
+ [/بازسازی اورشلیم از تصویر.{0,6}گفت وگو با شاه ایران|the rebuilding of jerusalem, from the image of the conversation/,"نگارگر ناشناسی در یکی از برگ‌های کتاب مقدس لاتینیِ موزهٔ متروپولیتن، صحنهٔ درخواست نِحِمیا از پادشاه ایران را تصویر کرده است؛ ماتِئوس مِریان و یان لایکِن نیز بازسازی دیوارهای شهر را در چاپ‌های خود به تصویر کشیده‌اند.","An anonymous illuminator depicted Nehemiah's appeal to the Persian king on a leaf of a Latin Bible now at the Metropolitan Museum; Matthaeus Merian and Jan Luyken later illustrated the rebuilding of the walls."],
+ [/رفقه در یک تصویر، دو بار|rebekah twice in one image/,"نگارگر ناشناسِ کتاب پیدایش وین، دیدار رِفقه و خادم ابراهیم را در یک صحنهٔ مصوّر بازآفرینی کرده است.","The anonymous illuminator of the Vienna Genesis depicts Rebekah and Abraham's servant in a single pictorial composition."],
+ [/دو آهنگساز چگونه صدای مریم|how did two composers make miriam/,"هَندل در اوراتوریوی «اسرائیل در مصر» و فرانتس شوبرت در «سرود پیروزی مریم» صدای مریمِ پیامبر را به زبان موسیقی بازآفریده‌اند.","Handel's oratorio Israel in Egypt and Schubert's Miriam's Song of Victory give musical form to the voice of Miriam."],
+ [/آب و بدن های تشنه در دو نقاشی آبراهام بلومارت|water and thirsty bodies in two paintings/,"آبراهام بلومارت در دو نقاشیِ موسی و صخره، تشنگی مردم و دام‌ها را به کانون تصویر تبدیل کرده است.","Abraham Bloemaert's two paintings of Moses and the rock emphasize the thirst of the people and their animals."],
+ [/مزوزاه.{0,8}هارلی سودلر|harley swedler/,"هارلی سوِدلر در اثر مِزوزاه، نوشتهٔ آیینیِ یهودی را به شیئی هنری برای چهارچوب در تبدیل می‌کند.","Harley Swedler's mezuzah interprets the Jewish ritual object as a work of art for the doorway."],
+ [/دلیله در اپرای سن سانس|delilah in saint.saëns.{0,3}opera/,"کامی سَن‌سانس در اپرای «شمشون و دَلیلَه» با متن فردینان لُمِر، شخصیت دَلیلَه را در مرکز درام موسیقایی قرار داده است.","Camille Saint-Saëns and librettist Ferdinand Lemaire place Delilah at the center of the musical drama Samson et Dalila."],
+ [/دادخواهی.{0,5}مادر بر باروی سامره|mother.s plea on the wall of samaria/,"یوزف زِباستیان کلاوبر و یوهان کلاوبر در تصویرگری داستان محاصرهٔ سامره، دادخواهی مادر را در کنار دیگر صحنه‌های روایت نشان داده‌اند.","Joseph Sebastian Klauber and Johann Klauber depict the mother's plea alongside other scenes from the siege of Samaria."],
+ [/هلیودوروس در نقاشی اوژن دولاکروا|heliodorus in eugène delacroix/,"اوژن دُلاکْروا در دیوارنگارهٔ «اخراج هِلیودوروس از معبد» در کلیسای سَن‌سولپیس، این روایت را با حرکت اسب و حضور فرشتگان به تصویر کشید.","Eugène Delacroix depicts the expulsion of Heliodorus in his mural at Saint-Sulpice."],
+ [/بوتیچلی: چرا وسوسه های عیسی|botticelli: why are the temptations/,"ساندرو بوتیچِلّی در دیوارنگارهٔ «وسوسه‌های مسیح» در نمازخانهٔ سیستین، سه وسوسهٔ عیسی را در کنار آیینی قربانی‌گونه قرار داده است.","Sandro Botticelli's Temptations of Christ in the Sistine Chapel places Jesus's three temptations beside a sacrificial ritual."],
+ [/چرا تجلی عیسی در کلیسای صومعه.{0,5}سینا|why is jesus.s transfiguration in the monastery church of sinai/,"هنرمندان ناشناس بیزانسی در موزاییکِ تجلّی عیسی در صومعهٔ سنّت کاترینِ سینا، تصویر تجلّی را در کنار دو صحنه از زندگی موسی قرار داده‌اند.","Anonymous Byzantine artists placed the Transfiguration beside two scenes from Moses's life in the mosaics at Saint Catherine's Monastery, Sinai."],
+ [/سالوادور دالی: چگونه مراسم.{0,5}شام آخر|salvador dalí: how/,"سالوادور دالی در «آیین شام آخر» ترکیبی هندسی و متقارن از شخصیت‌ها و فضای شام آخر پدید آورده است.","Salvador Dalí's The Sacrament of the Last Supper renders the Last Supper in a geometric and symmetrical composition."],
+ [/رامبرانت چگونه با حذف.{0,6}بخشی از جمعیت|how did rembrandt.*crowd/,"رامبرانت در چاپ «مسیح در برابر مردم» با تغییر تصویر جمعیت، جایگاه بیننده را تغییر می‌دهد.","In Christ Presented to the People, Rembrandt changes the viewer's position by altering the crowd."],
+ [/ون گوگ چگونه سامری.{0,5}دولاکروا|how did van gogh.*delacroix/,"ون‌گوگ در «سامری نیکوکار» بر اساس تابلوی دُلاکْروا، صحنهٔ یاری رساندن به مرد مجروح را با رنگ‌های خود بازآفرید.","Van Gogh's The Good Samaritan after Delacroix reinterprets the scene of the injured man being helped."],
+ [/آواز.{0,5}ایلعازر در جنوب آمریکا|the song of lazarus in the american south/,"هورِس اِسپرات، خواننده و نوازندهٔ آمریکایی، در ترانهٔ «Dives and Lazarus» روایت مرد ثروتمند و ایلْعازَر را بازگو می‌کند.","Horace Sprott's song Dives and Lazarus retells the story of the rich man and Lazarus."],
+ [/جان اورت میلی: چگونه یک تصویر|john everett millais: how/,"جان اِوِرِت میلِی در تصویرگری تمثیل فریسی و باجگیر، دو دعاکننده را با حالت بدن و جایگاهشان از یکدیگر متمایز کرده است.","John Everett Millais's illustration of the Pharisee and the publican distinguishes the two figures through their posture and position."],
+ [/رامبرانت چگونه یک صدا را به تصویری بی صدا|how does rembrandt turn a voice into a silent image/,"رامبرانت در «برخاستن ایلْعازَر از مردگان»، لحظهٔ فراخواندن مرد مرده را به زبان تصویر بازآفریده است.","Rembrandt's Raising of Lazarus translates the moment of calling the dead man into a visual image."]
+];
+function artIntroHtml(it){
+  const h=artPlain(it.h||"");
+  const first=(it.b||[]).find(b=>b.t==="p")?.x||"";
+  const contextFirst=appLang==="en"?/^(?:In |The (?:story|Gospel|Book|parable)|According to|Matthew |Luke |John |Mark )/i.test(first):/^(?:در |داستان |انجیل |روایت |آیه|کتاب |مزمور )/.test(first);
+  const found=contextFirst&&ART_INTRODUCTIONS.find(([re])=>re.test(h));
+  return found?paraHtml({t:"p",x:found[appLang==="en"?2:1]}):"";
+}
+function itemBlocksWithMedia(it,artMode=false){
+  const blocks=it.b||[],links=artworkLinkEntries(it),slots=new Map();
+  for(const link of links){const pos=chooseMediaBlock(link,blocks,links);if(!slots.has(pos.at))slots.set(pos.at,[]);slots.get(pos.at).push({...link,inside:pos.inside});}
+  if(!blocks.length)return links.map(l=>individualMediaCard(l)).join("");
+  return (artMode?artIntroHtml(it):"")+blocks.map((b,i)=>{
+    const here=slots.get(i)||[],inside=here.filter(l=>l.inside),after=here.filter(l=>!l.inside);
+    let rendered=blocksHtml([b]);
+    if(inside.length&&b.t==="i")rendered=rendered.replace(/<\/figure>$/,`<div class="artwork-actions">${inside.map(mediaButton).join("")}</div></figure>`);
+    return rendered+after.map(l=>individualMediaCard(l)).join("");
+  }).join("");
 }
 function machineLabel(label,host){
   const t=String(label||"").trim();
@@ -2043,7 +2127,7 @@ function itemHtml(it, story, domain) {
   const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
   return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
-    <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArt)}${moreReadingHtml(it)}
+    <div class="prose">${itemBlocksWithMedia(it,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArt)}${moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}</article>`;
 }
 // «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
@@ -2676,8 +2760,8 @@ async function viewStoryFree(id, m, seq) {
     ${appLang === "en" ? readingsHtml : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
     <nav class="prevnext">
-      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
-      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
+      ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
+      ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
     </nav></section>`;
   observeImages(app);
 }
@@ -2724,7 +2808,7 @@ async function viewStory(id, tab, targetKey, seq) {
         return `
         <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
           ${appLang === "en" && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
-          <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+          <div class="prose">${itemBlocksWithMedia(it)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
           ${itemActionsHtml(key)}</details>`;
       }).join("")}
       </div>` : "";
@@ -2760,8 +2844,8 @@ async function viewStory(id, tab, targetKey, seq) {
           `<li id="note-${esc(nid)}" value="${esc(nid)}">${blocks.map(paraHtml).join("")}</li>`).join("")}
         </ol></section>` : ""}
     <nav class="prevnext">
-      ${prev ? `<button data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer"></span>`}
-      ${next ? `<button data-go="#/s/${encodeURIComponent(next.id)}" style="text-align:end"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer"></span>`}
+      ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
+      ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
     </nav></section>`;
   const panel = document.getElementById("tabpanel");
   function renderTab() {
@@ -2837,7 +2921,7 @@ async function viewDomain(domain, restoreShown, seq) {
           ${isArtDomain(domain) ? `<span class="tag art-branch">${esc(artBranch(it))}</span><br><span class="di-title" dir="${textDir(artHeading(it,s.title))}">${esc(artHeading(it,s.title))}</span>` : `<span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}`}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
-        <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArtDomain(domain))}${moreReadingHtml(it)}
+        <div class="prose">${itemBlocksWithMedia(it,isArtDomain(domain))}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArtDomain(domain))}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">${esc(T.goToStory(s.title))}</button></p>
       </details>`;
