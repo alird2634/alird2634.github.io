@@ -699,6 +699,14 @@ html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-read
 .tabs{top:var(--topbar-height,53px)}
 
 </style>
+<style id="art-headings-style">
+.art-item-head{margin:0 0 12px;border-bottom:1px solid var(--border);padding-bottom:9px}
+.art-item-head h3{margin:6px 0 0;line-height:1.65;text-align:start;overflow-wrap:break-word}
+.art-item-head .art-branch,.art-domain-item .art-branch{display:inline-block;color:var(--accent);font-size:12.5px;font-weight:800}
+.art-domain-item[open]>summary .art-branch,.art-domain-item[open]>summary .di-title{display:inline-block}
+.art-domain-item[open]>summary{border-bottom:1px solid var(--border);margin-bottom:10px}
+.art-domain-item .di-title{overflow-wrap:break-word}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -707,7 +715,7 @@ html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-read
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261229n";
+<script>const V=new URLSearchParams(location.search).get("v")||"20261229o";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -1772,13 +1780,69 @@ function moreReadingHtml(it) {
 }
 // Importer headings are navigation metadata, not part of the prose.
 // Retain them for search, saved items, accessibility and stable deep links.
+function isArtDomain(domain){return domain==="هنر"||domain==="Art";}
+function artPlain(value){return String(value||"").normalize("NFKC").replace(/[\u064b-\u065f\u0670]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200d]/g," ").toLowerCase();}
+const ART_BRANCHES=[
+  {fa:"سینما",en:"Cinema",re:/سینما|فیلم(?: |$)|فیلم ساز|کارگردان|پویانمایی|cinema|film\b|filmmak|movie|documentary|television/gu},
+  {fa:"موسیقی",en:"Music",re:/موسیق|آهنگ ساز|آهنگساز|سرود|کانتات|اوراتوریو|اپرا|سمفونی|آواز|آهنگ سازی|music|composer|oratorio|cantata|symphony|opera\b|hymn|choral|anthem|song\b/gu},
+  {fa:"کتاب‌آرایی و نگارگری",en:"Manuscript illumination",re:/کتاب آرایی|نسخه آرایی|نگارگری|نسخه(?: ای| های)?[ٔ ی ]*(?:خطی|مصور)|نگاره.{0,28}نسخه|نسخه.{0,28}نگاره|حرف آغازین|گنجینه[ٔ ی ]*نگاره|مزمورنامه|هگادا|مصورسازی|manuscript|illumination|illuminated|miniature|initial letter|book illustration|psalter/gu},
+  {fa:"حکاکی و چاپ",en:"Printmaking",re:/حکاک|چاپگر|چاپ[‌ -]?(?:چوبی|سنگی|فلزی|گود)|چاپ(?: های)? فلاندری|هنر چاپ|چاپ های|چاپی(?: |$)|سنگ چاپ|لینوکات|تمپستا|engraving|engraver|etching|printmaking|woodcut|lithograph|intaglio|copperplate|print art/gu},
+  {fa:"مجسمه‌سازی",en:"Sculpture",re:/مجسمه|تندیس|پیکره سازی|نقش برجسته|sculpture|sculptor|statue|bas.relief|bronze relief/gu},
+  {fa:"هنر شیشه‌نگاری",en:"Stained glass",re:/شیشه نگار|شیشه رنگی|stained glass/gu},
+  {fa:"موزاییک",en:"Mosaic",re:/موزاییک|mosaic/gu},
+  {fa:"معماری",en:"Architecture",re:/معماری|معمار |architecture|architect\b/gu},
+  {fa:"عکاسی",en:"Photography",re:/عکاسی|عکاس |photograph|photography/gu},
+  {fa:"طراحی",en:"Drawing",re:/طراحی|طراح |drawing|draughtsman|sketch/gu},
+  {fa:"نقاشی",en:"Painting",re:/نقاشی|نقاش |تابلو|دیوارنگاره|فرسکو|رنگ روغن|آبرنگ|شمایل نگار|ون گوگ|پانل محرابی|painting|painter|oil on canvas|fresco|watercolour|watercolor|icon painter|van gogh|altarpiece/gu},
+  {fa:"هنرهای نمایشی",en:"Performing arts",re:/تئاتر|نمایش صحنه ای|نمایش عروسکی|رقص|theatre|theater|puppet|dance|performance art/gu},
+  {fa:"هنر پارچه و بافته‌ها",en:"Textile art",re:/بافته|پارچه ای|گلدوزی|قالی|tapestry|embroidery|textile/gu}
+];
+function artHits(value){const v=artPlain(value);return ART_BRANCHES.map((b,i)=>({i,n:(v.match(b.re)||[]).length})).filter(o=>o.n);}
+function artBranch(it){
+  // Evidence order: dedicated media metadata, the editorial tag and actual content.
+  const label=i=>ART_BRANCHES[i][appLang==="en"?"en":"fa"], join=arr=>arr.map(label).join(appLang==="en"?" / ":" و ");
+  const music=Array.isArray(it.music)&&it.music.length, film=Array.isArray(it.films)&&it.films.length;
+  const media=[...(music?[1]:[]),...(film?[0]:[])];
+  if(media.length)return join(media);
+  const tagged=artHits(it.g), titled=artHits(it.h);
+  // A specific editorial branch is more reliable than incidental names/occupations.
+  if(tagged.length===1)return label(tagged[0].i);
+  if(tagged.length===2)return join(tagged.map(x=>x.i));
+  const body=(it.b||[]).slice(0,5).map(b=>[b.x,b.c].filter(Boolean).join(" ")).join(" ").slice(0,3500);
+  const bodyHits=artHits(body);
+  if(/آهنگساز.*نقاشی شد|composer.*(?:painted|portrayed)/i.test(artPlain(it.h))&&bodyHits.some(x=>x.i===2))return label(2);
+  const ranked=ART_BRANCHES.map((b,i)=>{
+    const ht=titled.find(x=>x.i===i)?.n||0, bt=bodyHits.find(x=>x.i===i)?.n||0;
+    return {i,n:ht*5+Math.min(bt,5)*2,ht,bt};
+  }).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.i-b.i);
+  if(ranked.length){
+    // When two distinct media are explicitly named in the title, preserve both.
+    const top=ranked[0],next=ranked[1];
+    if(next&&top.ht&&next.ht&&next.n>=top.n-3)return join([top.i,next.i].sort((a,b)=>a-b));
+    return label(top.i);
+  }
+  const valid=String(it.g||"").trim();
+  if(valid&&/هنر|art/i.test(valid)&&!/^هنری?$|^art(?:istic)?$/i.test(artPlain(valid)))return valid;
+  return appLang==="en"?"Art history and visual culture":"تاریخ هنر و فرهنگ بصری";
+}
+function artHeading(it, fallback){
+  const raw=String(it.h||"").trim().replace(/^\s*[0-9۰-۹٠-٩]+[.)٫]\s*/,"");
+  if(raw)return raw;
+  const m=Array.isArray(it.music)?it.music[0]:null;
+  if(m?.title)return [m.composer,m.title].filter(Boolean).join("، ");
+  const f=Array.isArray(it.films)?it.films[0]:null;
+  if(f?.titleFa||f?.titleEn)return [f.director,appLang==="en"?(f.titleEn||f.titleFa):(f.titleFa||f.titleEn)].filter(Boolean).join("، ");
+  return fallback||artBranch(it);
+}
+function artTitleHtml(it,fallback){
+  return `<header class="art-item-head"><span class="tag art-branch">${esc(artBranch(it))}</span><h3 dir="${textDir(artHeading(it,fallback))}">${esc(artHeading(it,fallback))}</h3></header>`;
+}
 function hasReadingProse(it) { return (it.b || []).some(b => b.t === "p" && String(b.x || "").trim()); }
 function itemHtml(it, story, domain) {
   const key = story ? registerItem(story.id, story.title, domain, it) : "";
-  const continuous = hasReadingProse(it);
-  return `<article class="item ${continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
-    ${!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : ""}
-    ${!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : ""}
+  const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
+  return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
+    ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
     <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}</article>`;
 }
@@ -2373,9 +2437,9 @@ async function viewStoryFree(id, m, seq) {
   } catch (e) {}
   const siblings = m.book.stories;
   const prev = siblings[m.si - 1], next = siblings[m.si + 1];
-  const lockedList = (items, showTags=true) => items.length
+  const lockedList = (items, showTags=true, domain="") => items.length
     ? `<ul class="locked-headings">${items.map(it =>
-        `<li><span class="lock">✦</span><span>${esc(it.h || it.g || T.item)}</span>${showTags && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
+        `<li><span class="lock">✦</span><span>${esc(isArtDomain(domain)?artHeading(it,T.item):it.h || it.g || T.item)}</span>${isArtDomain(domain)?`<span class="tag art-branch">${esc(artBranch(it))}</span>`:showTags && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</li>`).join("")}</ul>`
     : "";
   const readingsHtml = s.other.length ? `<h2 class="other-title">${T.otherReadings}</h2>${lockedList(s.other,appLang === "en")}` : "";
   app.innerHTML = `<section class="story-page">
@@ -2402,7 +2466,7 @@ async function viewStoryFree(id, m, seq) {
     <h2 class="refs-title">${T.refsTitle}</h2>
     ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
-      ${lockedList(s.tabs[d])}`).join("")}
+      ${lockedList(s.tabs[d],true,d)}`).join("")}
     ${appLang === "en" ? readingsHtml : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
     <nav class="prevnext">
@@ -2537,7 +2601,7 @@ async function viewDomain(domain, restoreShown, seq) {
       <p class="page-sub">${esc(T.domainSub(domain, locked.length))}</p>
       ${paywallLockHtml(T.domainLock(domain))}
       <ul class="locked-headings">${locked.slice(0, 60).map(({it, s}) => `
-        <li><span class="lock">✦</span><span>${esc(it.h || it.g || s.title)}<br>
+        <li><span class="lock">✦</span><span>${isArtDomain(domain)?`<span class="tag art-branch">${esc(artBranch(it))}</span><br>${esc(artHeading(it,s.title))}`:esc(it.h || it.g || s.title)}<br>
         <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span></span></li>`).join("")}</ul>`;
     return;
   }
@@ -2562,9 +2626,9 @@ async function viewDomain(domain, restoreShown, seq) {
     list.insertAdjacentHTML("beforeend", slice.map(({it, s}) => {
       const key = registerItem(s.id, s.title, domain, it);
       return `
-      <details class="domain-item ${hasReadingProse(it) ? "reading-domain-item" : ""}" data-itemkey="${esc(key)}">
+      <details class="domain-item ${isArtDomain(domain) ? "art-domain-item" : hasReadingProse(it) ? "reading-domain-item" : ""}" data-itemkey="${esc(key)}">
         <summary>
-          <span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}<br>
+          ${isArtDomain(domain) ? `<span class="tag art-branch">${esc(artBranch(it))}</span><br><span class="di-title" dir="${textDir(artHeading(it,s.title))}">${esc(artHeading(it,s.title))}</span>` : `<span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}`}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
         <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
