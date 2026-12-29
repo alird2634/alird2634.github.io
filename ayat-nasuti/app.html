@@ -788,6 +788,16 @@ function stripCommonVerbMarks(value){
 function polishFa(value) {
   return String(value == null ? "" : value).split(/(https?:\/\/[^\s<»«)"']+)/g).map((part,i) => {
     if (i % 2) return part;
+    // Only the named philosopher's biographical designation changes, not other thinkers.
+    part=part
+      .replace(/(نیکولو ماکیاولی(?: \([۰-۹0-9–-]+\))?، )(?:متفکر|اندیشمند) سیاسی ایتالیایی/g,"$1فیلسوف سیاسی ایتالیایی")
+      .replace(/(Niccol[oò] Machiavelli(?: \([0-9–-]+\))?, the Italian political )thinker/gi,"$1philosopher")
+      .replace(/^نیکولو ماکیاولی در (فصل|دفتر)/,"نیکولو ماکیاولی (۱۴۶۹–۱۵۲۷)، فیلسوف سیاسی ایتالیایی، در $1")
+      .replace(/^در فصل (ششم|بیست‌وششم) «شهریار»، ماکیاولی /,"نیکولو ماکیاولی (۱۴۶۹–۱۵۲۷)، فیلسوف سیاسی ایتالیایی، در فصل $1 «شهریار» ")
+      .replace(/^خطر(?:ِ)? سپاه(?:ِ)? کمکی برای ماکیاولی تنها این نیست/,"از نظر نیکولو ماکیاولی (۱۴۶۹–۱۵۲۷)، فیلسوف سیاسی ایتالیایی، خطر سپاه کمکی تنها این نیست")
+      .replace(/^Niccolò Machiavelli,? in (chapter|book) /i,"Niccolò Machiavelli (1469–1527), the Italian political philosopher, in $1 ")
+      .replace(/^In chapter (6|26) of “The Prince,” Machiavelli /,"Niccolò Machiavelli (1469–1527), the Italian political philosopher, in chapter $1 of “The Prince,” ")
+      .replace(/^The danger of an auxiliary army for Machiavelli is not only/i,"For Niccolò Machiavelli (1469–1527), the Italian political philosopher, the danger of an auxiliary army is not only");
     return stripCommonVerbMarks(part.replace(/(فعالیت|همکاری|ترکیب|آثار|اثری|اثر|زبان|تجربه|تولید|پروژه|کار|تاریخ|مآخذ|رابطه|شیوه|بازنمایی|تصویر|مجموعه|رویکرد|جنبش|نقد|بیان|مسئله|معنای|نگرش)ِ? هِنری/gu,"$1 هنری").replace(/دِینی/gu,"دینی").replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
       .replace(/(فلسفهٔ |قوای |قوهٔ |تهذیب |تربیت |پرورش |مهار |مجاهده با |حرمت |انفعالات |تقسیم سه‌گانهٔ |وضعیت |سرنوشت |ماهیت |نیروهای |گوهرهای مستقل |گوهر |اصلاح |مراقبت اخلاقی |بزرگی |خودِ? |پیوند وجودی )نَفَس/gu, "$1نَفْس")
       .replace(/نَفَس(?= (?:تقسیم|در فاصلهٔ میان مرگ|صورت طبیعی بدن|نباید از هر اندوختنی|نیز ممکن است|و نه گوهر بدن|به جهت درست|انسان|آدمی|دارای عقل|پس از مرگ|بلافاصله پس از مرگ|و بدن|و خاستگاه|طرح مسئله|ساختن تصویر|این دو آیه|بهره‌مندی|همین جهان|آبستنی|قضیه|عمل|میان بخش))/gu,"نَفْس")
