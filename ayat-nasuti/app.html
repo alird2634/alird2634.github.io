@@ -707,6 +707,28 @@ html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-read
 .art-domain-item[open]>summary{border-bottom:1px solid var(--border);margin-bottom:10px}
 .art-domain-item .di-title{overflow-wrap:break-word}
 </style>
+<style id="reference-label-style">
+/* Link labels are names, not paragraphs: never distribute words across the column. */
+#app .more-reading .source-link-row,#app .more-reading .source-link-row a{
+  text-align:start!important;text-align-last:start!important;word-spacing:normal!important;letter-spacing:normal!important;
+  overflow-wrap:anywhere;word-break:normal;line-height:1.65
+}
+#app .more-reading .source-link-row a{display:block;unicode-bidi:isolate;width:100%;min-width:0}
+#app .more-reading .source-link-row a[dir="rtl"]{text-align:right!important;text-align-last:right!important}
+#app .more-reading .source-link-row a[dir="ltr"]{text-align:left!important;text-align-last:left!important}
+#app .src-box .source-text{overflow-wrap:anywhere}
+html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-text[dir="ltr"]{text-align-last:left!important;text-align:justify!important}
+</style>
+<style id="visible-artwork-links-style">
+.artwork-links{margin:16px 0 12px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.artwork-links h4{margin:0 0 10px;font-size:16px;color:var(--accent);font-weight:900}
+.artwork-link-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--border)}
+.artwork-link-row:first-of-type{border-top:none;padding-top:0}
+.artwork-link-row>span{flex:1 1 180px;min-width:0;unicode-bidi:isolate;line-height:1.8;overflow-wrap:anywhere;text-align:start}
+.artwork-link-row>span[dir="rtl"]{text-align:right}
+.artwork-link-row>span[dir="ltr"]{text-align:left}
+.artwork-view{flex:0 1 auto;text-align:center;white-space:normal;min-height:38px}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -715,7 +737,7 @@ html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-read
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261229o";
+<script>const V=new URLSearchParams(location.search).get("v")||"20261229p";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -743,13 +765,22 @@ const faProperNames = new Map(Object.entries({
   "بتشبع":"بَتشَبَع","حزقیا":"حِزقِیا","خنوخ":"خَنوخ","اخاب":"اَخاب","هاجر":"هاجَر"
 }));
 const faProperPattern = new RegExp("(^|[^\\p{L}\\p{M}])("+[...faProperNames.keys()].join("|")+")(?=$|[^\\p{L}]|[\\p{M}])","gu");
+function stripCommonVerbMarks(value){
+  return String(value||"").replace(/[\p{L}\p{M}\u200c]+/gu,token=>{
+    if(!/[\u064b-\u0652]/.test(token))return token;
+    const bare=token.replace(/[\u064b-\u0652]/g,"");
+    const core=bare.replace(/^(?:نمی‌|می‌|نمی|می)/,"");
+    if(/^(?:ب|ن)?(?:کن(?:د|ند|م|ی|یم|ید)|کرد(?:م|ی|یم|ید|ند|ه)?|شو(?:د|ند|م|ی|یم|ید)|شد(?:م|ی|یم|ید|ند|ه)?|باش(?:د|ند|م|ی|یم|ید)|بود(?:م|ی|یم|ید|ند|ه)?|بر(?:د|ند|م|ی|یم|ید|ده))$/.test(core))return bare;
+    return token;
+  });
+}
 function polishFa(value) {
   return String(value == null ? "" : value).split(/(https?:\/\/[^\s<»«)"']+)/g).map((part,i) => {
     if (i % 2) return part;
-    return part.replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
+    return stripCommonVerbMarks(part.replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
       .replace(/(فلسفهٔ |قوای |قوهٔ |تهذیب |تربیت |پرورش |مهار |مجاهده با |حرمت |انفعالات |تقسیم سه‌گانهٔ |وضعیت |سرنوشت |ماهیت |نیروهای |گوهرهای مستقل |گوهر |اصلاح |مراقبت اخلاقی |بزرگی |خودِ? |پیوند وجودی )نَفَس/gu, "$1نَفْس")
       .replace(/نَفَس(?= (?:تقسیم|در فاصلهٔ میان مرگ|صورت طبیعی بدن|نباید از هر اندوختنی|نیز ممکن است|و نه گوهر بدن|به جهت درست|انسان|آدمی|دارای عقل|پس از مرگ|بلافاصله پس از مرگ|و بدن|و خاستگاه|طرح مسئله|ساختن تصویر|این دو آیه|بهره‌مندی|همین جهان|آبستنی|قضیه|عمل|میان بخش))/gu,"نَفْس")
-      .replace(/نَفَس(?=ِ (?:انسان|آدمی|قضیه))/gu,"نَفْس");
+      .replace(/نَفَس(?=ِ (?:انسان|آدمی|قضیه))/gu,"نَفْس"));
   }).join("");
 }
 function textDir(value) {
@@ -1737,34 +1768,203 @@ function mrIsTextual(label, url) {
   if (/\.(jpe?g|png|gif|webp|svg|mp3|mp4|m4a|wav|ogg)$/i.test(u.pathname)) return false;
   return true;
 }
-function mrLabel(label, url) {
-  if (label && label.trim().length >= 4 && !/^https?:/.test(label.trim()))
-    return label.trim();
+const MR_ARCHIVES=[
+  [/dia\.pitts\.emory\.edu$/,"آرشیو تصاویر کتابخانهٔ الهیات پیتس، دانشگاه اِموری","Pitts Theology Library, Emory University"],
+  [/metmuseum\.org$/,"موزهٔ متروپولیتن","The Metropolitan Museum of Art"],
+  [/rijksmuseum\.nl$/,"رایکس‌موزهٔ آمستردام","Rijksmuseum"],
+  [/collections\.louvre\.fr$/,"موزهٔ لوور","Musée du Louvre"],
+  [/themorgan\.org$/,"کتابخانه و موزهٔ مورگان","Morgan Library & Museum"],
+  [/getty\.edu$/,"موزهٔ گِتی","Getty Museum"],
+  [/nationalgallery\.org\.uk$/,"نگارخانهٔ ملی لندن","National Gallery, London"],
+  [/art\.thewalters\.org$/,"موزهٔ هنر والترز","Walters Art Museum"],
+  [/wellcomecollection\.org$/,"مجموعهٔ وِلکام","Wellcome Collection"],
+  [/vam\.ac\.uk$/,"موزهٔ ویکتوریا و آلبرت","Victoria and Albert Museum"],
+  [/loc\.gov$/,"کتابخانهٔ کنگره","Library of Congress"],
+  [/perseus\.tufts\.edu$/,"کتابخانهٔ دیجیتال پِرسئوس","Perseus Digital Library"],
+  [/hindawi\.org$/,"مؤسسهٔ هِنداوی","Hindawi Foundation"],
+  [/safahat\.org$/,"صفحات","Safahat"],
+  [/bible\.usccb\.org$/,"ترجمهٔ کتاب مقدس، شورای اسقفان کاتولیک آمریکا","USCCB Bible"]
+];
+// The artwork page stays a link: the app does not load high-resolution files in advance.
+const VERIFIED_ART_PAGES=[
+ {host:"metmuseum.org",path:/\/art\/collection\/search\/469985$/,fa:"نگارهٔ آغاز کتاب نِحِمیا، حدود ۱۲۸۰–۱۳۰۰ — متروپولیتن",en:"Opening of the Book of Nehemias, c. 1280–1300 — The Met"},
+ {host:"dia.pitts.emory.edu",path:/\/image_details\.cfm$/,id:"117100",fa:"بازسازی دیوارهای اورشلیم، ماتئوس مِریان — کتابخانهٔ پیتس",en:"Matthaeus Merian, Rebuilding the Walls of Jerusalem — Pitts Theology Library"},
+ {host:"id.rijksmuseum.nl",path:/\/200226272$/,fa:"بازسازی دیوارهای اورشلیم، یان لَویْکِن، ۱۷۰۸",en:"Jan Luyken, Rebuilding the Walls of Jerusalem, 1708",view:"https://commons.wikimedia.org/wiki/File:Herbouw_van_de_muren_van_Jeruzalem,_RP-P-OB-45.376.jpg"},
+ {host:"id.rijksmuseum.nl",path:/\/200227247$/,fa:"بازسازی دیوارهای اورشلیم، یان لَویْکِن، ۱۷۱۲",en:"Jan Luyken, Rebuilding the Walls of Jerusalem, 1712",view:"https://commons.wikimedia.org/wiki/File:Herbouw_van_de_muren_van_Jeruzalem,_RP-P-OB-45.938.jpg"}
+];
+function artworkPage(url){
+  let u;try{u=new URL(url)}catch(e){return null}
+  if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+  const h=u.hostname.toLowerCase().replace(/^www\./,""),p=u.pathname;
+  const exact=VERIFIED_ART_PAGES.find(x=>x.host===h&&x.path.test(p)&&(!x.id||u.searchParams.get("ID")===x.id));
+  if(exact)return {url:exact.view||u.href,label:appLang==="en"?exact.en:exact.fa};
+  // Restrict automatic artwork display to record-level institutional/image URLs.
+  const isRecord=(
+    (h==="metmuseum.org"&&/\/art\/collection\/search\/\d+/.test(p))||
+    (h==="id.rijksmuseum.nl"&&/^\/\d+\/?$/.test(p))||
+    (h==="rijksmuseum.nl"&&/\/(?:collection|collectie)\/(?:object\/|RP-)/i.test(p))||
+    (h==="dia.pitts.emory.edu"&&/image_details\.cfm$/i.test(p)&&!!u.searchParams.get("ID"))||
+    (h==="collections.louvre.fr"&&/\/ark(?::|%3a)\//i.test(p))||
+    (h==="nationalgallery.org.uk"&&/\/paintings\/[^/]+/i.test(p))||
+    (h==="art.thewalters.org"&&/\/object\/[^/]+/i.test(p))||
+    (h==="getty.edu"&&/\/art\/collection\/object\//i.test(p))||
+    (h==="wellcomecollection.org"&&/\/works\/[^/]+/i.test(p))||
+    (h==="ica.themorgan.org"&&/\/manuscript\/page\//i.test(p))||
+    (h==="themorgan.org"&&/\/(?:collection|manuscripts|drawings)\/[^/]+/i.test(p))||
+    (h==="britishmuseum.org"&&/\/collection\/object\//i.test(p))||
+    (h==="artic.edu"&&/\/artworks\/\d+/i.test(p))||
+    (h==="nga.gov"&&/\/(?:artworks\/\d+|collection\/art-object-page)/i.test(p))||
+    (h==="moma.org"&&/\/collection\/works\/\d+/i.test(p))||
+    (h==="americanart.si.edu"&&/\/artwork\/[^/]+/i.test(p))||
+    (h==="umma.umich.edu"&&/\/objects\/[^/]+/i.test(p))||
+    (h==="museodelprado.es"&&/\/(?:obra-de-arte|art-work)\//i.test(p))||
+    (h==="rct.uk"&&/\/collection\/\d+/i.test(p))||
+    (h==="albert.rct.uk"&&/\/collections\/raphael-collection\/.+\/.+/i.test(p))||
+    (h==="commons.wikimedia.org"&&/\/wiki\/File(?::|%3a)/i.test(p))||
+    (h==="commons.wikimedia.org"&&/\/wiki\/Special:FilePath\//i.test(p))||
+    (h==="mskgent.be"&&/\/en\/collection\/[^/]+/i.test(p))||
+    (h==="altemeister.museum-kassel.de"&&/^\/\d+\/?$/.test(p))||
+    (h==="whitney.org"&&/\/collection\/works\/\d+/i.test(p))||
+    (h==="search.smb.museum"&&/\/object\/obj-/i.test(p))||
+    (h==="baroqueart.museumwnf.org"&&/database_item\.php$/i.test(p)&&u.searchParams.has("id"))||
+    (h==="cja.huji.ac.il"&&/browser\.php$/i.test(p)&&u.searchParams.has("id"))||
+    (h==="cja.huji.ac.il"&&u.searchParams.has("id")&&u.searchParams.get("mode")==="alone")||
+    (h==="museivaticani.va"&&/\/collezioni\/musei\/.+\/.+\.html$/i.test(p))||
+    (h==="explore-research.uibk.ac.at"&&/\/katalogeintrag\//i.test(p))||
+    (h==="wga.hu"&&/\/html_m?\/.+\.html$/i.test(p))||
+    (h==="rubensonline.be"&&/\/en\/jacques-jordaens-/i.test(p))||
+    (h==="collections.thejewishmuseum.org"&&/\/collection\/[^/]+/i.test(p))||
+    (h==="loc.gov"&&/\/(?:item|resource)\/[^/]+/i.test(p))||
+    (h==="kieslowski.com.pl"&&/\/wp-content\/uploads\/.*\.jpe?g$/i.test(p))||
+    (h==="artsandculture.google.com"&&/\/asset\/[^/]+/i.test(p))||
+    (h==="duraeuropos.artgallery.yale.edu"&&/^\/Synagogue\/?$/i.test(p))||
+    (h==="hart.amsterdam"&&/\/collectie\/object\//i.test(p))||
+    (h==="theleidencollection.com"&&/\/artwork\//i.test(p))||
+    (h==="uffizi.it"&&/\/en\/artworks\//i.test(p))||
+    (h==="dia.org"&&/\/collection\/.+/.test(p))||
+    (h==="albani-psalter.de"&&/\/kommentar\/page/i.test(p))||
+    (h==="qi.fitzmuseum.cam.ac.uk"&&/\/folio\//i.test(p))||
+    (h==="un.org"&&/\/ungifts\/node\//.test(p))||
+    (h==="hdg.de"&&/\/lemo\/bestand\/objekt\//.test(p))||
+    (h==="artmuseum.princeton.edu"&&/\/art\/collections\/objects\//.test(p))||
+    (h==="kmska.be"&&/\/en\/osc\//.test(p))||
+    (h==="collections.musees.strasbourg.eu"&&/\/fr\/document\//.test(p))||
+    (h==="data.fitzmuseum.cam.ac.uk"&&/\/id\/object\//.test(p))||
+    (h==="fitzmuseum.cam.ac.uk"&&/\/explore-our-collection\/highlights\//.test(p))||
+    (h==="sussex.ac.uk"&&/\/mosaic\/view\/structure\/id\//.test(p))||
+    (h==="sparkandecho.org"&&/\/illumination\//.test(p))||
+    (h==="ngv.vic.gov.au"&&/\/explore\/collection\/work\//.test(p))||
+    (h==="pinacotecabrera.org"&&/\/collezione-on-line\//.test(p))||
+    (h==="collections.lacma.org"&&/\/object\/\d+/.test(p))||
+    (h==="sammlung.staedelmuseum.de"&&/\/en\/work\//.test(p))||
+    (h==="smarthistory.org"&&/\/attachment\/[^/]+/.test(p))||
+    (h==="upload.wikimedia.org"&&/\.(?:jpe?g|png|webp|tiff?)$/i.test(p))||
+    (/\.(?:jpe?g|png|webp|tiff?)$/i.test(p)&&/(museum|gallery|collections|library|archive)\./i.test(h))
+  );
+  if(!isRecord)return null;
+  return {url:u.href,label:""};
+}
+function mediaRecordPage(url){
+  const art=artworkPage(url);if(art)return {...art,kind:"art"};
+  let u;try{u=new URL(url)}catch(e){return null}
+  if(u.protocol!=="https:")return null;
+  const h=u.hostname.replace(/^www\./,""),p=u.pathname;
+  let kind="";
+  if(h==="bachvereniging.nl"&&/\/en\/bwv\/bwv-/.test(p))kind="performance";
+  else if(h==="bachipedia.org"&&/\/en\/werke\/bwv-/.test(p))kind="performance";
+  else if(h==="ondemand.metopera.org"&&/\/performance\/detail\//.test(p))kind="performance";
+  else if(h==="metopera.org"&&/\/discover\/video\//.test(p)&&u.searchParams.has("videoId"))kind="performance";
+  else if((h==="hyperion-records.co.uk"&&/\/(?:dw|dc)\.asp$/.test(p)&&u.searchParams.has("dc"))||
+   (h==="classical.music.apple.com"&&/\/(?:recording|album)\//.test(p))||
+   (h==="music.apple.com"&&/\/album\//.test(p))||
+   (h==="ecmrecords.com"&&/\/product\//.test(p))||
+   (h==="lsolive.lso.co.uk"&&/\/products\//.test(p))||
+   (h==="milkenarchive.org"&&/\/music\/volumes\/view\/.+\/work\//.test(p)))kind="record";
+  return kind?{url:u.href,label:"",kind}:null;
+}
+const EXTRA_ART_LINKS=[
+ [/دلیله در اپرای سن سانس|delilah in saint.saëns.{0,3}opera/,[["https://ondemand.metopera.org/performance/detail/eae7b213-a306-5daa-9413-fbdfd6cc8dee","شمشون و دلیله — اجرای متروپولیتن، ۱۹۹۸ (اشتراکی)","Samson et Dalila — Met Opera, 1998 (subscription)","performance"]]],
+
+ [/مسابقه.{0,8}در.{0,10}برنزی تعمیدگاه فلورانس|competition for the bronze door of the florence baptistery/,[["https://smarthistory.org/filippo-brunelleschi-and-lorenzo-ghiberti-sacrifice-of-isaac/attachment/brunelleschi-ghiberti-competition-panels/","تصویر دو نقش‌برجستهٔ برونلسکی و گیبرتی","Brunelleschi and Ghiberti competition panels","art"]]],
+ [/همسر فوطیفار یوسف را نزد شوهرش متهم|potiphar.s wife accusing joseph before her husband/,[["https://www.metmuseum.org/art/collection/search/347897","طراحی رامبرانت — موزهٔ متروپولیتن","Rembrandt drawing — The Met","art"]]],
+ [/^[«“"]?یاعیل و سیسرا[»”"]?$|^[«“"]?jael and sisera[»”"]?$/,[["https://commons.wikimedia.org/wiki/Category:Ja%C3%ABl_et_Sisara_-_sc%C3%A9nario_-_btv1b6408762n","سند تاریخی فیلم‌نامهٔ یاعیل و سیسرا","Archival film script of Jaël et Sisara","document"]]],
+ [/فرشته ای که معنای نذر را تغییر می دهد|an angel who changes the meaning of the vow/,[["https://classical.music.apple.com/us/recording/george-frideric-handel-1685-pp551-1452962783","ضبط کامل یفتاح، هندل — گروه باروک انگلیسی","Handel: Jephtha — English Baroque Soloists","record"]]],
+ [/خروج دلیله از قاب.{0,8}زندگی شمشون|delilah.s exit from the frame of samson.s life/,[["https://sammlung.staedelmuseum.de/en/work/the-blinding-of-samson","کور کردن شمشون، رامبرانت — اشتدل","Rembrandt, The Blinding of Samson — Städel","art"]]],
+ [/توماس بلانشه.{0,8}محاصره.{0,8}سامره|thomas blanchet.{0,8}the siege of samaria/,[["https://www.hermitagemuseum.org/uploads/files/file_book_serebriannaia_french_painting_15_17_1c1415d489e5e808416bf90c487fc22f.pdf#page=39","تصویر در کاتالوگ ارمیتاژ، صفحهٔ ۳۹","Hermitage catalogue, p. 39","art"]]],
+ [/چرا بوتیچلی بازگشت به شهر|why does botticelli separate the return to the city/,[["https://www.uffizi.it/en/artworks/storie-di-giuditta","دو اثر بوتیچلی از داستان یودیت — اوفیتزی","Botticelli: Stories of Judith — Uffizi","art"]]],
+ [/چرا رافائل پای پاپ را به معبد اورشلیم|why does raphael open the pope.s way into the jerusalem temple/,[["https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/stanze-di-raffaello/stanza-di-eliodoro/cacciata-di-eliodoro-dal-tempio.html","اخراج هلیودوروس از معبد — واتیکان","Raphael: Expulsion of Heliodorus — Vatican Museums","art"]]],
+ [/کاراواجو لحظه.{0,5}شناخت را دو بار|how did caravaggio paint the moment of recognition twice/,[["https://www.nationalgallery.org.uk/paintings/michelangelo-merisi-da-caravaggio-the-supper-at-emmaus","شام در عمواس — لندن","Supper at Emmaus — London","art"],["https://pinacotecabrera.org/en/collezioni/collezione-on-line/supper-at-emmaus/","شام در عمواس — میلان","Supper at Emmaus — Milan","art"]]],
+ [/رامبرانت چگونه یک صدا را به تصویری بی صدا|how does rembrandt turn a voice into a silent image/,[["https://collections.lacma.org/object/29963","اثر رامبرانت — موزهٔ هنر لس‌آنجلس","Rembrandt — Los Angeles County Museum of Art","art"]]]
+];
+function supplementalMedia(it){
+  const h=artPlain(it.h||"");
+  const out=EXTRA_ART_LINKS.filter(([re])=>re.test(h)).flatMap(([,links])=>links);
+  const body=artPlain((it.b||[]).map(b=>b.x||"").join(" "));
+  if(/^(در هنر مسیحی|in christian art)$/.test(h)&&/برنینی|bernini/.test(body)&&/حبقوق|habakkuk/.test(body))out.push(["https://commons.wikimedia.org/wiki/File:Gianlorenzo_bernini,_Abacuc_e_l%27angelo,_1656-1661,_02.jpg","حبقوق و فرشته، برنینی","Bernini: Habakkuk and the Angel","art"]);
+  if(/^[«“"]?مکاشفه[»”"]?$|^[«“"]?the apocalypse[»”"]?$/.test(h)&&/دورر|dürer|durer/.test(body)&&/بابل|babylon/.test(body))out.push(["https://www.metmuseum.org/art/collection/search/336214","مکاشفه، آلبرشت دورر — متروپولیتن","Albrecht Dürer, The Apocalypse — The Met","art"]);
+  return out;
+}
+function artworkLinksHtml(it){
+  const shown=new Set((it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url));
+  (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>shown.add(u)));
+  (it.films||[]).forEach(w=>shown.add(w.url));
+  const links=new Map(),labels=new Map();
+  const push=(label,url,extra)=>{
+    const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
+    if(!clean||shown.has(clean))return;
+    const page=extra||mediaRecordPage(clean);if(!page||links.has(page.url)||shown.has(page.url))return;
+    const title=page.label||mrLabel(label,clean),count=(labels.get(title)||0)+1;labels.set(title,count);
+    links.set(page.url,{title:count>1?title+" ("+fa(count)+")":title,kind:page.kind});
+  };
+  (it.sources||[]).forEach(r=>(r.urls||[]).forEach(u=>push(r.text,u)));
+  (it.b||[]).forEach(b=>{(b.l||[]).forEach(([t,u])=>push(t,u));
+    (String(b.x||"").match(/https?:\/\/[^\s<»«)"']+/g)||[]).forEach(u=>push("",u));});
+  supplementalMedia(it).forEach(([url,faLabel,enLabel,kind])=>push("",url,{url,label:appLang==="en"?enLabel:faLabel,kind}));
+  if(!links.size)return "";
+  const labelsByKind={art:["دیدن اثر","View artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"]};
+  return `<section class="artwork-links"><h4>${appLang==="en"?"Works and recordings":"پیوند آثار"}</h4>${[...links].map(([url,{title,kind}])=>`<div class="artwork-link-row"><span dir="${textDir(title)}">${esc(title)}</span><a class="listen artwork-view" href="${esc(url)}" target="_blank" rel="noopener">${labelsByKind[kind][appLang==="en"?1:0]}</a></div>`).join("")}</section>`;
+}
+function machineLabel(label,host){
+  const t=String(label||"").trim();
+  if(!t||/^https?:\/\//i.test(t))return true;
+  if(t.toLowerCase().startsWith(host+" —")||t.toLowerCase().startsWith(host+" –"))return true;
+  return /\b(?:image[ _-]*details\.cfm|art collection search|manuscript page|asset v1|urn:cts:|collection object|object details|\.aspx|\.php|\.cfm)\b/i.test(t);
+}
+function mrLabel(label,url){
   let u;
-  try { u = new URL(url); } catch (e) { return url; }
-  const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  const src = ((appLang === "en" ? MR_SOURCE_NAMES_EN : MR_SOURCE_NAMES).find(([re]) => re.test(host)) || [])[1] || host;
-  let slug = "";
-  try { slug = decodeURIComponent(u.pathname); } catch (e) { slug = u.pathname; }
-  slug = slug.replace(/\.(html?|php|aspx?|pdf)$/i, "")
-    .split("/").filter(Boolean)
-    .filter(p => !/^(cache|epub|files|wiki|books?|texts?|fathers|ccel|library|content|poems?|ghazal|divan)$/i.test(p))
-    .join(" ")
-    .replace(/[-_+]+/g, " ").replace(/\s+/g, " ").trim();
-  if (/gutenberg/.test(host)) {
-    const m = url.match(/(\d{2,})/);
-    if (m) slug = (appLang === "en" ? "Book " : "کتاب ") + fa(m[1]);
+  try { u=new URL(url); } catch(e){return String(label||"").trim()||T.viewSource;}
+  const host=u.hostname.toLowerCase().replace(/^www\./,"");
+  const raw=String(label||"").trim();
+  // Exact captions confirmed against the collection records.
+  const artwork=artworkPage(url);
+  if(artwork?.label)return artwork.label;
+  if(raw.length>=4&&!machineLabel(raw,host))return raw;
+  const institution=MR_ARCHIVES.find(([re])=>re.test(host));
+  const known=((appLang==="en"?MR_SOURCE_NAMES_EN:MR_SOURCE_NAMES).find(([re])=>re.test(host))||[])[1];
+  if(institution){
+    const src=institution[appLang==="en"?2:1];
+    const id=u.searchParams.get("ID")||u.searchParams.get("id")||u.pathname.match(/\/(\d{4,})(?:\/)?$/)?.[1];
+    return id?src+(appLang==="en"?" — record ":"، رکورد ")+fa(id):src;
   }
-  if (slug.length > 90) slug = slug.slice(0, 90).trim() + "…";
-  return slug ? `${src} — ${slug}` : src;
+  if(/gutenberg/.test(host)){
+    const m=url.match(/(\d{2,})/);
+    if(m)return (known||host)+(appLang==="en"?" — book ":"، کتاب ")+fa(m[1]);
+  }
+  // Keep actual descriptive titles when provided; technical URLs stay in href, not text.
+  return known||host;
+}
+function sourceDisplayText(s){
+  const urls=s.urls||[];
+  return urls.length===1&&String(s.text||"").length<170?mrLabel(s.text,urls[0]):s.text;
 }
 function moreReadingHtml(it) {
-  const seen = new Set(), links = [];
+  const seen = new Set(), labels = new Map(), links = [];
   const push = (label, url) => {
     const clean = String(url || "").replace(/(?:[.,;:»\]])+$/, "");
-    if (!clean || seen.has(clean) || !mrIsTextual(label, clean)) return;
+    if (!clean || seen.has(clean) || mediaRecordPage(clean) || !mrIsTextual(label, clean)) return;
     seen.add(clean);
-    links.push([mrLabel(label, clean), clean]);
+    const name=mrLabel(label,clean), count=(labels.get(name)||0)+1;labels.set(name,count);
+    links.push([count>1?name+" ("+fa(count)+")":name,clean]);
   };
   (it.sources || []).forEach(s => (s.urls || []).forEach(url => push(s.text, url)));
   (it.b || []).forEach(b => {
@@ -1775,7 +1975,7 @@ function moreReadingHtml(it) {
   if (!links.length) return "";
   return `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>` +
     links.map(([t, url]) =>
-      `<li><a href="${esc(url)}" target="_blank" rel="noopener" dir="auto">${esc(t)}</a></li>`
+      `<li class="source-link-row"><a href="${esc(url)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`
     ).join("") + `</ul></section>`;
 }
 // Importer headings are navigation metadata, not part of the prose.
@@ -1843,7 +2043,7 @@ function itemHtml(it, story, domain) {
   const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
   return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
-    <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+    <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArt)}${moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}</article>`;
 }
 // «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
@@ -1854,14 +2054,20 @@ function itemHtml(it, story, domain) {
 // منبع‌های شماره‌ای (خواست علی ۲۰۲۶-۱۲-۲۷): خط‌های منبع و لینک خام از
 // بدنه برداشته شده‌اند (build_v2.py: extract_sources) و اینجا فقط شمارهٔ
 // ارجاع کوچک می‌آید؛ با زدن شماره، منبع و لینکش در بخش کوچکی باز می‌شود.
-function sourcesHtml(it) {
-  const srcs = it.sources || [];
+function sourcesHtml(it,artMode=false) {
+  const srcs = (it.sources || []).filter(r=>{
+    if(!artMode)return true;
+    const urls=r.urls||[],t=String(r.text||"").trim();
+    // Every URL is a catalogue/image record already visible under the art links.
+    // Keep substantive written citations (as opposed to boilerplate labels).
+    return !(urls.length&&urls.every(u=>!!mediaRecordPage(u))&&t.length<170);
+  });
   if (!srcs.length) return "";
   return `<div class="src-refs"><span class="src-label">${T.source}:</span>` +
     srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="${T.source} ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
     `</div>` + srcs.map(s => `
     <div class="src-box" data-srcbox="${s.n}" hidden>
-      ${s.text ? `<div dir="${textDir(s.text)}">${esc(s.text)}</div>` : ""}
+      ${s.text ? `<div class="source-text" dir="${textDir(sourceDisplayText(s))}">${esc(sourceDisplayText(s))}</div>` : ""}
       ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">${T.viewSource}</a>`).join(" ")}
     </div>`).join("");
 }
@@ -2518,7 +2724,7 @@ async function viewStory(id, tab, targetKey, seq) {
         return `
         <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
           ${appLang === "en" && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
-          <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+          <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
           ${itemActionsHtml(key)}</details>`;
       }).join("")}
       </div>` : "";
@@ -2631,7 +2837,7 @@ async function viewDomain(domain, restoreShown, seq) {
           ${isArtDomain(domain) ? `<span class="tag art-branch">${esc(artBranch(it))}</span><br><span class="di-title" dir="${textDir(artHeading(it,s.title))}">${esc(artHeading(it,s.title))}</span>` : `<span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}`}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
-        <div class="prose">${blocksHtml(it.b)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+        <div class="prose">${blocksHtml(it.b)}</div>${artworkLinksHtml(it)}${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArtDomain(domain))}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">${esc(T.goToStory(s.title))}</button></p>
       </details>`;
