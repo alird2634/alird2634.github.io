@@ -788,7 +788,7 @@ function stripCommonVerbMarks(value){
 function polishFa(value) {
   return String(value == null ? "" : value).split(/(https?:\/\/[^\s<»«)"']+)/g).map((part,i) => {
     if (i % 2) return part;
-    return stripCommonVerbMarks(part.replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
+    return stripCommonVerbMarks(part.replace(/(فعالیت|همکاری|ترکیب|آثار|اثری|اثر|زبان|تجربه|تولید|پروژه|کار|تاریخ|مآخذ|رابطه|شیوه|بازنمایی|تصویر|مجموعه|رویکرد|جنبش|نقد|بیان|مسئله|معنای|نگرش)ِ? هِنری/gu,"$1 هنری").replace(/دِینی/gu,"دینی").replace(faProperPattern, (_, prefix, name) => prefix + faProperNames.get(name)).replace(/(^|[^\p{L}\p{M}])اِمّ?ا(?!\s+(?:اِستِبینز|استبینز|آستین|اِما‌|وُدهاوس|وودهاوس))(?=$|[^\p{L}\p{M}])/gu, "$1امّا")
       .replace(/(فلسفهٔ |قوای |قوهٔ |تهذیب |تربیت |پرورش |مهار |مجاهده با |حرمت |انفعالات |تقسیم سه‌گانهٔ |وضعیت |سرنوشت |ماهیت |نیروهای |گوهرهای مستقل |گوهر |اصلاح |مراقبت اخلاقی |بزرگی |خودِ? |پیوند وجودی )نَفَس/gu, "$1نَفْس")
       .replace(/نَفَس(?= (?:تقسیم|در فاصلهٔ میان مرگ|صورت طبیعی بدن|نباید از هر اندوختنی|نیز ممکن است|و نه گوهر بدن|به جهت درست|انسان|آدمی|دارای عقل|پس از مرگ|بلافاصله پس از مرگ|و بدن|و خاستگاه|طرح مسئله|ساختن تصویر|این دو آیه|بهره‌مندی|همین جهان|آبستنی|قضیه|عمل|میان بخش))/gu,"نَفْس")
       .replace(/نَفَس(?=ِ (?:انسان|آدمی|قضیه))/gu,"نَفْس"));
@@ -1798,6 +1798,16 @@ const MR_ARCHIVES=[
 ];
 // The artwork page stays a link: the app does not load high-resolution files in advance.
 const VERIFIED_ART_PAGES=[
+ {host:"digitalcommons.usu.edu",path:/\/arth3620_2021\/4\/?$/,fa:"رِفقه و اِلیعازَر کنار چاه، کتاب پیدایش وین، برگ ۷ روی — دانشگاه ایالتی یوتا",en:"Rebecca and Eliezer at the Well, Vienna Genesis, fol. 7r — Utah State University"},
+ {host:"maxxi.art",path:/\/en\/events\/emilio-isgro-mario-botta\/?$/,fa:"قتل نکن، اِمیلیو ایسگرو و ماریو بوتّا — موزهٔ MAXXI",en:"Non uccidere, Emilio Isgrò and Mario Botta — MAXXI"},
+ {host:"artsandculture.google.com",path:/\/story\/DAXhqQ0aRPc_Lg$/,fa:"دعای سلیمان، کورّادو دِ موکیس — موزهٔ کلیسای جامع میلان",en:"Solomon in Prayer, Corrado de Mochis — Milan Duomo Museum"},
+ {host:"scalar.usc.edu",path:/\/works\/a-nostalgic-filter\/media\/illustration-for-psalm-8(?:\.1)?$/,fa:"مزمور هشتم، کتاب مزامیر اوترخت، برگ 4v — نمایشگاه دانشگاه کالیفرنیای جنوبی",en:"Illustration for Psalm 8, Utrecht Psalter, fol. 4v — USC"},
+ {host:"albani-psalter.de",path:/\/stalbanspsalter\/english\/commentary\/page341\.shtml$/,fa:"مزمور ۱۳۰، کتاب مزامیر سنّت آلبانز، صفحهٔ ۳۴۱ — دانشگاه آبردین",en:"St Albans Psalter, Psalm 129/130, p. 341 — University of Aberdeen"},
+ {host:"loandbeholdbible.com",path:/\/2017\/02\/26\/the-proverbs-of-solomon-proverbs-8-22\/?$/,fa:"شیشه‌نگارهٔ حکمت، دانستِن پاوِل — کلیسای جامع نورویچ",en:"King Solomon's vision of the Incarnation, Dunstan Powell — Norwich Cathedral"},
+ {host:"ccaroma.org",path:/\/project\/monastery-of-st-catherine\/?$/,fa:"موزاییک تجلّی مسیح، صومعهٔ سنّت کاترین سینا — مرکز حفاظت آثار باستانی رم",en:"Transfiguration mosaic, St Catherine's Monastery — CCA Roma"},
+ {host:"history.churchofjesuschrist.org",path:/\/media-exhibit\/all-are-alike-unto-god\/for-by-one-spirit-we-are-all-one-body$/,fa:"کارول اُگدِن، «همه به یک روح، یک بدن هستیم» — مجموعهٔ تاریخ کلیسا",en:"Carol Ogden, For by One Spirit We Are All One Body — Church History Museum"},
+ {host:"history.churchofjesuschrist.org",path:/\/ch-exhibit\/bc\/All_Are_Alike_Unto_God\/638-Ogden_10397-A_hr_alt\.jpg$/,fa:"تصویر اثر کارول اُگدِن، «همه به یک روح، یک بدن هستیم»",en:"Carol Ogden, For by One Spirit We Are All One Body — image"},
+
  {host:"metmuseum.org",path:/\/art\/collection\/search\/469985$/,fa:"نگارهٔ آغاز کتاب نِحِمیا، حدود ۱۲۸۰–۱۳۰۰ — متروپولیتن",en:"Opening of the Book of Nehemias, c. 1280–1300 — The Met"},
  {host:"dia.pitts.emory.edu",path:/\/image_details\.cfm$/,id:"117100",fa:"بازسازی دیوارهای اورشلیم، ماتئوس مِریان — کتابخانهٔ پیتس",en:"Matthaeus Merian, Rebuilding the Walls of Jerusalem — Pitts Theology Library"},
  {host:"id.rijksmuseum.nl",path:/\/200226272$/,fa:"بازسازی دیوارهای اورشلیم، یان لَویْکِن، ۱۷۰۸",en:"Jan Luyken, Rebuilding the Walls of Jerusalem, 1708",view:"https://commons.wikimedia.org/wiki/File:Herbouw_van_de_muren_van_Jeruzalem,_RP-P-OB-45.376.jpg"},
@@ -1811,6 +1821,26 @@ function artworkPage(url){
   if(exact)return {url:exact.view||u.href,label:appLang==="en"?exact.en:exact.fa};
   // Restrict automatic artwork display to record-level institutional/image URLs.
   const isRecord=(
+    (h==="clevelandart.org"&&/\/art\/\d/.test(p))||
+    (h==="collections.museumofthebible.org"&&/\/artifacts\/\d+-/.test(p))||
+    (h==="lucascranach.org"&&/\/en\/DE_[A-Z]+_[A-Za-z0-9]+\/?$/.test(p))||
+    (h==="sammlung.juedischesmuseum.de"&&/\/objekt\//.test(p))||
+    (h==="sammlung.museum-behnhaus-draegerhaus.de"&&/\/werk\//.test(p))||
+    (h==="lakenhal.nl"&&/\/en\/collection\/s-\d+/i.test(p))||
+    (h==="mfab.hu"&&/\/artworks\/\d+/.test(p))||
+    (h==="collection.sciencemuseumgroup.org.uk"&&/\/objects\/co\d+/.test(p))||
+    (h==="rusmuseumvrm.ru"&&/\/data\/collections\/painting\/.+\/index\.php/.test(p))||
+    (h==="mauritshuis.nl"&&/\/our-collection\/artworks\/\d+-/.test(p))||
+    (h==="collection.nationalmuseum.se"&&/\/collection\/item\/\d+/.test(p))||
+    (h==="nationalgalleries.org"&&/\/art-and-artists\/\d+\//.test(p))||
+    (h==="rct.uk"&&/\/articles\/a-lost-artemisia-gentileschi-painting-rediscovered/.test(p))||
+    (h==="barberinicorsini.org"&&/\/en\/evento\/conversion-of-saul\/?$/.test(p))||
+    (h==="smarthistory.org"&&/^\/(?:the-ardashirnama-judeo-persian-manuscript|caravaggio-saul)\/?$/.test(p))||
+    (h==="pafa.org"&&/\/museum\/collection\/item\//.test(p))||
+    (h==="digitalcommons.usf.edu"&&/\/sacred_leaves\/\d+\/?$/.test(p))||
+    (h==="musee-archeologienationale.fr"&&/\/en\/collection\/objet\/belt-plaque\/?$/.test(p))||
+    (h==="pop.culture.gouv.fr"&&/\/notice\/palissy\/PM89004677$/.test(p))||
+    (h==="albani-psalter.de"&&/\/english\/commentary\/page254\.shtml$/.test(p))||
     (h==="metmuseum.org"&&/\/art\/collection\/search\/\d+/.test(p))||
     (h==="id.rijksmuseum.nl"&&/^\/\d+\/?$/.test(p))||
     (h==="rijksmuseum.nl"&&/\/(?:collection|collectie)\/(?:object\/|RP-)/i.test(p))||
@@ -1880,9 +1910,17 @@ function mediaRecordPage(url){
   let u;try{u=new URL(url)}catch(e){return null}
   if(u.protocol!=="https:")return null;
   const h=u.hostname.replace(/^www\./,""),p=u.pathname;
-  let kind="";
-  if(h==="bachvereniging.nl"&&/\/en\/bwv\/bwv-/.test(p))kind="performance";
-  else if(h==="bachipedia.org"&&/\/en\/werke\/bwv-/.test(p))kind="performance";
+  let kind="",label="";
+  if(h==="culture.pl"&&/^\/en\/work\/decalogue-(?:ii|vii|viii)-krzysztof-kieslowski\/?$/.test(p)){kind="film-info";const ep=p.includes("viii")?8:p.includes("vii")?7:2;label=appLang==="en"?"Decalogue "+ep+" — Adam Mickiewicz Institute":"ده فرمان، قسمت "+fa(ep)+" — مؤسسهٔ آدام میتسکیه‌ویچ";}
+  else if(h==="filmfestival.gr"&&/^\/en\/tiff\/films\/decalogue-7\/?$/.test(p)){kind="film-info";label=appLang==="en"?"Decalogue VII — Thessaloniki Film Festival":"ده فرمان ۷ — جشنوارهٔ تسالونیکی";}
+  else if(h==="youtube.com"&&u.searchParams.get("v")==="D-QHwi0f3cI"){kind="performance";label=appLang==="en"?"Berlioz: Symphonie fantastique — Detroit Symphony, Jader Bignamini":"سمفونی فانتاستیک، بِرلیوز — ارکستر سمفونیک دیترویت، یادِر بینیامینی";}
+  else if(h==="carolinecobb.bandcamp.com"&&/^\/track\/the-right-thing-philemon\/?$/.test(p)){kind="record";label=appLang==="en"?"Caroline Cobb, The Right Thing (Philemon) — artist's recording":"کارولاین کاب، The Right Thing (Philemon) — صفحهٔ ضبط هنرمند";}
+  else if(h==="music.churchofscotland.org.uk"&&/^\/hymn\/161-o-god-our-help-in-ages-past/.test(p)){kind="record";label=appLang==="en"?"O God, Our Help in Ages Past — Church of Scotland (sign-in required)":"آیزِک واتس، O God, Our Help in Ages Past — کلیسای اسکاتلند (ورود لازم است)";}
+  else if(h==="ocp.org"&&/^\/en-us\/collections\/dg\/286\/wood-hath-hope\/?$/.test(p)){kind="preview";label=appLang==="en"?"John Foley, Wood Hath Hope — official track previews":"جان فولی، Wood Hath Hope — پیش‌نمایش ضبط ناشر";}
+  else if(h==="methodist.org.uk"&&/\/soldiers-of-christ-arise-stf-637\/?$/.test(p)){kind="preview";label=appLang==="en"?"Soldiers of Christ, Arise — piano accompaniment excerpt":"سربازان مسیح برخیزید — گزیدهٔ همراهی پیانو";}
+  else if(h==="web30.hradceskysternberk.cz"&&/^\/medirytiny\.html$/.test(p)&&u.hash.includes("Christian%20soldier")){kind="catalog";label=appLang==="en"?"The Christian Soldier — Český Šternberk collection, 425/54":"شوالیهٔ مسیحی — فهرست قلعهٔ چِسکی اِشتِرنبرک، ۴۲۵/۵۴";}
+  else if(h==="bachvereniging.nl"&&/\/en\/bwv\/bwv-/.test(p))kind="performance";
+  else if(h==="bachipedia.org"&&/\/(?:en\/)?werke\/bwv-/.test(p))kind="performance";
   else if(h==="ondemand.metopera.org"&&/\/performance\/detail\//.test(p))kind="performance";
   else if(h==="metopera.org"&&/\/discover\/video\//.test(p)&&u.searchParams.has("videoId"))kind="performance";
   else if((h==="hyperion-records.co.uk"&&/\/(?:dw|dc)\.asp$/.test(p)&&u.searchParams.has("dc"))||
@@ -1891,9 +1929,40 @@ function mediaRecordPage(url){
    (h==="ecmrecords.com"&&/\/product\//.test(p))||
    (h==="lsolive.lso.co.uk"&&/\/products\//.test(p))||
    (h==="milkenarchive.org"&&/\/music\/volumes\/view\/.+\/work\//.test(p)))kind="record";
-  return kind?{url:u.href,label:"",kind}:null;
+  return kind?{url:u.href,label,kind}:null;
 }
 const EXTRA_ART_LINKS=[
+ [/صندوق عهد در فتح نامه.{0,5}عمرانی|ark of the covenant.*fath/,[["https://www.irannamag.com/wp-content/uploads/2016/05/1.2.14.Carmeli-Iran-Namag.pdf#page=10","فتح‌نامهٔ عِمرانی، عبور از رود اُردن — تصویر برگ 5v در ایران‌نامه","Imrani's Fathnama, crossing the Jordan — fol. 5v, Iran Namag","art"],["https://www.irannamag.com/wp-content/uploads/2016/05/1.2.14.Carmeli-IranNamag.pdf#page=11","فتح‌نامهٔ عِمرانی، صندوق در جنگ با فلسطینیان — تصویر برگ 132r در ایران‌نامه","Imrani's Fathnama, Ark in battle — fol. 132r, Iran Namag","art"]]],
+ [/یادداشت های فارسی میانه و پارتی بر نقاشی.{0,5}ایلیا|middle persian and parthian.*elijah/,[["https://commons.wikimedia.org/wiki/File:Elijah_and_widow_of_zarepheth.jpeg","ایلّیا و احیای کودک بیوه — نقاشی دورا اِوروپوس","Elijah revives the widow's child — Dura-Europos mural","art"]]],
+ [/دبیران ساسانی در برابر تصویر استر و مردخای|sasanian scribes.*esther.*mordecai/,[["https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-253~01_-object-id-4301.jpg","نگارهٔ اِستِر و مردخای، نسخهٔ آرشیوی ییل","Esther and Mordecai mural — Yale archival photograph","art"]]],
+ [/از نوشته های کتاب استر بر صندوق های آرامگاه|esther.*tomb.*portable/,[["https://jewishstudies.yale.edu/posts/2026-02-27-purim-pop-up-exhibition-features-esther-scrolls-plays-music-murals-and-more","نمایشگاه پوریم ییل؛ آثار و اسناد مرتبط با آرامگاه همدان","Yale Purim exhibition — works and records relating to Hamadan","exhibit"]]],
+ [/چرا جامه.{0,5}شاهانه.{0,5}مردخای|why.*mordecai.s royal/,[["https://jewishstudies.yale.edu/posts/2026-02-27-purim-pop-up-exhibition-features-esther-scrolls-plays-music-murals-and-more","معرفی نمایشگاه نسخه‌ها و نگاره‌های پوریم — دانشگاه ییل","Yale exhibition of Purim manuscripts and murals","exhibit"]]],
+ [/مزمورنامه.{0,5}سنت آلبانز: جوان.{0,5}شکوفا|st albans psalter.*young.*old/,[["https://www.albani-psalter.de/stalbanspsalter/english/commentary/page254.shtml","کتاب مزامیر سنّت آلبانز، صفحهٔ ۲۵۴، مزمور ۹۰","St Albans Psalter, p. 254, Psalm 89/90","art"]]],
+ [/نفس.{0,5}زندگی در دیوارنگاره.{0,5}حزقیال|breath of life.*ezekiel.*mural/,[["https://commons.wikimedia.org/wiki/File:Ezekiel_2.jpeg","نگارهٔ حِزقیال در دورا اِوروپوس، بخش B","Ezekiel mural at Dura-Europos, section B","art"],["https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_y569a_-object-id-9250.jpg","نسخهٔ آرشیوی ییل از بخش مرکزی نگارهٔ حِزقیال","Yale archival photograph of the central Ezekiel panel","art"]]],
+ [/رستاخیز.{0,5}بدن و بازگشت.{0,5}تصویر|resurrection of the body and the return of the image/,[["https://www.moma.org/calendar/film/5539","ژان‌لوک گُدار، تاریخ(های) سینما — موزهٔ هنر مدرن نیویورک","Jean-Luc Godard, Histoire(s) du cinéma — MoMA","film-info"]]],
+ [/سرود صبحگاهی.{0,5}بندیکتوس و کانتات.{0,5}۱۶۷ باخ|benedictus.*cantata 167/,[["https://classical.music.apple.com/kr/recording/johann-sebastian-bach-1685-pp834-1727318433?l=en","باخ، کانتات BWV 167 — باخ کولگیوم ژاپن، ماساآکی سوزوکی (اشتراکی)","Bach: BWV 167 — Bach Collegium Japan, Masaaki Suzuki (subscription)","record"]]],
+ [/آشپزخانه ای که پیش چشم است|a kitchen.*foreground/,[["https://www.nationalgallery.org.uk/paintings/diego-velazquez-christ-in-the-house-of-martha-and-mary","دیِگو وِلاسکِس، مسیح در خانهٔ مَرتا و مریم — نگارخانهٔ ملی لندن","Diego Velázquez: Christ in the House of Martha and Mary — National Gallery","art"]]],
+ [/مسیح در میان پیچک های تاک|christ.*vine.*akotantos/,[["https://www.wheaton.edu/academics/academic-centers/the-wheaton-center-for-early-christian-studies/christ-the-vine","مسیح تاک — معرفی شمایل اَنگِلوس آکوتانتوس","Christ the Vine — icon of Angelos Akotantos","catalog"]]],
+ [/ویلیام آمبروز اسپایسر و مصورسازی|william ambrose spicer.*illustrat/,[["https://www.gutenberg.org/files/18503/18503-h/18503-h.htm#:~:text=SATAN%20OFFERS%20GOLD","شیطان طلا عرضه می‌کند — تصویر صفحهٔ ۱۰۴ کتاب اِسپایسِر","Satan Offers Gold — Spicer, p. 104","art"],["https://www.gutenberg.org/files/18503/18503-h/18503-h.htm#:~:text=THE%20MISER","خسیس — تصویر صفحهٔ ۱۰۵ کتاب اِسپایسِر","The Miser — Spicer, p. 105","art"]]],
+
+ [/از سرود.{0,5}مذهبی تا سرود.{0,5}پایداری.{0,5}جمعی|we shall not be moved/,[["https://folkways.si.edu/the-freedom-singers/we-shall-not-be-moved/african-american-music-documentary-struggle-protest/track/smithsonian","We Shall Not Be Moved — اجرای The Freedom Singers، اسمیتسونیَن","We Shall Not Be Moved — The Freedom Singers, Smithsonian Folkways","record"]]],
+ [/باخ و چارلز آیوز|bach and charles ives/,[["https://classical.music.apple.com/mx/recording/charles-ives-1874-pp147-695811609?l=en","چارلز آیوز، مزمور ۹۰ — گروه کر کینگز کالج، استیون کلیوبری (اشتراکی)","Ives: Psalm 90 — King's College Choir, Stephen Cleobury (subscription)","record"]]],
+ [/مارتین لوتر: تبدیل دعای توبه|martin luther.*penitence/,[["https://bachipedia.org/en/werke/bwv-38-aus-tiefer-not-schrei-ich-zu-dir-3/","باخ، کانتات BWV 38 بر سرود لوتر — بنیاد باخ","Bach: BWV 38 based on Luther's hymn — Bach Foundation","performance"]]],
+ [/سرود.{0,5}تبعیدیان از بابل تا ایتالیا|chorus of exiles.*babylon.*italy/,[["https://www.metopera.org/discover/video/?videoId=5242134244001&videoName=nabucco-va-pensiero","وِردی، نابوکّو، Va, pensiero — متروپولیتن، جیمز لوین (گزیدهٔ پردهٔ سوم)","Verdi: Nabucco, Va, pensiero — Met, James Levine (Act III excerpt)","performance"]]],
+ [/مونت[ه ]?وردی و سانچس|monteverdi and sances/,[["https://www.hyperion-records.co.uk/dw.asp?dc=W2927_GBAJY8402107","مونته‌وِردی، Ab aeterno ordinata sum، SV 262 — هایپریون","Monteverdi: Ab aeterno ordinata sum, SV 262 — Hyperion","record"]]],
+ [/هندل و چارلز جننز: از روشنایی|handel and charles jennens.*light/,[["https://handelandhaydn.org/messiah-online/","هَندل، مسیحا — اجرای ۲۰۱۹، ماساآکی سوزوکی","Handel: Messiah — 2019 H+H, Masaaki Suzuki","performance"]]],
+
+ [/دو آهنگساز چگونه صدای مریم|how did two composers make miriam/,[["https://www.brilliantclassics.com/articles/h/handel-israel-in-egypt/","هَندل، «اسرائیل در مصر» — ضبط ناشر Brilliant Classics","Handel: Israel in Egypt — Brilliant Classics recording","record"],["https://www.hyperion-records.co.uk/dw.asp?dc=W1836_GBAJY3303111","فرانتس شوبرت، «سرود پیروزی مریم»، D 942 — هایپریون","Schubert: Mirjams Siegesgesang, D 942 — Hyperion","record"]]],
+ [/فروید و موسی.{0,5}میکل آنژ|freud and michelangelo.s moses/,[["https://commons.wikimedia.org/wiki/File:Moses_San_Pietro_in_Vincoli.jpg","موسی، میکل‌آنژ — تصویر ۲۳۳۶ × ۳۵۰۴","Michelangelo's Moses — 2336 × 3504 photograph","art"]]],
+ [/فلیکس مندلسون: از اعتراض مادر|felix mendelssohn: from the mother.s protest/,[["https://lsolive.lso.co.uk/products/lso0898-mendelssohn","مِندِلسون، «ایلّیا» — ارکستر سمفونیک لندن، آنتونیو پاپانو","Mendelssohn: Elijah — London Symphony, Antonio Pappano","record"]]],
+ [/مندلسون چگونه صدای پیامبران بعل|how did mendelssohn portray the voices of baal/,[["https://lsolive.lso.co.uk/products/lso0898-mendelssohn","مِندِلسون، «ایلّیا» — ارکستر سمفونیک لندن، آنتونیو پاپانو","Mendelssohn: Elijah — London Symphony, Antonio Pappano","record"]]],
+ [/ایوب منتظر دادخواه است یا رستاخیز|is job awaiting a redeemer or the resurrection/,[["https://handelandhaydn.org/messiah-online/","هَندل، «مسیحا» — اجرای ۲۰۱۹ به رهبری ماساآکی سوزوکی","Handel: Messiah — 2019 H+H performance, Masaaki Suzuki","performance"]]],
+ [/دیکسیت دومینوس، از نیایش شامگاهی|dixit dominus, from monteverdi/,[["https://www.hyperion-records.co.uk/al.asp?al=SACDA67531%2F2","مونته‌وِردی، Vespers، قطعهٔ Dixit Dominus — هایپریون","Monteverdi: Vespers, Dixit Dominus — Hyperion","record"],["https://www.hyperion-records.co.uk/dc.asp?dc=D_SIGCD462","هَندل، Dixit Dominus، HWV 232 — مجموعهٔ Handel in Italy","Handel: Dixit Dominus, HWV 232 — Handel in Italy","record"]]],
+ [/سوسانا در [او]راتوریوی هندل|how does susanna, in handel.s oratorio/,[["https://classical.music.apple.com/us/recording/george-frideric-handel-1685-pp547-661080645","هَندل، «سوسانا»، HWV 66 — نیکلاس مک‌گِگان، ضبط کامل (اشتراکی)","Handel: Susanna, HWV 66 — Nicholas McGegan, complete recording (subscription)","record"]]],
+ [/از سخن ملاکی تا ظهور مسیح|from malachi.s words to the coming of christ/,[["https://handelandhaydn.org/messiah-online/","هَندل، «مسیحا» — اجرای ۲۰۱۹ به رهبری ماساآکی سوزوکی","Handel: Messiah — 2019 H+H performance, Masaaki Suzuki","performance"]]],
+ [/آواز.{0,5}ایلعازر در جنوب آمریکا|the song of lazarus in the american south/,[["https://folkways.si.edu/horace-sprott/dives-and-lazarus-dip-your-finger-down-in-the-water-and-cool-my-parcherin-tongue/american-folk-blues-sacred/music/track/smithsonian","هورِس اِسپرات، Dives and Lazarus — اسمیتسونیَن فولک‌ویز","Horace Sprott: Dives and Lazarus — Smithsonian Folkways","record"]]],
+ [/آمانی لوئیس: همکاری.{0,5}هنری|amani lewis: artistic collaboration/,[["https://bmoreart.com/2020/03/bmorearts-picks-march-10-16.html#:~:text=Amani%20Lewis%20unfolds","نمایشگاه 1 Corinthians 12:14، بالتیمور — معرفی نمایشگاه","1 Corinthians 12:14 exhibition, Baltimore — listing","exhibit"]]],
+
  [/دلیله در اپرای سن سانس|delilah in saint.saëns.{0,3}opera/,[["https://ondemand.metopera.org/performance/detail/eae7b213-a306-5daa-9413-fbdfd6cc8dee","شمشون و دلیله — اجرای متروپولیتن، ۱۹۹۸ (اشتراکی)","Samson et Dalila — Met Opera, 1998 (subscription)","performance"]]],
 
  [/مسابقه.{0,8}در.{0,10}برنزی تعمیدگاه فلورانس|competition for the bronze door of the florence baptistery/,[["https://smarthistory.org/filippo-brunelleschi-and-lorenzo-ghiberti-sacrifice-of-isaac/attachment/brunelleschi-ghiberti-competition-panels/","تصویر دو نقش‌برجستهٔ برونلسکی و گیبرتی","Brunelleschi and Ghiberti competition panels","art"]]],
@@ -1915,6 +1984,31 @@ function supplementalMedia(it){
   if(/^[«“"]?مکاشفه[»”"]?$|^[«“"]?the apocalypse[»”"]?$/.test(h)&&/دورر|dürer|durer/.test(body)&&/بابل|babylon/.test(body))out.push(["https://www.metmuseum.org/art/collection/search/336214","مکاشفه، آلبرشت دورر — متروپولیتن","Albrecht Dürer, The Apocalypse — The Met","art"]);
   return out;
 }
+const CAPTION_MEDIA=[
+ [/شرق بهشت|east of eden/,"https://commons.wikimedia.org/wiki/File:East_of_Eden_(1955_film_poster).jpg","پوستر اکران شرق بهشت، ۱۹۵۵","East of Eden theatrical poster, 1955","art"],
+ [/روزهای بهشت|days of heaven/,"https://www.criterion.com/films/213-days-of-heaven","روزهای بهشت، ۱۹۷۸ — نسخهٔ مرمت‌شدهٔ کرایتریون","Days of Heaven, 1978 — Criterion edition","film-info"],
+ [/ایثار.{0,35}تارکوفسکی|the sacrifice.{0,35}tarkovsky/,"https://kinolorber.com/film/thesacrifice","ایثار، ۱۹۸۶ — توزیع‌کنندهٔ نسخهٔ مرمت‌شده","The Sacrifice, 1986 — restored edition distributor","film-info"],
+ [/شمشون و دلیله.{0,35}۱۹۴۹|samson and delilah.{0,35}1949/,"https://commons.wikimedia.org/wiki/File:Samson_and_Delilah_1949_poster.jpg","پوستر اکران شمشون و دَلیلَه، ۱۹۴۹","Samson and Delilah theatrical poster, 1949","art"],
+ [/گناهان ایزابل|sins of jezebel/,"https://commons.wikimedia.org/wiki/File:Sins_of_Jezebel_poster.jpg","پوستر اکران گناهان ایزابِل، ۱۹۵۳","Sins of Jezebel theatrical poster, 1953","art"],
+ [/درخت زندگی|the tree of life/,"https://www.criterion.com/films/28576-the-tree-of-life","درخت زندگی، ۲۰۱۱ — کرایتریون","The Tree of Life, 2011 — Criterion","film-info"],
+ [/ر[ؤو]یای اشعیا.{0,30}شاگال|isaiah.s (?:dream|vision).{0,30}chagall/,"https://www.modernegalerie.org/fileadmin/images/Moderne_Galerie/Vermittlung/Handout_Franzoesisch.pdf#page=10","رؤیای اِشَعیا، شاگال — راهنمای موزه (صفحهٔ ۱۰)","Chagall: Vision of Isaiah — museum guide, p. 10","catalog"],
+ [/دانیال و فرشتگان کنار دجله|daniel.*angels.*tigris/,"https://ica.themorgan.org/manuscript/page/112/112348","دانیال و فرشتگان کنار دجله، مورگان، M.429، برگ 172v","Daniel and the angels at the Tigris — Morgan MS M.429 fol. 172v","art"],
+ [/هوشع.{0,26}یاکوب باروسین|hosea.{0,30}jacob barosin/,"https://collections.museumofthebible.org/artifacts/45153-hosea-from-the-series-the-prophets?theme=the-art-of-jacob-barosin-1","هوشَع، یاکوب باروسین — موزهٔ کتاب مقدس","Jacob Barosin: Hosea — Museum of the Bible","art"],
+ [/یونس.{0,35}وجی تیلز|jonah.*veggietales/,"https://www.universalpicturesathome.com/movies/jonah-a-veggietales-movie","یونس، ۲۰۰۲ — یونیورسال","Jonah: A VeggieTales Movie, 2002 — Universal","film-info"],
+ [/انجیل به روایت متی.{0,35}پازولینی|the gospel according to matthew.{0,35}pasolini/,"https://www.janusfilms.com/films/2324","انجیل به روایت متّی، ۱۹۶۴ — Janus Films","The Gospel According to Matthew, 1964 — Janus Films","film-info"],
+ [/آندری روبلف.{0,35}تارکوفسکی|andrei rublev.{0,35}tarkovsky/,"https://www.criterion.com/films/300-andrei-rublev","آندری روبلف، ۱۹۶۶ — کرایتریون","Andrei Rublev, 1966 — Criterion","film-info"],
+ [/آخرین وسوسه.{0,5}مسیح|the last temptation of christ/,"https://www.criterion.com/films/612-contempt","آخرین وسوسهٔ مسیح، ۱۹۸۸ — کرایتریون","The Last Temptation of Christ, 1988 — Criterion","film-info"],
+ [/یک زندگی پنهان|a hidden life/,"https://www.searchlightpictures.com/ahiddenlife","یک زندگی پنهان، ۲۰۱۹ — سرچ‌لایت پیکچرز","A Hidden Life, 2019 — Searchlight Pictures","film-info"],
+ [/درمان زن و برخاستن دختر یایروس|healing.*woman.*raising.*jairus/,"https://art.thewalters.org/object/W.535.195V/","درمان زن و برخاستن دختر یایرُوس — والترز W.535.195v","Healing of the woman and raising Jairus's daughter — Walters W.535.195v","art"],
+ [/زنده شدن دختر یایروس.{0,35}گورکانی|raising.*jairus.*mughal/,"https://www.clevelandart.org/art/2005.145.82.b","زنده شدن دختر یایرُوس — موزهٔ هنر کلیولند","Jesus Raises Jairus's Daughter — Cleveland Museum of Art","art"],
+ [/سولاریس.{0,35}تارکوفسکی|solaris.{0,35}tarkovsky/,"https://www.criterion.com/films/553","سولاریس، ۱۹۷۲ — کرایتریون","Solaris, 1972 — Criterion","film-info"],
+ [/استاکر.{0,35}تارکوفسکی|stalker.{0,35}tarkovsky/,"https://www.criterion.com/films/28150-stalker","استاکر، ۱۹۷۹ — کرایتریون","Stalker, 1979 — Criterion","film-info"],
+ [/چهار سوار مکاشفه.{0,35}رکس اینگرام|four horsemen of the apocalypse.{0,35}rex ingram/,"https://catalog.afi.com/Film/9218-THE-FOUR-HORSEMEN-OF-THE-APOCALYPSE","چهار سوار مکاشفه، ۱۹۲۱ — مؤسسهٔ فیلم آمریکا","The Four Horsemen of the Apocalypse, 1921 — AFI","film-info"],
+ [/مهر هفتم.{0,35}برگمان|the seventh seal.{0,35}bergman/,"https://www.criterion.com/films/173-the-seventh-seal","مُهر هفتم، ۱۹۵۷ — کرایتریون","The Seventh Seal, 1957 — Criterion","film-info"],
+ [/داوری نهایی.{0,35}۱۲۵۵|last (?:judgment|judgement).{0,35}1255/,"https://ica.themorgan.org/manuscript/page/39/110814","داوری نهایی، مورگان، M.524، برگ 20r","Last Judgment — Morgan MS M.524 fol. 20r","art"],
+ [/اورشلیم نو.{0,35}۱۲۵۵|new jerusalem.{0,35}1255/,"https://ica.themorgan.org/manuscript/page/40/110814","اورشلیم نو، مورگان، M.524، برگ 20v","New Jerusalem — Morgan MS M.524 fol. 20v","art"],
+ [/شوالیه.{0,5}جام ها|knight of cups/,"https://www.youtube.com/watch?v=vl6BWTIZeOg","شوالیهٔ جام‌ها — پیش‌نمایش رسمی توزیع‌کننده","Knight of Cups — distributor's official trailer","trailer"]
+];
 function artworkLinkEntries(it){
   const shown=new Set((it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url));
   (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>shown.add(u)));
@@ -1924,17 +2018,20 @@ function artworkLinkEntries(it){
     const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
     if(!clean||shown.has(clean))return;
     const page=extra||mediaRecordPage(clean);if(!page||shown.has(page.url))return;
-    if(links.has(page.url)){if(origin>=0)links.get(page.url).origin=origin;return}
+    if(links.has(page.url)){if(origin>=0){links.get(page.url).origin=origin;if(extra?.captionLinked)links.get(page.url).captionLinked=true;}return}
     const title=page.label||mrLabel(label,clean),count=(labels.get(title)||0)+1;labels.set(title,count);
-    links.set(page.url,{url:page.url,title:count>1?title+" ("+fa(count)+")":title,kind:page.kind,raw:label||"",origin});
+    links.set(page.url,{url:page.url,title:count>1?title+" ("+fa(count)+")":title,kind:page.kind,raw:label||"",origin,captionLinked:!!extra?.captionLinked});
   };
   (it.sources||[]).forEach(r=>(r.urls||[]).forEach(u=>push(r.text,u)));
   (it.b||[]).forEach((b,i)=>{(b.l||[]).forEach(([t,u])=>push(t,u,null,i));
     (String(b.x||"").match(/https?:\/\/[^\s<»«)"']+/g)||[]).forEach(u=>push("",u,null,i));});
+  (it.b||[]).forEach((b,i)=>{if(b.t!=="i"||!b.c)return;const c=artPlain(b.c);
+    const a=CAPTION_MEDIA.find(([re])=>re.test(c));if(a){const [,url,faLabel,enLabel,kind]=a;push(b.c,url,{url,label:appLang==="en"?enLabel:faLabel,kind,captionLinked:true},i);}
+  });
   supplementalMedia(it).forEach(([url,faLabel,enLabel,kind])=>push("",url,{url,label:appLang==="en"?enLabel:faLabel,kind}));
   return [...links.values()];
 }
-const MEDIA_BUTTON_NAMES={art:["دیدن نسخهٔ باکیفیت","View high-quality artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"]};
+const MEDIA_BUTTON_NAMES={art:["دیدن نسخهٔ باکیفیت","View high-quality artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"],"film-info":["معرفی فیلم","Film information"],preview:["پیش‌نمایش ضبط","Recording preview"],catalog:["صفحهٔ اثر در کاتالوگ","Catalogue entry"],exhibit:["معرفی نمایشگاه","Exhibition information"],trailer:["پیش‌نمایش فیلم","Official trailer"]};
 function mediaButton(link){
   return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0]}</a>`;
 }
@@ -1945,6 +2042,7 @@ function individualMediaCard(link,showTitle=true){
 // caption rather than attaching a collection of unrelated links at the end of the article.
 function mediaMatchText(v){return artPlain(v).replace(/[^\p{L}\p{N}]+/gu," ").trim()}
 function chooseMediaBlock(link,blocks,all){
+  if(link.captionLinked&&blocks[link.origin]?.t==="i")return {at:link.origin,inside:true};
   const images=blocks.map((b,i)=>({b,i})).filter(({b})=>b.t==="i");
   if(link.kind==="art"&&images.length){
     const raw=mediaMatchText(link.raw),title=mediaMatchText(link.title);
@@ -1961,7 +2059,7 @@ function chooseMediaBlock(link,blocks,all){
   ].find(([re])=>re.test(link.url));
   if(concrete){const hits=blocks.map((b,i)=>({b,i})).filter(({b})=>b.t==="p"&&concrete[1].test(artPlain(b.x||"")));if(hits.length)return {at:hits[0].i,inside:false};}
   // For source-only artwork descriptions, use distinctive caption words, not collection names.
-  const words=mediaMatchText(link.raw||link.title).split(" ").filter(w=>w.length>=4&&!/^(?:موزه|مجموعه|کتابخانه|ویبگاه|آرشیو|museum|collection|official|www|https|library|record|image|details|page|artwork)$/.test(w)&&!/^[۰-۹0-9]+$/.test(w));
+  const words=mediaMatchText(link.title||link.raw).split(" ").filter(w=>w.length>=4&&!/^(?:موزه|مجموعه|کتابخانه|ویبگاه|آرشیو|museum|collection|official|www|https|library|record|image|details|page|artwork)$/.test(w)&&!/^[۰-۹0-9]+$/.test(w));
   const scored=blocks.map((b,i)=>({b,i,score:0})).filter(({b})=>b.t==="p").map(x=>({...x,score:[...new Set(words)].filter(w=>mediaMatchText(x.b.x||"").split(" ").includes(w)).length})).sort((a,b)=>b.score-a.score);
   if(scored[0]?.score>=2&&scored[0].score>(scored[1]?.score||0))return {at:scored[0].i,inside:false};
   if(scored.length===1)return {at:scored[0].i,inside:false};
@@ -1973,6 +2071,50 @@ function artworkLinksHtml(it){return artworkLinkEntries(it).map(l=>individualMed
 // Short, fact-checked introductions only for entries that formerly begin with scripture.
 // All original paragraphs are retained; unknown attribution is stated rather than invented.
 const ART_INTRODUCTIONS=[
+ [/چرا جامه.{0,5}شاهانه.{0,5}مردخای|why.*mordecai.s royal/,"کاتب و مذهّب ناشناسِ نسخهٔ ایرانیِ تفاسیر اِستِر (احتمالاً ۱۸۷۵، ییل، Hebrew MSS suppl 166)، عبارتِ مربوط به جامهٔ شاهانهٔ مردخای را بر صفحهٔ آغازین نوشته‌اند.","The anonymous scribe and illuminator of the Iranian Esther commentary (probably 1875, Yale Hebrew MSS suppl 166) placed the verse about Mordecai's royal clothing on the opening page."],
+ [/وقتی مسیح با صورت.{0,5}شبان.{0,5}جهان.{0,5}کلاسیک|when christ.*shepherd.*classical/,"تندیس «شبان نیکو» در موزهٔ واتیکان، بازپرداختی از قطعه‌ای از تابوت سنگی متعلق به حدود سال ۳۰۰ میلادی است؛ پیکره‌ساز ناشناس آن، صورت آشنای شبان حامل گوسفند را به کار برده است.","The Good Shepherd statue at the Vatican is an eighteenth-century reworking of a sarcophagus fragment from around 300 CE, drawing on the familiar figure of the sheep-bearing shepherd."],
+
+ [/از نگارگری.{0,5}مزامیر تا .{0,3}دره.{0,5}سایه.{0,5}مرگ|from psalter illumination.*valley of the shadow of death/,"راجِر فِنتون در عکس «درّهٔ سایهٔ مرگ» (۱۸۵۵) عنوانِ برگرفته از مزمور ۲۳ را با چشم‌اندازی از جنگ پیوند داد.","Roger Fenton's 1855 photograph The Valley of the Shadow of Death connects a title from Psalm 23 to a wartime landscape."],
+ [/چون گل در دست سفالگر.*یوم کیپور|like clay in the potter.s hand.*yom kippur/,"سرود آیینی «چون گل در دست سفالگر» در شب یوم کیپور، تصویر سفالگر و گل را به زبان نیایش جمعی می‌آورد؛ سرایندهٔ آن در این سنت به‌طور قطعی شناخته نشده است.","The liturgical poem Like Clay in the Potter's Hand uses the image of the potter and clay in the collective prayer of Yom Kippur."],
+ [/موسی چگونه در میان.{0,5}فرشتگان تورات را دریافت می کند|how does moses receive the torah among the angels/,"نگارگری از نسخهٔ مصوّر موسی‌نامهٔ شاهین، دریافت تورات بر کوه سینا را با حضور فرشتگان تصویر کرده است.","An illuminator of Shahin's Musa-nama depicts Moses receiving the Torah on Mount Sinai amid angels."],
+ [/صندوق عهد در فتح نامه.{0,5}عمرانی|ark of the covenant.*fath/,"نگارگرانِ فتح‌نامهٔ عِمرانی، صندوق عهد را در دو صحنهٔ عبور از اُردن و نبرد با فلسطینیان به تصویر درآورده‌اند.","The illuminators of Imrani's Fathnama depict the Ark in the crossing of the Jordan and the battle against the Philistines."],
+ [/رامبرانت و فرشته ای که خانواده.{0,5}طوبیا را ترک می کند|rembrandt.*angel.*tobias/,"رامبرانت در «رفتن فرشتهٔ رافائل از خانهٔ طوبیت» (۱۶۳۷)، لحظهٔ آشکار شدن هویت فرشته و وداع او را تصویر می‌کند.","In The Angel Raphael Leaving the House of Tobit (1637), Rembrandt depicts Raphael's revelation and departure."],
+ [/چرا چهره.{0,5}هامان در نسخه ای از اردشیرنامه|why.*haman.s face.*ardashir/,"نگارگر ناشناسِ اردشیرنامهٔ مصوّر در مجموعهٔ مدرسهٔ الهیات یهودی نیویورک، صحنه‌های اِستِر و هامان را در محیط دربار ایرانی تصویر کرده است.","The anonymous illuminator of the Ardashirnama at the Jewish Theological Seminary depicts Esther and Haman in an Iranian court."],
+ [/دبیران ساسانی در برابر تصویر استر|sasanian scribes.*esther/,"نقاشان ناشناسِ کنیسهٔ دورا اِوروپوس، نگارهٔ پوریم را بر دیوار غربی آن آفریدند؛ یادداشت‌های بازدیدکنندگان ایرانی بر خود اثر باقی مانده است.","The anonymous painters of the Dura-Europos synagogue painted the Purim panel; inscriptions by Iranian visitors survive on it."],
+ [/تاریخ هنر.{0,5}وانیتاس|vanitas.*ecclesiastes/,"داوید بایلی و اِدوارت کولیر در نقاشی‌های وانیتاس، عبارت لاتینیِ کتاب جامعه را بخشی از خودِ تصویر کرده‌اند.","David Bailly and Edwaert Collier incorporated the Latin phrase from Ecclesiastes into their vanitas paintings."],
+ [/سوسانای جنتیلسکی در کاخ.{0,5}انگلستان|gentileschi.*susanna.*royal/,"آرتمیزیا جِنتیلِسکی، نقاش ایتالیایی، تابلوی «سوسانا و دو پیر» را آفرید که پس از قرن‌ها انتساب نادرست در مجموعهٔ سلطنتی بریتانیا بازیابی شد.","Artemisia Gentileschi's Susanna and the Elders was rediscovered in the Royal Collection after centuries of misattribution."],
+ [/برنینی: چگونه دو مجسمه داستان.{0,5}رساندن.{0,5}غذا|bernini.*two sculptures.*daniel/,"جان‌لورنتسو بِرنینی در دو مجسمهٔ «حَبَقّوق و فرشته» و «دانیال و شیر» در نمازخانهٔ کیجی، داستان رساندن غذا به دانیال را در دو سوی فضا روایت می‌کند.","Gian Lorenzo Bernini narrates the delivery of food to Daniel through Habakkuk and the Angel and Daniel and the Lion in the Chigi Chapel."],
+ [/دو لحظه از سرگذشت سالومه در تصویرهای ابری بیردزلی|two moments.*salome.*beardsley/,"اُبری بیردزلی در تصویرسازی‌های نمایشنامهٔ «سالومه» اثر اسکار وایلد، فرجام رقص سالومه و درخواست او را با زبان خط و سیاهی‌وسفید بازآفرید.","Aubrey Beardsley's illustrations for Oscar Wilde's Salome reimagine the consequences of Salome's dance and demand through black-and-white line work."],
+ [/[اآ]ی?لیا رپین و بازگشت.{0,5}دختر.{0,5}یایروس|ilya repin.*jairus/,"اِلیا رِپین در تابلوی «برخاستن دختر یایرُوس» (۱۸۷۱) لحظهٔ روبه‌رو شدن عیسی با دختر را در فضایی آکنده از تجربهٔ فقدان قرار داد.","Ilya Repin's Raising of Jairus's Daughter (1871) sets Christ's encounter with the girl within an atmosphere of loss."],
+ [/مرتا برپا ایستاده، مریم نشسته است|martha stands, mary sits/,"یوهانِس وِرمِیر در تابلوی «مسیح در خانهٔ مَرتا و مریم»، از نخستین آثار باقی‌ماندهٔ او، دو خواهر و عیسی را در فضایی مشترک تصویر کرده است.","Johannes Vermeer depicts the two sisters and Jesus in a shared interior in one of his earliest surviving paintings, Christ in the House of Martha and Mary."],
+ [/رافائل، دروازه.{0,5}زیبا و دست.{0,5}پطرس|raphael.*beautiful gate/,"رافائل در طرح فرشینهٔ «شفای مرد ناتوان از راه رفتن»، دست پِطرُس را در مرکز صحنهٔ دیدار کنار دروازهٔ معبد قرار می‌دهد.","In his tapestry cartoon The Healing of the Lame Man, Raphael places Peter's gesture at the heart of the encounter at the Temple gate."],
+ [/کاراواجو و دو صورت.{0,5}دیدار در راه دمشق|caravaggio.*two.*damascus/,"کاراواجّو در دو صورتِ نقاشی «گرویدن شائول»، حضورِ مسیح در صحنهٔ راه دمشق را به دو شیوهٔ متفاوت نشان داده است.","Caravaggio's two versions of the Conversion of Saul depict Christ's presence on the road to Damascus in different ways."],
+ [/رافائل و نورهایی که شب.{0,5}زندان.{0,5}پطرس|raphael.*lights.*peter.s prison/,"رافائل در دیوارنگارهٔ «رهایی پِطرُس» در واتیکان، نورهای گوناگون را برای پیوند دادن سه لحظهٔ شب زندان به کار برده است.","Raphael's Liberation of Saint Peter uses contrasting sources of light to connect three moments of the night in prison."],
+ [/سرود صبحگاهی.{0,5}بندیکتوس و کانتات.{0,5}۱۶۷ باخ|benedictus.*cantata 167/,"باخ در کانتات BWV 167، سرود زَکَریا را به صورت ستایش آوازی و جمعی بازآفریده است.","Bach's cantata BWV 167 gives musical form to the praise expressed in Zechariah's Benedictus."],
+ [/رستاخیز.{0,5}بدن و بازگشت.{0,5}تصویر|resurrection of the body and the return of the image/,"ژان‌لوک گُدار در «تاریخ(های) سینما» بازگشت تصاویر را با استعارهٔ رستاخیز و امکانِ تجدید حیات آنها در تدوین پیوند می‌دهد.","Jean-Luc Godard's Histoire(s) du cinéma links the return of images in montage with the metaphor of resurrection."],
+
+ [/رامبرانت چگونه از نگارگری.{0,5}گورکانی|how did rembrandt.*mughal/,"رامبرانت در چاپ «ابراهیم از فرشتگان پذیرایی می‌کند» (۱۶۵۶)، تصویر سه مهمان ابراهیم را با بهره‌گیری از نگارگری گورکانی بازآفرید.","Rembrandt's Abraham Entertaining the Angels (1656) reinterprets the three visitors with elements drawn from Mughal miniatures."],
+ [/مسابقه.{0,8}در.{0,10}برنزی تعمیدگاه فلورانس|competition for the bronze door of the florence baptistery/,"لورنتسو گیبرتی و فیلیپو برونلسکی هر دو در مسابقهٔ ۱۴۰۱ فلورانس، نقش‌برجسته‌ای برنزی از قربانی کردن اسحاق ساختند.","Lorenzo Ghiberti and Filippo Brunelleschi each produced a bronze relief of the Sacrifice of Isaac for the 1401 Florence competition."],
+ [/یوسف چگونه ر[ؤو]یاهای دو زندانی|how does joseph.*dreams of two prisoners/,"نقاشی ناشناس که با نام قراردادی «استاد داستان یوسف» شناخته می‌شود، در تابلوی گرد «یوسف در حال تعبیر خواب‌های هم‌زندانیانش» خواب و گفت‌وگو را در یک قاب گرد آورده است.","The anonymous Master of the Story of Joseph brought the prisoners' dreams and their conversation together in a circular painting."],
+ [/تصویر.{0,5}کثرت یافتن قوم در مصر|the multiplication.*egypt.*haggad/,"ناتان بن ابراهیم اِشپایِر در هَگادای بِرِسلاو (۱۷۶۸) و نگارگران نسخه‌های دیگر هَگادا، کثرت یافتن قوم در مصر را با زبان تصویر به یاد می‌آورند.","Nathan ben Abraham Speyer's Breslau Haggadah and other illustrated Haggadot recall the multiplication of the Israelites in Egypt."],
+ [/روت.{0,5}خوشه چین در مجسمه.{0,5}رندالف راجرز|ruth.*randolph rogers/,"رَندالف راجِرز، مجسمه‌ساز آمریکایی، در «روت خوشه‌چین» زن موآبی را در حال گردآوری غله تصویر کرده است.","Randolph Rogers portrays Ruth gathering grain in his sculpture Ruth Gleaning."],
+ [/دعای سلیمان در پنجره.{0,5}کلیسای جامع میلان|solomon.s prayer in a window of milan cathedral/,"کورّادو دِ موکیس، شیشه‌نگار سدهٔ شانزدهم، هنرمندی است که قطعهٔ «دعای سلیمان» در کلیسای جامع میلان به او نسبت داده می‌شود.","The stained glass panel Solomon in Prayer at Milan Cathedral is attributed to the sixteenth-century master Corrado de Mochis."],
+ [/فلیکس مندلسون: از هیاهوی ارکستر|felix mendelssohn: from the roar/,"فِلیکس مِندِلسون در اوراتوریوی «ایلّیا»، با تقابل هیاهو و سکوت، تجربهٔ پیامبر در غار را به زبان موسیقی بازآفرید.","Felix Mendelssohn's oratorio Elijah uses the contrast of tumult and quiet to interpret the prophet's experience at the cave."],
+ [/چرا مدیران مراکز نگهداری بیماران|why did.*administrators.*elisha/,"پیتر د خِرِبِر در ۱۶۳۷ برای مدیران مرکز نگهداری بیمارانِ هارلِم، پذیرفتن یا ردّ هدیه در داستان اِلیشَع و نُعمان را تصویر کرد.","Pieter de Grebber painted Elisha refusing Naaman's gift in 1637 for the regents of Haarlem's institution caring for patients."],
+ [/ایوب منتظر دادخواه است یا رستاخیز|is job awaiting a redeemer or the resurrection/,"گئورگ فریدریش هَندل، در آغاز بخش سوم اوراتوریوی «مسیحا»، سخن ایوب دربارهٔ رهاننده را با آموزهٔ رستاخیز در نامهٔ پولُس پیوند می‌دهد.","At the beginning of Part III of Messiah, Handel connects Job's words about a redeemer to Paul's teaching about resurrection."],
+ [/دیکسیت دومینوس، از نیایش شامگاهی|dixit dominus, from monteverdi/,"کلائودیو مونته‌وِردی و گئورگ فریدریش هَندل در دو اثر با عنوان Dixit Dominus، مزمور ۱۱۰ را با دو زبان موسیقایی متفاوت بازآفریدند.","Claudio Monteverdi and George Frideric Handel set Psalm 110 in contrasting musical treatments of Dixit Dominus."],
+ [/امثال ۸ ۲۲ در شیشه نگاره.{0,5}نورویچ|proverbs 8 22 in norwich stained glass/,"دانستِن پاوِل و کارگاه هاردمن، در شیشه‌نگارهٔ شرقیِ کلیسای جامع نورویچ، حکمتِ امثال را در پیوند با تجسّد مسیح تصویر کرده‌اند.","Dunstan Powell and Hardman & Co. depict Wisdom and the Incarnation in the east window of Norwich's Catholic cathedral."],
+ [/هندریک خولتسیوس و جیمز انسور|hendrick goltzius and james ensor/,"هِندریک خولتسیوس و جِیمز اِنسور، در آثار خود با موضوع «مرد رنج‌ها»، دو صورت متفاوت از چهرهٔ مسیح رنج‌کشیده را پدید آوردند.","Hendrick Goltzius and James Ensor offer contrasting interpretations of the Man of Sorrows."],
+ [/از سخن ملاکی تا ظهور مسیح|from malachi.s words to the coming of christ/,"هَندل در بخش نخست اوراتوریوی «مسیحا»، با متن گردآوری‌شدهٔ چارلز جِنِنز، انتظار آمدن فرستادهٔ خدا را از مَلاکی به ظهور مسیح پیوند می‌دهد.","In Part I of Messiah, Handel and Charles Jennens connect Malachi's expectation of a messenger to the coming of Christ."],
+ [/ویلیام بلیک و جوانی دومنیکو تیپولو|william blake and giovanni domenico tiepolo/,"ویلیام بِلِیک و جُوانّی دومِنیکو تیِپولو در دو اثر دربارهٔ استراحت در راه مصر، سفر خانوادهٔ عیسی را با تصویر نخل بازآفریدند.","William Blake and Giovanni Domenico Tiepolo depicted the Rest on the Flight into Egypt, drawing on the tradition of the palm tree."],
+ [/یحیی، .{0,3}یحیی تعمیددهنده در بیابان|john.*john the baptist in the wilderness/,"هیرونیموس بوش در تابلوی «یحیی تعمیددهنده در بیابان»، شخص یحیی را در چشم‌اندازی خیال‌انگیز نشان می‌دهد.","Hieronymus Bosch's Saint John the Baptist in the Wilderness depicts John in an imaginative landscape."],
+ [/چراغ و شهر در نسخه.{0,5}آلمانی.{0,5}کتاب.{0,5}پترارک|lamp and city.*petrarch/,"حکاکی ناشناس بر اساس طرح هانس وایْدیتس دوم، در تصویر «سه مرد می‌کوشند نور و شهری را پنهان کنند»، تمثیل‌های نور و شهر را وارد نسخهٔ آلمانی کتاب پِترارک کرده است.","An anonymous woodcutter after Hans Weiditz II illustrated the lamp and city in the German edition of Petrarch."],
+ [/باخ و پرسشی که از شاگردان به شنوندگان می رسد|bach.*question.*disciples.*listeners/,"یوهان‌سباستیان باخ در «مصائب به روایت متّی»، پرسش شاگردان دربارهٔ خیانت را با تأمل گروه کر به تجربهٔ شنونده پیوند می‌دهد.","In the St Matthew Passion, Johann Sebastian Bach connects the disciples' question about betrayal with the chorus's response."],
+ [/پیلاطس، .{0,3}اینک انسان|pilate,.*ecce homo/,"هیرونیموس بوش در «اینک انسان» (Ecce Homo)، تقابل مسیح رنج‌کشیده و جمعیت خواهان مجازات او را تصویر کرده است.","In Ecce Homo, Hieronymus Bosch contrasts the suffering Christ with the crowd demanding his punishment."],
+ [/در سال ۱۸۷۱ هنرجویان آکادمی هنرهای سن پترزبورگ|in 1871.*st petersburg/,"اِلیا رِپین و واسیلی پولنف در دو تابلوی «برخاستن دختر یایرُوس» (۱۸۷۱)، لحظهٔ احیای دختر را با دو ترکیب متفاوت تصویر کردند.","Ilya Repin and Vasily Polenov painted the Raising of Jairus's Daughter in 1871 with different compositions."],
+ [/یک گنجه.{0,5}نقاشی شده و سرگذشت پسر گمشده|a painted cabinet.*prodigal son/,"نقاشی ناشناس در مجموعه‌ای از نقاشی‌های روغنیِ گنجهٔ آنتْوِرپیِ موزهٔ فیتزویلیام، مراحل داستان پسر گمشده را بر درها و کشوها بازآفرینی کرده است.","An unidentified painter depicted the Prodigal Son's story across the doors and drawers of an Antwerp cabinet in the Fitzwilliam Museum."],
+ [/از دو ماهی و سبد.{0,5}نان در موزاییک.{0,5}کلیسای تبغا|two fish.*loaves.*tabgha/,"هنرمندان ناشناس دورهٔ بیزانس در موزاییک کلیسای تَبغا، دو ماهی و سبد نان را در نزدیکی قربانگاه به تصویر درآورده‌اند.","Anonymous Byzantine mosaicists at Tabgha depicted two fish and a basket of loaves near the altar."],
+
  [/بازسازی اورشلیم از تصویر.{0,6}گفت وگو با شاه ایران|the rebuilding of jerusalem, from the image of the conversation/,"نگارگر ناشناسی در یکی از برگ‌های کتاب مقدس لاتینیِ موزهٔ متروپولیتن، صحنهٔ درخواست نِحِمیا از پادشاه ایران را تصویر کرده است؛ ماتِئوس مِریان و یان لایکِن نیز بازسازی دیوارهای شهر را در چاپ‌های خود به تصویر کشیده‌اند.","An anonymous illuminator depicted Nehemiah's appeal to the Persian king on a leaf of a Latin Bible now at the Metropolitan Museum; Matthaeus Merian and Jan Luyken later illustrated the rebuilding of the walls."],
  [/رفقه در یک تصویر، دو بار|rebekah twice in one image/,"نگارگر ناشناسِ کتاب پیدایش وین، دیدار رِفقه و خادم ابراهیم را در یک صحنهٔ مصوّر بازآفرینی کرده است.","The anonymous illuminator of the Vienna Genesis depicts Rebekah and Abraham's servant in a single pictorial composition."],
  [/دو آهنگساز چگونه صدای مریم|how did two composers make miriam/,"هَندل در اوراتوریوی «اسرائیل در مصر» و فرانتس شوبرت در «سرود پیروزی مریم» صدای مریمِ پیامبر را به زبان موسیقی بازآفریده‌اند.","Handel's oratorio Israel in Egypt and Schubert's Miriam's Song of Victory give musical form to the voice of Miriam."],
@@ -1980,12 +2122,12 @@ const ART_INTRODUCTIONS=[
  [/مزوزاه.{0,8}هارلی سودلر|harley swedler/,"هارلی سوِدلر در اثر مِزوزاه، نوشتهٔ آیینیِ یهودی را به شیئی هنری برای چهارچوب در تبدیل می‌کند.","Harley Swedler's mezuzah interprets the Jewish ritual object as a work of art for the doorway."],
  [/دلیله در اپرای سن سانس|delilah in saint.saëns.{0,3}opera/,"کامی سَن‌سانس در اپرای «شمشون و دَلیلَه» با متن فردینان لُمِر، شخصیت دَلیلَه را در مرکز درام موسیقایی قرار داده است.","Camille Saint-Saëns and librettist Ferdinand Lemaire place Delilah at the center of the musical drama Samson et Dalila."],
  [/دادخواهی.{0,5}مادر بر باروی سامره|mother.s plea on the wall of samaria/,"یوزف زِباستیان کلاوبر و یوهان کلاوبر در تصویرگری داستان محاصرهٔ سامره، دادخواهی مادر را در کنار دیگر صحنه‌های روایت نشان داده‌اند.","Joseph Sebastian Klauber and Johann Klauber depict the mother's plea alongside other scenes from the siege of Samaria."],
- [/هلیودوروس در نقاشی اوژن دولاکروا|heliodorus in eugène delacroix/,"اوژن دُلاکْروا در دیوارنگارهٔ «اخراج هِلیودوروس از معبد» در کلیسای سَن‌سولپیس، این روایت را با حرکت اسب و حضور فرشتگان به تصویر کشید.","Eugène Delacroix depicts the expulsion of Heliodorus in his mural at Saint-Sulpice."],
+ [/هلیودوروس در نقاشی اوژن|heliodorus in eugène delacroix/,"اوژن دُلاکْروا در دیوارنگارهٔ «اخراج هِلیودوروس از معبد» در کلیسای سَن‌سولپیس، این روایت را با حرکت اسب و حضور فرشتگان به تصویر کشید.","Eugène Delacroix depicts the expulsion of Heliodorus in his mural at Saint-Sulpice."],
  [/بوتیچلی: چرا وسوسه های عیسی|botticelli: why are the temptations/,"ساندرو بوتیچِلّی در دیوارنگارهٔ «وسوسه‌های مسیح» در نمازخانهٔ سیستین، سه وسوسهٔ عیسی را در کنار آیینی قربانی‌گونه قرار داده است.","Sandro Botticelli's Temptations of Christ in the Sistine Chapel places Jesus's three temptations beside a sacrificial ritual."],
  [/چرا تجلی عیسی در کلیسای صومعه.{0,5}سینا|why is jesus.s transfiguration in the monastery church of sinai/,"هنرمندان ناشناس بیزانسی در موزاییکِ تجلّی عیسی در صومعهٔ سنّت کاترینِ سینا، تصویر تجلّی را در کنار دو صحنه از زندگی موسی قرار داده‌اند.","Anonymous Byzantine artists placed the Transfiguration beside two scenes from Moses's life in the mosaics at Saint Catherine's Monastery, Sinai."],
  [/سالوادور دالی: چگونه مراسم.{0,5}شام آخر|salvador dalí: how/,"سالوادور دالی در «آیین شام آخر» ترکیبی هندسی و متقارن از شخصیت‌ها و فضای شام آخر پدید آورده است.","Salvador Dalí's The Sacrament of the Last Supper renders the Last Supper in a geometric and symmetrical composition."],
  [/رامبرانت چگونه با حذف.{0,6}بخشی از جمعیت|how did rembrandt.*crowd/,"رامبرانت در چاپ «مسیح در برابر مردم» با تغییر تصویر جمعیت، جایگاه بیننده را تغییر می‌دهد.","In Christ Presented to the People, Rembrandt changes the viewer's position by altering the crowd."],
- [/ون گوگ چگونه سامری.{0,5}دولاکروا|how did van gogh.*delacroix/,"ون‌گوگ در «سامری نیکوکار» بر اساس تابلوی دُلاکْروا، صحنهٔ یاری رساندن به مرد مجروح را با رنگ‌های خود بازآفرید.","Van Gogh's The Good Samaritan after Delacroix reinterprets the scene of the injured man being helped."],
+ [/ون گوگ چگونه سامری|how did van gogh.*delacroix/,"ون‌گوگ در «سامری نیکوکار» بر اساس تابلوی دُلاکْروا، صحنهٔ یاری رساندن به مرد مجروح را با رنگ‌های خود بازآفرید.","Van Gogh's The Good Samaritan after Delacroix reinterprets the scene of the injured man being helped."],
  [/آواز.{0,5}ایلعازر در جنوب آمریکا|the song of lazarus in the american south/,"هورِس اِسپرات، خواننده و نوازندهٔ آمریکایی، در ترانهٔ «Dives and Lazarus» روایت مرد ثروتمند و ایلْعازَر را بازگو می‌کند.","Horace Sprott's song Dives and Lazarus retells the story of the rich man and Lazarus."],
  [/جان اورت میلی: چگونه یک تصویر|john everett millais: how/,"جان اِوِرِت میلِی در تصویرگری تمثیل فریسی و باجگیر، دو دعاکننده را با حالت بدن و جایگاهشان از یکدیگر متمایز کرده است.","John Everett Millais's illustration of the Pharisee and the publican distinguishes the two figures through their posture and position."],
  [/رامبرانت چگونه یک صدا را به تصویری بی صدا|how does rembrandt turn a voice into a silent image/,"رامبرانت در «برخاستن ایلْعازَر از مردگان»، لحظهٔ فراخواندن مرد مرده را به زبان تصویر بازآفریده است.","Rembrandt's Raising of Lazarus translates the moment of calling the dead man into a visual image."]
@@ -1993,12 +2135,18 @@ const ART_INTRODUCTIONS=[
 function artIntroHtml(it){
   const h=artPlain(it.h||"");
   const first=(it.b||[]).find(b=>b.t==="p")?.x||"";
-  const contextFirst=appLang==="en"?/^(?:In |The (?:story|Gospel|Book|parable)|According to|Matthew |Luke |John |Mark )/i.test(first):/^(?:در |داستان |انجیل |روایت |آیه|کتاب |مزمور )/.test(first);
+  const contextFirst=appLang==="en"?/^(?:In |The (?:story|Gospel|Book|parable|prayer|words)|According to|Matthew |Luke |John |Mark |Job |Psalm |Pilate |A |One of |The journey|The depiction)/i.test(first):/^(?:در |داستان |انجیل |روایت |آیه|کتاب |مزمور |ایوب |ماجرای |گفت‌وگوی |سفر |دعای |تعبیر |یوم کیپور|یَحیی،|پیلاطُس،|بازنمایی |فرانچِسکو پِترارک|سرود زَکَریا|کنار آرامگاه)/.test(first);
   const found=contextFirst&&ART_INTRODUCTIONS.find(([re])=>re.test(h));
   return found?paraHtml({t:"p",x:found[appLang==="en"?2:1]}):"";
 }
 function itemBlocksWithMedia(it,artMode=false){
-  const blocks=it.b||[],links=artworkLinkEntries(it),slots=new Map();
+  let blocks=it.b||[];
+  let referenceLead="";
+  if(artMode&&blocks[0]?.t==="p"){
+    const m=String(blocks[0].x||"").match(/^(?:موضع ارجاع|Reference Passage|Reference point):\s*([^.!؟]+)\.\s*/i);
+    if(m){referenceLead=m[1];blocks=blocks.map((b,i)=>i===0?{...b,x:b.x.slice(m[0].length)}:b);}
+  }
+  const links=artworkLinkEntries(it),slots=new Map();
   for(const link of links){const pos=chooseMediaBlock(link,blocks,links);if(!slots.has(pos.at))slots.set(pos.at,[]);slots.get(pos.at).push({...link,inside:pos.inside});}
   if(!blocks.length)return links.map(l=>individualMediaCard(l)).join("");
   return (artMode?artIntroHtml(it):"")+blocks.map((b,i)=>{
@@ -2006,7 +2154,7 @@ function itemBlocksWithMedia(it,artMode=false){
     let rendered=blocksHtml([b]);
     if(inside.length&&b.t==="i")rendered=rendered.replace(/<\/figure>$/,`<div class="artwork-actions">${inside.map(mediaButton).join("")}</div></figure>`);
     return rendered+after.map(l=>individualMediaCard(l)).join("");
-  }).join("");
+  }).join("")+(referenceLead?`<p class="art-passage" dir="${textDir(referenceLead)}">${esc(referenceLead)}</p>`:"");
 }
 function machineLabel(label,host){
   const t=String(label||"").trim();
@@ -2056,6 +2204,7 @@ function moreReadingHtml(it) {
     (String(b.x || "").match(/https?:\/\/[^\s<»«)"']+/g) || [])
       .forEach(url => push("", url));
   });
+  if(/اوسبیوس قیصری.{0,6}تاریخ کلیسا|eusebius of caesarea.{0,6}church history/i.test(artPlain(it.h||"")))push(appLang==="en"?"Eusebius, Church History, VII.18":"اِوسِبیوس، تاریخ کلیسا، کتاب هفتم، فصل ۱۸","https://www.newadvent.org/fathers/250107.htm");
   if (!links.length) return "";
   return `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>` +
     links.map(([t, url]) =>
@@ -2111,6 +2260,7 @@ function artBranch(it){
 }
 function artHeading(it, fallback){
   const raw=String(it.h||"").trim().replace(/^\s*[0-9۰-۹٠-٩]+[.)٫]\s*/,"");
+  if(/چرا جامه.{0,5}شاهانه.{0,5}مردخای بر صفحه|why.*mordecai.s royal.*opening page/i.test(artPlain(raw)))return appLang==="en"?"Why was the verse about Mordecai's royal clothing written on the opening page of an Iranian manuscript?":"چرا وصف جامهٔ شاهانهٔ مردخای بر صفحهٔ آغازین یک نسخهٔ ایرانی نوشته شد؟";
   if(raw)return raw;
   const m=Array.isArray(it.music)?it.music[0]:null;
   if(m?.title)return [m.composer,m.title].filter(Boolean).join("، ");
