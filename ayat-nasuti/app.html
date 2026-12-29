@@ -617,7 +617,36 @@ html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-heigh
 .row,.result,.lang-row{text-align:start}
 .prevnext button{text-align:start}
 </style>
-<link rel="stylesheet" href="reading.css?v=20261228l">
+<style id="reading-settings-style">
+@font-face{font-family:Sahel;src:url('Sahel-VF.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+html[lang="fa"]{--reading-font:FaDigits,Sahel,Vazirmatn,Tahoma,sans-serif;--reading-size:17.5px;--verse-size:20px}
+html[lang="fa"][data-reading-font="vazir"]{--reading-font:FaDigits,Vazirmatn,Tahoma,sans-serif}
+html[lang="fa"][data-reading-font="naskh"]{--reading-font:FaDigits,"Noto Naskh Arabic",Vazirmatn,Tahoma,serif}
+html[lang="fa"][data-reading-size="small"]{--reading-size:16px;--verse-size:18px}
+html[lang="fa"][data-reading-size="large"]{--reading-size:20px;--verse-size:23px}
+html[lang="fa"] .story-page .prose p:not([dir="ltr"]),html[lang="fa"] .story-page .notes p:not([dir="ltr"]),html[lang="fa"] .reading-preview{font-family:var(--reading-font);font-size:var(--reading-size);line-height:2.05;text-align:start;overflow-wrap:anywhere}
+html[lang="fa"][data-reading-font="naskh"] .story-page .prose p:not([dir="ltr"]){line-height:2.15}
+html[lang="fa"] .story-page .verses p:not([dir="ltr"]),html[lang="fa"] .verse-reader p:not([dir="ltr"]),html[lang="fa"] .daily-verse-text p:not([dir="ltr"]),html[lang="fa"] .reading-preview-verse{font-family:var(--font-head);font-size:var(--verse-size);line-height:2.05;text-align:start}
+html[lang="fa"] .story-page .notes p[dir="ltr"],html[lang="fa"] .story-page .prose p[dir="ltr"]{font-family:Arial,system-ui,sans-serif;text-align:left;direction:ltr;unicode-bidi:isolate;line-height:1.65;overflow-wrap:anywhere}
+html[lang="fa"] .story-page .prose p{margin-bottom:1em}
+html[lang="fa"] .story-page .item{padding-block:20px}
+html[data-theme="dark"]{--bg:#211b16;--surface:#2c241d;--text:#f2e7d5;--muted:#cbb9a2;--accent:#edb66f;--surface-2:#372b22;--border:rgba(207,174,126,.32)}
+html:not([data-theme="dark"]){--bg:#f5eddd;--surface:#fffaf0;--text:#302820;--muted:#705d49;--accent:#89451f;--surface-2:#f1e4ce;--border:rgba(130,92,52,.25)}
+.reading-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:5px 14px;font-size:13px;color:var(--text);line-height:1.7;min-height:38px}
+.story-actions{flex-wrap:wrap}.home-tools>.reading-toggle{grid-column:1/-1}
+.reading-dialog[hidden]{display:none!important}
+.reading-dialog{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:12px;overscroll-behavior:contain;touch-action:manipulation}
+html.reading-open,html.reading-open body{overflow:hidden!important;overscroll-behavior:none}
+html.reading-open #app,html.reading-open .topbar{pointer-events:none;user-select:none}
+.reading-panel{width:100%;max-width:440px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px;border-radius:21px;background:var(--surface);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);border:1px solid var(--border)}
+.reading-panel h2{margin:0;font-size:20px;line-height:1.55}.reading-panel .reading-example-title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}.reading-panel label{display:block;color:var(--muted);font-weight:700;margin:14px 0 4px;font-size:14px}
+.reading-options{display:flex;gap:6px;flex-wrap:wrap}.reading-options button{flex:1;padding:7px 10px;border-radius:10px;border:1px solid var(--border);min-height:42px;color:var(--text)}
+.reading-options button[aria-pressed="true"]{background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent);font-weight:800}
+.reading-preview{background:var(--bg);border-radius:12px;margin-top:16px;padding:12px;text-align:start}.reading-preview-verse{border-top:1px solid var(--border);padding-top:6px;margin-top:8px}
+.reading-close{display:block;min-height:44px;border-radius:12px;background:var(--accent);color:var(--surface);font-weight:700;margin-top:14px;width:100%}
+@media(max-width:360px){.reading-panel{padding:12px}.reading-options button{padding:5px;font-size:13px}}
+
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -626,7 +655,7 @@ html[lang="en"] .prose p,html[lang="en"] .guide-sec p{text-align:left;line-heigh
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261228l";
+<script>const V=new URLSearchParams(location.search).get("v")||"20261229m";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -2682,6 +2711,37 @@ window.addEventListener("hashchange", () => {
 });
 render();
 </script>
-<script src="reading.js?v=20261228l"></script>
+<script id="reading-settings-script">
+(function(){
+"use strict";
+const root=document.documentElement,key="ayat-reading-prefs-v1";
+const defaults={font:"sahel",size:"normal",theme:"cream"};
+let p={...defaults};
+try{const stored=JSON.parse(localStorage.getItem(key)||"{}");for(const k of Object.keys(defaults))if(({font:["sahel","vazir","naskh"],size:["small","normal","large"],theme:["cream","dark","system"]})[k].includes(stored[k]))p[k]=stored[k]}catch(e){}
+const tg=window.Telegram&&window.Telegram.WebApp;
+function apply(){
+ root.dataset.readingFont=p.font;root.dataset.readingSize=p.size;
+ if(p.theme==="dark"||(p.theme==="system"&&(tg?tg.colorScheme==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)))root.dataset.theme="dark";
+ else delete root.dataset.theme;
+ try{localStorage.setItem(key,JSON.stringify(p))}catch(e){}
+ if(tg){try{const dark=root.dataset.theme==="dark";if(tg.setBackgroundColor)tg.setBackgroundColor(dark?"#211b16":"#f5eddd");if(tg.setHeaderColor)tg.setHeaderColor(dark?"#211b16":"#f5eddd")}catch(e){}}
+}
+function init(){
+ const app=document.getElementById("app"),fa=root.lang!=="en";let dialog,lastFocus;
+ const texts=fa?{heading:"تنظیمات مطالعه",font:"فونت متن",size:"اندازهٔ متن",theme:"رنگ صفحه",close:"بستن تنظیمات",preview:"نمونهٔ نمایش متن",sample:"مطالعهٔ متن با اندازه و قلم انتخابی شما.",verse:"نمونهٔ نمایش آیات کتاب مقدس."}:{heading:"Reading settings",font:"Reading font",size:"Text size",theme:"Page color",close:"Close settings",preview:"Text preview",sample:"Read using your selected font and text size.",verse:"Example of verse typography."};
+ const options={font:[["sahel","ساحل"],["vazir","وزیرمتن"],["naskh","نسخ"]],size:fa?[["small","کوچک"],["normal","معمولی"],["large","بزرگ"]]:[["small","Small"],["normal","Normal"],["large","Large"]],theme:fa?[["cream","کرم"],["dark","شب"],["system","سیستم"]]:[["cream","Cream"],["dark","Night"],["system","System"]]};
+ function refresh(){dialog.querySelectorAll("[data-pref]").forEach(b=>b.setAttribute("aria-pressed",String(p[b.dataset.pref]===b.dataset.value)))}
+ function close(){dialog.hidden=true;root.classList.remove("reading-open");if(lastFocus&&lastFocus.isConnected){try{lastFocus.focus({preventScroll:true})}catch(e){lastFocus.focus()}}}
+ function open(btn){lastFocus=btn;if(!dialog){dialog=document.createElement("div");dialog.className="reading-dialog";dialog.hidden=true;dialog.innerHTML='<section class="reading-panel" role="dialog" aria-modal="true" aria-labelledby="reading-title"><h2 id="reading-title">'+texts.heading+'</h2>'+Object.keys(options).filter(k=>fa||k==="theme").map(k=>'<label>'+texts[k]+'</label><div class="reading-options">'+options[k].map(([v,t])=>'<button type="button" data-pref="'+k+'" data-value="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</div>').join("")+'<div class="reading-preview"><p class="reading-example-title">'+texts.preview+'</p>'+texts.sample+'<div class="reading-preview-verse">'+texts.verse+'</div></div><button type="button" class="reading-close">'+texts.close+'</button></section>';document.body.append(dialog);dialog.addEventListener("click",e=>{const b=e.target.closest("[data-pref]");if(b){p[b.dataset.pref]=b.dataset.value;apply();refresh()}else if(e.target===dialog||e.target.closest(".reading-close"))close()});document.addEventListener("keydown",e=>{if(!dialog.hidden&&e.key==="Escape")close();if(!dialog.hidden&&e.key==="Tab"){const buttons=[...dialog.querySelectorAll("button")],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}})}refresh();root.classList.add("reading-open");dialog.hidden=false;try{dialog.querySelector("button").focus({preventScroll:true})}catch(e){dialog.querySelector("button").focus()}}
+ function ensure(){const verse=/^#\/v\//.test(location.hash);if(verse){const v=app.querySelector(".prose");if(v)v.classList.add("daily-verse-text")}
+ const area=app.querySelector(".story-actions,.home-tools")||(verse?app.querySelector(".backrow"):null);if(area&&!area.querySelector(".reading-toggle")){const b=document.createElement("button");b.type="button";b.className="reading-toggle";b.textContent=texts.heading;b.setAttribute("aria-haspopup","dialog");b.addEventListener("click",()=>open(b));area.append(b)}}
+ window.addEventListener("hashchange",()=>{if(dialog&&!dialog.hidden)close()});apply();ensure();new MutationObserver(ensure).observe(app,{childList:true,subtree:true});
+ if(tg&&tg.onEvent)tg.onEvent("themeChanged",()=>{if(p.theme==="system")apply()});
+ if(window.matchMedia){const m=matchMedia("(prefers-color-scheme: dark)");if(m.addEventListener)m.addEventListener("change",()=>{if(p.theme==="system")apply()})}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
 </body>
 </html>
