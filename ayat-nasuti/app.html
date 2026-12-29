@@ -647,6 +647,58 @@ html.reading-open #app,html.reading-open .topbar{pointer-events:none;user-select
 @media(max-width:360px){.reading-panel{padding:12px}.reading-options button{padding:5px;font-size:13px}}
 
 </style>
+<style id="book-alignment-style">
+/* Book-like, common text columns in every reading view. Direction and alignment are separate. */
+#app .prose p,#app .notes p,#app .verse-reader p,#app .src-box > div,
+#app .more-reading li,#app .guide-sec p,#app .art figcaption,#app .art-link figcaption,
+#app .daily-ex,#app .daily-verse-text p,#app .result .snippet,#app .work .w-meta,#app .work .w-title,
+#app .yv-ex,#app .verse-text {
+  text-align:justify!important;text-justify:auto;word-break:normal;overflow-wrap:break-word;max-width:100%;
+}
+html[lang="fa"] #app .prose p,html[lang="fa"] #app .notes p,html[lang="fa"] #app .verse-reader p,
+html[lang="fa"] #app .src-box > div,html[lang="fa"] #app .more-reading li,html[lang="fa"] #app .guide-sec p,
+html[lang="fa"] #app .art figcaption,html[lang="fa"] #app .art-link figcaption,
+html[lang="fa"] #app .daily-ex,html[lang="fa"] #app .daily-verse-text p,html[lang="fa"] #app .result .snippet,
+html[lang="fa"] #app .work .w-meta,html[lang="fa"] #app .work .w-title,html[lang="fa"] #app .yv-ex,html[lang="fa"] #app .verse-text {
+  text-align-last:right;
+}
+html[lang="en"] #app .prose p,html[lang="en"] #app .notes p,html[lang="en"] #app .verse-reader p,
+html[lang="en"] #app .src-box > div,html[lang="en"] #app .more-reading li,html[lang="en"] #app .guide-sec p,
+html[lang="en"] #app .art figcaption,html[lang="en"] #app .art-link figcaption,
+html[lang="en"] #app .daily-ex,html[lang="en"] #app .daily-verse-text p,html[lang="en"] #app .result .snippet,
+html[lang="en"] #app .work .w-meta,html[lang="en"] #app .work .w-title,html[lang="en"] #app .yv-ex,html[lang="en"] #app .verse-text {
+  text-align-last:left;
+}
+#app .prose p[dir="ltr"],#app .notes p[dir="ltr"],#app .verse-reader p[dir="ltr"],#app .src-box > div[dir="ltr"]{direction:ltr;unicode-bidi:isolate}
+#app .prose p[dir="rtl"],#app .notes p[dir="rtl"],#app .verse-reader p[dir="rtl"],#app .src-box > div[dir="rtl"]{direction:rtl;unicode-bidi:isolate}
+#app .prose p a,#app .src-box a,#app .more-reading a{overflow-wrap:anywhere;word-break:normal}
+html[lang="fa"] #app .prose p:not([dir="ltr"]),html[lang="fa"] #app .notes p:not([dir="ltr"]),html[lang="fa"] #app .guide-sec p{
+  font-family:var(--reading-font);font-size:var(--reading-size);line-height:2.05;
+}
+html[lang="fa"] #app .prose p[dir="ltr"],html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .verse-reader p[dir="ltr"]{
+  font-family:Arial,system-ui,sans-serif;line-height:1.65;
+}
+html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-reader p:not([dir="ltr"]),html[lang="fa"] #app .daily-verse-text p:not([dir="ltr"]){
+ font-family:var(--font-head);font-size:var(--verse-size);line-height:2.05;
+}
+/* Long paragraphs fill both edges, while the final line stays natural. */
+#app .notes ol{margin-inline:0;padding-inline-start:23px}
+#app .notes p{margin-block:0 0 5px}
+#app .notes li{max-width:100%}
+/* The longer English nav labels must not enlarge the mobile reading viewport. */
+@media(max-width:500px){
+ html[lang="en"] .topbar-in{flex-wrap:wrap;gap:3px}
+ html[lang="en"] .brand{white-space:normal;max-width:100%;text-align:start;padding:1px 0}
+ html[lang="en"] .topnav{flex:1 1 100%;width:100%;min-width:0;margin-inline-start:0;flex-wrap:wrap;justify-content:space-between;gap:0}
+ html[lang="en"] .topnav button{font-size:12.5px;padding:4px 5px}
+ html[lang="en"] .topnav .iconbtn{width:32px;height:32px}
+ html[lang="en"] .refs-row .home-link{flex:1 1 0;min-width:0;padding-inline:2px}
+ html[lang="en"] .refs-row .hl-name{font-size:15px;max-width:100%;overflow-wrap:break-word}
+
+}
+.tabs{top:var(--topbar-height,53px)}
+
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -655,7 +707,7 @@ html.reading-open #app,html.reading-open .topbar{pointer-events:none;user-select
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261229m";
+<script>const V=new URLSearchParams(location.search).get("v")||"20261229n";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -693,12 +745,21 @@ function polishFa(value) {
   }).join("");
 }
 function textDir(value) {
+  // Direction belongs to the paragraph, not to its first foreign book title.
+  // Keep the word order of Latin/Greek/Cyrillic and Hebrew/Persian passages intact.
   const clean=String(value||"").replace(/https?:\/\/[^\s]+/g,"");
-  const latin=(clean.match(/[\p{Script=Latin}\p{Script=Greek}]/gu)||[]).length;
-  const rtl=(clean.match(/[\p{Script=Arabic}\p{Script=Hebrew}]/gu)||[]).length;
-  if (latin && !rtl) return "ltr";
-  if (rtl && !latin) return "rtl";
-  return "auto";
+  let ltr=0, rtl=0;
+  for(const ch of clean.match(/\p{L}/gu)||[]){
+    if (/[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}]/u.test(ch)) rtl++;
+    else ltr++;
+  }
+  if(rtl===ltr)return document.documentElement.lang==="en"?"ltr":"rtl";
+  return rtl>ltr?"rtl":"ltr";
+}
+function verseFlow(value) {
+  // Keep every verse number; let successive numbered verses flow like book prose.
+  // Unnumbered poetic line breaks remain intact.
+  return String(value||"").replace(/\r?\n(?=[ \t]*[0-9۰-۹٠-٩]+[ \t])/g," ");
 }
 const CAT = window.CATALOG;
 if (!CAT) {
@@ -1544,7 +1605,7 @@ function paraHtml(b) {
   anchors.forEach((a, i) => { html = html.replace("\u0001" + i + "\u0002", a); });
   if (b.fn) html += b.fn.map(id =>
     `<sup class="fn"><a href="#note-${esc(id)}" data-note="${esc(id)}">${fa(id)}</a></sup>`).join("");
-  return `<p dir="${textDir(text)}">${html}</p>`;
+  return `<p dir="${textDir(b.x)}">${html}</p>`;
 }
 function rangeParts(label){
   const n=String(label||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
@@ -1600,7 +1661,7 @@ function verseSection(v){
   return `<section class="verses verse-links"><div class="vl-head"><span class="vl-title">${esc(v.h)}</span></div>
     ${v.links.map(([name,items])=>`<details class="verse-reader"><summary>${esc(name)}</summary>${groupVerses(items).map(g=>{
       const heading=g.r?rangeLabel(g.r):g.label;
-      return `<h3>${esc(heading)}</h3>${g.isUrl?`<div class="verse-link-list">${g.parts.map(([label,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.parts.length===1?T.readVerses:label)}</a>`).join("")}</div>`:`<p dir="${textDir(g.parts.map(p=>p[1]).join("\n"))}">${esc(g.parts.map(p=>p[1]).join("\n"))}</p>`}`;
+      return `<h3>${esc(heading)}</h3>${g.isUrl?`<div class="verse-link-list">${g.parts.map(([label,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.parts.length===1?T.readVerses:label)}</a>`).join("")}</div>`:`<p dir="${textDir(g.parts.map(p=>p[1]).join("\n"))}">${esc(verseFlow(g.parts.map(p=>p[1]).join("\n")))}</p>`}`;
     }).join("")}</details>`).join("")}</section>`;
 }
 function blocksHtml(blocks) {
@@ -1745,7 +1806,7 @@ function filmHtml(films) {
   return `<div class="music">` + films.map(f => `
     <div class="work">
       <div class="w-title">${esc(f.titleFa)}${f.year ? ` (${appLang === "en" ? f.year : String(f.year).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d])})` : ""}</div>
-      ${f.titleEn ? `<div class="w-meta" dir="ltr" style="text-align:start">${esc(f.titleEn)}</div>` : ""}
+      ${f.titleEn ? `<div class="w-meta" dir="ltr">${esc(f.titleEn)}</div>` : ""}
       <div class="w-meta">${[f.director, f.source, f.access].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="w-actions">
         <a class="listen" href="${esc(f.url)}" target="_blank" rel="noopener">${T.watchFilm}</a>
@@ -1756,8 +1817,8 @@ function musicHtml(works, heading) {
   if (!works || !works.length) return "";
   return `<div class="music">${heading ? `<div class="subhead">${T.music}</div>` : ""}` + works.map(w => `
     <div class="work">
-      <div class="w-title" dir="auto">${esc(w.composer)} — ${esc(w.title)}</div>
-      ${w.performers ? `<div class="w-meta" dir="auto">${esc(w.performers)}</div>` : ""}
+      <div class="w-title" dir="${textDir(w.composer+' '+w.title)}">${esc(w.composer)} — ${esc(w.title)}</div>
+      ${w.performers ? `<div class="w-meta" dir="${textDir(w.performers)}">${esc(w.performers)}</div>` : ""}
       ${w.duration ? `<div class="w-meta">${T.duration}${esc(w.duration)}</div>` : ""}
       <div class="w-actions">
         ${w.url && /^https:\/\//i.test(w.url) ? `<a class="listen" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.urlLabel || T.listen)}</a>` : ""}
@@ -2331,7 +2392,7 @@ async function viewStoryFree(id, m, seq) {
           <span class="heart ${favs.has(s.id) ? "on" : ""}">♥</span> ${T.favorite}</button>
       </div>
     </div>
-    ${s.summary ? `<div class="prose" style="margin-top:16px"><p>${esc(s.summary)}</p></div>` : ""}
+    ${s.summary ? `<div class="prose" style="margin-top:16px"><p dir="${textDir(s.summary)}">${esc(s.summary)}</p></div>` : ""}
     ${(s.images || []).map(im => `
       <figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}">
         <div class="ph">${T.loadingImage}</div>
