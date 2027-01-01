@@ -751,7 +751,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20261230h";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101d";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -1677,8 +1677,6 @@ function paraHtml(b) {
   });
   let html = linkify(esc(text));
   anchors.forEach((a, i) => { html = html.replace("\u0001" + i + "\u0002", a); });
-  if (b.fn) html += b.fn.map(id =>
-    `<sup class="fn"><a href="#note-${esc(id)}" data-note="${esc(id)}">${fa(id)}</a></sup>`).join("");
   return `<p dir="${textDir(b.x)}">${html}</p>`;
 }
 function rangeParts(label){
@@ -2313,21 +2311,16 @@ function itemHtml(it, story, domain) {
 // بدنه برداشته شده‌اند (build_v2.py: extract_sources) و اینجا فقط شمارهٔ
 // ارجاع کوچک می‌آید؛ با زدن شماره، منبع و لینکش در بخش کوچکی باز می‌شود.
 function sourcesHtml(it,artMode=false) {
-  const srcs = (it.sources || []).filter(r=>{
-    if(!artMode)return true;
-    const urls=r.urls||[],t=String(r.text||"").trim();
-    // Every URL is a catalogue/image record already visible under the art links.
-    // Keep substantive written citations (as opposed to boilerplate labels).
-    return !(urls.length&&urls.every(u=>!!mediaRecordPage(u))&&t.length<170);
-  });
-  if (!srcs.length) return "";
-  return `<div class="src-refs"><span class="src-label">${T.source}:</span>` +
-    srcs.map(s => `<button class="src-num" data-src="${s.n}" aria-label="${T.source} ${fa(s.n)}">${fa(s.n)}</button>`).join("") +
-    `</div>` + srcs.map(s => `
-    <div class="src-box" data-srcbox="${s.n}" hidden>
-      ${s.text ? `<div class="source-text" dir="${textDir(sourceDisplayText(s))}">${esc(sourceDisplayText(s))}</div>` : ""}
-      ${(s.urls || []).map(u => `<a class="src-link" href="${esc(u)}" target="_blank" rel="noopener">${T.viewSource}</a>`).join(" ")}
-    </div>`).join("");
+  const used=new Set(artworkLinkEntries(it).map(x=>x.url));
+  (it.music||[]).forEach(w=>{[w.url,w.alt,...(w.links||[]).map(x=>x.url)].filter(Boolean).forEach(u=>used.add(u));});
+  (it.films||[]).forEach(f=>{if(f.url)used.add(f.url);});
+  const links=[];
+  (it.sources||[]).forEach(s=>(s.urls||[]).forEach(url=>{
+    if(!/^https?:\/\//i.test(url)||used.has(url)||mediaRecordPage(url)||mrIsTextual(s.text,url))return;
+    used.add(url);links.push([mrLabel(s.text,url),url]);
+  }));
+  if(!links.length)return "";
+  return '<section class="more-reading"><ul>'+links.map(([t,u])=>'<li class="source-link-row"><a href="'+esc(u)+'" target="_blank" rel="noopener" dir="'+textDir(t)+'">'+esc(t)+'</a></li>').join('')+'</ul></section>';
 }
 function filmHtml(films) {
   if (!films || !films.length) return "";
@@ -3031,6 +3024,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
     </div>
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
+    ${(s.narr_source_links||[]).length ? `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>${s.narr_source_links.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul></section>` : ""}
     ${s.verses ? verseSection(s.verses) : ""}
     ${classified ? readingsHtml : ""}
     ${tabs.length ? `<h2 class="refs-title">${T.refsTitle}</h2>
@@ -3042,10 +3036,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
     ${s.app.length ? `<section class="appendix">
         <h2 class="other-title">${T.appendix}</h2>
         <div class="prose">${blocksHtml(s.app)}</div></section>` : ""}
-    ${s.notes.length ? `<section class="notes"><h2 class="other-title" style="color:var(--text)">${T.notes}</h2>
-        <ol>${s.notes.map(([nid, blocks]) =>
-          `<li id="note-${esc(nid)}" value="${esc(nid)}">${blocks.map(paraHtml).join("")}</li>`).join("")}
-        </ol></section>` : ""}
+
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
