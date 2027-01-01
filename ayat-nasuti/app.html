@@ -755,7 +755,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20270101j";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101k";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -859,11 +859,11 @@ const I18N = {
     verseOfDay: "آیهٔ روز", storyOfDay: "داستان امروز",
     paintingOfDay: "نقاشی روز",
     verseStory: "داستان این آیه", read: "خواندن",
-    viewArt: "دیدن اثر باکیفیت", goStory: "رفتن به داستان",
+    viewArt: "دیدن اثر", viewArtHigh: "دیدن نسخهٔ باکیفیت اثر", goStory: "رفتن به داستان",
     continueReading: "ادامهٔ خواندن", tools: "ابزارهای برنامه",
     booksStories: (b, n) => `${fa(b)} کتاب · ${fa(n)} داستان`,
     stories: n => `${fa(n)} داستان`, items: n => `${fa(n)} مطلب`,
-    music: "موسیقی", returnStart: "بازگشت به ابتدای متن", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
+    music: "موسیقی", returnStart: "بازگشت به ابتدای متن", returnEntry: "بازگشت به ابتدای مدخل", returnTab: "بازگشت به ابتدای بخش", returnPage: "بازگشت به ابتدای صفحه", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
     sharePreparing: "در حال ساخت کارت…", shareFailed: "ساخت کارت انجام نشد؛ دوباره تلاش کنید.",
     shareSave: "ذخیرهٔ تصویر", shareClose: "بستن", shareSaved: "تصویر کارت ذخیره شد.",
     shareExcerpt: "اشتراک‌گذاری بریده", shareExcerptText: "فرستادن متن بریده", shareExcerptCard: "کارت تصویری", shareExcerptHint: "بریده‌ای از متن را انتخاب کنید تا به‌صورت متن یا کارت واترمارک‌دار فرستاده شود.",
@@ -928,11 +928,11 @@ const I18N = {
     verseOfDay: "Verse of the Day", storyOfDay: "Story of the Day",
     paintingOfDay: "Painting of the Day",
     verseStory: "Story of this verse", read: "Read",
-    viewArt: "View the work in high quality", goStory: "Go to the story",
+    viewArt: "View artwork", viewArtHigh: "View high-quality artwork", goStory: "Go to the story",
     continueReading: "Continue reading", tools: "App tools",
     booksStories: (b, n) => `${fa(b)} books · ${fa(n)} ${n === 1 ? "story" : "stories"}`,
     stories: n => `${fa(n)} ${n === 1 ? "story" : "stories"}`, items: n => `${fa(n)} ${n === 1 ? "item" : "items"}`,
-    music: "Music", returnStart: "Back to the beginning", favorite: "Favorite", share: "Share",
+    music: "Music", returnStart: "Back to start of text", returnEntry: "Back to start of entry", returnTab: "Back to start of section", returnPage: "Back to top of page", favorite: "Favorite", share: "Share",
     sharePreparing: "Preparing the card…", shareFailed: "The card could not be made; please try again.",
     shareSave: "Save image", shareClose: "Close", shareSaved: "Card image saved.",
     shareExcerpt: "Share excerpt", shareExcerptText: "Send excerpt text", shareExcerptCard: "Image card", shareExcerptHint: "Select a passage to send it as text or on a watermarked card.",
@@ -1748,7 +1748,7 @@ function blocksHtml(blocks) {
     if (b.t === "a") {
       return `<figure class="art-link">
         ${b.c ? `<figcaption>${esc(b.c)}</figcaption>` : ""}
-        <a class="listen" href="${esc(b.url)}" target="_blank" rel="noopener">${T.viewArt}</a>
+        <a class="listen" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(artViewLabel(b.url,b.c))}</a>
       </figure>`;
     }
     if (b.t === "i") {
@@ -2091,15 +2091,27 @@ function artworkLinkEntries(it){
   supplementalMedia(it).forEach(([url,faLabel,enLabel,kind])=>push("",url,{url,label:appLang==="en"?enLabel:faLabel,kind}));
   return [...links.values()];
 }
-const MEDIA_BUTTON_NAMES={art:["دیدن نسخهٔ باکیفیت","View high-quality artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"],"film-info":["معرفی فیلم","Film information"],preview:["پیش‌نمایش ضبط","Recording preview"],catalog:["صفحهٔ اثر در کاتالوگ","Catalogue entry"],exhibit:["معرفی نمایشگاه","Exhibition information"],trailer:["پیش‌نمایش فیلم","Official trailer"]};
+const MEDIA_BUTTON_NAMES={art:["دیدن اثر","View artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"],"film-info":["معرفی فیلم","Film information"],preview:["پیش‌نمایش ضبط","Recording preview"],catalog:["صفحهٔ اثر در کاتالوگ","Catalogue entry"],exhibit:["معرفی نمایشگاه","Exhibition information"],trailer:["پیش‌نمایش فیلم","Official trailer"]};
+// Use a single action label; an ordinary record is not a high-resolution image.
+function genericArtAction(value){
+  const v=artPlain(value).replace(/[ٔۀ]/g,"").replace(/\s+/g," ").trim();
+  return /^(?:(?:دیدن|مشاهده)(?: تصویر)?(?: نسخه[ ی]* (?:با کیفیت|باکیفیت))?(?: اثر)?(?: با\s*کیفیت)?|view(?: the)?(?: high[ -]?(?:quality|resolution))?(?: image| artwork| work))(?:[ :؛،.-]*\(?[0-9۰-۹]+\)?)?$/i.test(v);
+}
+function artViewLabel(url,raw=""){
+  const plain=artPlain(raw).replace(/\s+/g," ").trim();
+  const promised=/با\s*کیفیت|high[ -]?(?:quality|resolution)/i.test(plain);
+  const ordinary=!promised&&/^(?:دیدن اثر|view artwork)(?:\s|:|$)/i.test(plain);
+  let direct=false;
+  try{const u=new URL(url);direct=/\.(?:jpe?g|png|webp|tiff?)$/i.test(u.pathname)&&!!artworkPage(url)}catch(e){}
+  return !ordinary&&promised&&direct?T.viewArtHigh:T.viewArt;
+}
 function mediaButton(link){
-  const plain=artPlain(link.raw||"").trim();
-  const normalArt=link.kind==="art"&&/^(?:دیدن اثر|view artwork)(?:\s|:|$)/i.test(plain);
-  const label=normalArt?(appLang==="en"?"View artwork":"دیدن اثر"):MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0];
-  return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${label}</a>`;
+  const label=link.kind==="art"?artViewLabel(link.url,link.raw):MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0];
+  return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
 }
 function individualMediaCard(link,showTitle=true){
-  return `<figure class="art-link artwork-inline">${showTitle?`<figcaption dir="${textDir(link.title)}">${esc(link.title)}</figcaption>`:""}<div class="artwork-actions">${mediaButton(link)}</div></figure>`;
+  const title=link.title||"";
+  return `<figure class="art-link artwork-inline">${showTitle&&title&&!(link.kind==="art"&&genericArtAction(title))?`<figcaption dir="${textDir(title)}">${esc(title)}</figcaption>`:""}<div class="artwork-actions">${mediaButton(link)}</div></figure>`;
 }
 // Source captions are imported verbatim alongside their corresponding image. Match that
 // caption rather than attaching a collection of unrelated links at the end of the article.
@@ -2486,7 +2498,8 @@ function musicHtml(works, heading) {
 const navStack = [];
 let renderSeq=0;
 function returnToStartHtml(scope="text"){
-  return `<div class="return-start-row"><button type="button" class="return-start" data-return-start="${scope}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>${esc(T.returnStart)}</span></button></div>`;
+  const label=scope==="entry"?T.returnEntry:scope==="tab"?T.returnTab:scope==="page"?T.returnPage:T.returnStart;
+  return `<div class="return-start-row"><button type="button" class="return-start" data-return-start="${scope}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>${esc(label)}</span></button></div>`;
 }
 function returnToStart(button){
   const specific=button.dataset.returnStart==="text";
@@ -3073,7 +3086,7 @@ async function viewStoryFree(id, m, seq) {
       ${isArtDomain(d) ? (s.images||[]).map(im => `<figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}"><div class="ph">${T.loadingImage}</div>${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("") : ""}`).join("")}
     ${appLang === "en" ? readingsHtml : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml(null, null, false)}
-    ${returnToStartHtml("page")}
+    ${returnToStartHtml("entry")}
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
@@ -3184,7 +3197,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
         <h2 class="other-title">${T.appendix}</h2>
         <div class="prose">${proseThenArtHtml(s.app)}</div>${returnToStartHtml()}</section>` : ""}
 
-    ${returnToStartHtml("page")}
+    ${returnToStartHtml("entry")}
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
