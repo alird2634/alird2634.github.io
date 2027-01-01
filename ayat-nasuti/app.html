@@ -710,6 +710,10 @@ html[lang="fa"] #app .verses p:not([dir="ltr"]),html[lang="fa"] #app .verse-read
 
 </style>
 <style id="art-headings-style">
+.return-start-row{display:flex;justify-content:flex-start;margin:20px 0 8px}
+.return-start{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--accent);font:inherit;font-size:13px;font-weight:700;text-align:start;cursor:pointer}
+.return-start svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.return-start:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .art-item-head{margin:0 0 12px;border-bottom:1px solid var(--border);padding-bottom:9px}
 .art-item-head h3{margin:6px 0 0;line-height:1.65;text-align:start;overflow-wrap:break-word}
 .art-item-head .art-branch,.art-domain-item .art-branch{display:inline-block;color:var(--accent);font-size:12.5px;font-weight:800}
@@ -751,7 +755,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20270101e";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101f";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -859,7 +863,7 @@ const I18N = {
     continueReading: "ادامهٔ خواندن", tools: "ابزارهای برنامه",
     booksStories: (b, n) => `${fa(b)} کتاب · ${fa(n)} داستان`,
     stories: n => `${fa(n)} داستان`, items: n => `${fa(n)} مطلب`,
-    music: "موسیقی", image: "تصویر", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
+    music: "موسیقی", returnStart: "بازگشت به ابتدای متن", favorite: "علاقه‌مندی", share: "اشتراک‌گذاری",
     sharePreparing: "در حال ساخت کارت…", shareFailed: "ساخت کارت انجام نشد؛ دوباره تلاش کنید.",
     shareSave: "ذخیرهٔ تصویر", shareClose: "بستن", shareSaved: "تصویر کارت ذخیره شد.",
     shareExcerpt: "اشتراک‌گذاری بریده", shareExcerptText: "فرستادن متن بریده", shareExcerptCard: "کارت تصویری", shareExcerptHint: "بریده‌ای از متن را انتخاب کنید تا به‌صورت متن یا کارت واترمارک‌دار فرستاده شود.",
@@ -928,7 +932,7 @@ const I18N = {
     continueReading: "Continue reading", tools: "App tools",
     booksStories: (b, n) => `${fa(b)} books · ${fa(n)} ${n === 1 ? "story" : "stories"}`,
     stories: n => `${fa(n)} ${n === 1 ? "story" : "stories"}`, items: n => `${fa(n)} ${n === 1 ? "item" : "items"}`,
-    music: "Music", image: "Image", favorite: "Favorite", share: "Share",
+    music: "Music", returnStart: "Back to the beginning", favorite: "Favorite", share: "Share",
     sharePreparing: "Preparing the card…", shareFailed: "The card could not be made; please try again.",
     shareSave: "Save image", shareClose: "Close", shareSaved: "Card image saved.",
     shareExcerpt: "Share excerpt", shareExcerptText: "Send excerpt text", shareExcerptCard: "Image card", shareExcerptHint: "Select a passage to send it as text or on a watermarked card.",
@@ -1729,12 +1733,12 @@ function groupVerses(items){
   return groups;
 }
 function verseSection(v){
-  if(!v.links)return `<details class="verses" open><summary>${esc(v.h)}</summary><div class="prose">${blocksHtml(v.b)}</div></details>`;
-  return `<section class="verses verse-links"><div class="vl-head"><span class="vl-title">${esc(v.h)}</span></div>
-    ${v.links.map(([name,items])=>`<details class="verse-reader"><summary>${esc(name)}</summary>${groupVerses(items).map(g=>{
+  if(!v.links)return `<details class="verses" open data-reading-start><summary>${esc(v.h)}</summary><div class="prose">${proseThenArtHtml(v.b)}</div>${returnToStartHtml()}</details>`;
+  return `<section class="verses verse-links" data-reading-start><div class="vl-head"><span class="vl-title">${esc(v.h)}</span></div>
+    ${v.links.map(([name,items])=>`<details class="verse-reader" data-reading-start><summary>${esc(name)}</summary>${groupVerses(items).map(g=>{
       const heading=g.r?rangeLabel(g.r):g.label;
       return `<h3>${esc(heading)}</h3>${g.isUrl?`<div class="verse-link-list">${g.parts.map(([label,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.parts.length===1?T.readVerses:label)}</a>`).join("")}</div>`:`<p dir="${textDir(g.parts.map(p=>p[1]).join("\n"))}">${esc(verseFlow(g.parts.map(p=>p[1]).join("\n")))}</p>`}`;
-    }).join("")}</details>`).join("")}</section>`;
+    }).join("")}${returnToStartHtml()}</details>`).join("")}${returnToStartHtml()}</section>`;
 }
 function blocksHtml(blocks) {
   return (blocks || []).map(b => {
@@ -1755,6 +1759,12 @@ function blocksHtml(blocks) {
     }
     return "";
   }).join("");
+}
+// Standalone narrative/appendix blocks have no item-level matching information.
+function proseThenArtHtml(blocks){
+  const all=blocks||[];
+  return blocksHtml(all.filter(b=>b.t!=="i"&&b.t!=="a"))+
+    blocksHtml(all.filter(b=>b.t==="i"||b.t==="a"));
 }
 // «برای مطالعهٔ بیشتر» (خواست علی، ۲۰۲۶-۱۲-۲۷): لینک کتاب‌ها و آثار متنیِ
 // خود هر مطلب، از پیوندهای آمادهٔ بندها (b.l) و نشانی‌های خام داخل متن
@@ -1839,6 +1849,17 @@ function artworkPage(url){
   let u;try{u=new URL(url)}catch(e){return null}
   if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
   const h=u.hostname.toLowerCase().replace(/^www\./,""),p=u.pathname;
+  // Exact direct assets verified against institutional object pages on 2027-01-01.
+  const directArt = (
+    (h==="ids.si.edu" && p==="/ids/deliveryService" && u.searchParams.get("id")==="SAAM-1983.95.188A_1" && u.searchParams.get("max")==="960") ||
+    (h==="iiif.micr.io" && p==="/lmwLE/full/2000,/0/default.jpg") ||
+    (h==="images.metmuseum.org" && p==="/CRDImages/dp/original/DP835791.jpg") ||
+    (h==="nationalgallery.org.uk" && p==="/media/jmanparx/n-3535-00-000028-fs-hd.jpg") ||
+    (h==="media.artsbma.org" && p==="/wp-content/uploads/2025/12/10060832/AFI.1.2004_01_p01_o2.jpg") ||
+    (h==="iiif.wellcomecollection.org" && p==="/image/V0035164/full/full/0/default.jpg") ||
+    (h==="dia.pitts.emory.edu" && p==="/woodcuts/1712Luik/00037358.jpg")
+  );
+  if(directArt)return {url:u.href,label:""};
   const exact=VERIFIED_ART_PAGES.find(x=>x.host===h&&x.path.test(p)&&(!x.id||u.searchParams.get("ID")===x.id));
   if(exact)return {url:exact.view||u.href,label:appLang==="en"?exact.en:exact.fa};
   // Restrict automatic artwork display to record-level institutional/image URLs.
@@ -2031,15 +2052,28 @@ const CAPTION_MEDIA=[
  [/اورشلیم نو.{0,35}۱۲۵۵|new jerusalem.{0,35}1255/,"https://ica.themorgan.org/manuscript/page/40/110814","اورشلیم نو، مورگان، M.524، برگ 20v","New Jerusalem — Morgan MS M.524 fol. 20v","art"],
  [/شوالیه.{0,5}جام ها|knight of cups/,"https://www.youtube.com/watch?v=vl6BWTIZeOg","شوالیهٔ جام‌ها — پیش‌نمایش رسمی توزیع‌کننده","Knight of Cups — distributor's official trailer","trailer"]
 ];
+function explicitFurtherReading(label){
+  const text=artPlain(label).trim();
+  return /^(?:برای +)?مطالعه(?: +ی)? +بیشتر(?:\s|[:،؛]|$)/u.test(text)||/^(?:further reading|read more)(?:\s|:|$)/i.test(text);
+}
+function displayUrlKey(url){
+  const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
+  try{return new URL(clean).href;}catch(e){return clean;}
+}
 function artworkLinkEntries(it){
-  const shown=new Set((it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url));
-  (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>shown.add(u)));
-  (it.films||[]).forEach(w=>shown.add(w.url));
+  const shown=new Set((it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>displayUrlKey(b.url)));
+  (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>shown.add(displayUrlKey(u))));
+  (it.films||[]).forEach(w=>shown.add(displayUrlKey(w.url)));
+  // A museum record explicitly designated as further reading must not become
+  // another "view artwork" button next to the already supplied image itself.
+  const readingUrls=new Set();
+  (it.sources||[]).forEach(r=>{if(explicitFurtherReading(r.text))(r.urls||[]).forEach(u=>readingUrls.add(displayUrlKey(u)));});
+  (it.b||[]).forEach(b=>(b.l||[]).forEach(([t,u])=>{if(explicitFurtherReading(t))readingUrls.add(displayUrlKey(u));}));
   const links=new Map(),labels=new Map();
   const push=(label,url,extra,origin=-1)=>{
     const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
-    if(!clean||shown.has(clean))return;
-    const page=extra||mediaRecordPage(clean);if(!page||shown.has(page.url))return;
+    if(!clean||shown.has(displayUrlKey(clean))||readingUrls.has(displayUrlKey(clean)))return;
+    const page=extra||mediaRecordPage(clean);if(!page||shown.has(displayUrlKey(page.url))||readingUrls.has(displayUrlKey(page.url)))return;
     if(links.has(page.url)){if(origin>=0){links.get(page.url).origin=origin;if(extra?.captionLinked)links.get(page.url).captionLinked=true;}return}
     const title=page.label||mrLabel(label,clean),count=(labels.get(title)||0)+1;labels.set(title,count);
     links.set(page.url,{url:page.url,title:count>1?title+" ("+fa(count)+")":title,kind:page.kind,raw:label||"",origin,captionLinked:!!extra?.captionLinked});
@@ -2055,7 +2089,10 @@ function artworkLinkEntries(it){
 }
 const MEDIA_BUTTON_NAMES={art:["دیدن نسخهٔ باکیفیت","View high-quality artwork"],performance:["صفحهٔ اجرا","Performance page"],record:["صفحهٔ ضبط","Recording page"],document:["دیدن سند فیلم","View film archive"],"film-info":["معرفی فیلم","Film information"],preview:["پیش‌نمایش ضبط","Recording preview"],catalog:["صفحهٔ اثر در کاتالوگ","Catalogue entry"],exhibit:["معرفی نمایشگاه","Exhibition information"],trailer:["پیش‌نمایش فیلم","Official trailer"]};
 function mediaButton(link){
-  return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0]}</a>`;
+  const plain=artPlain(link.raw||"").trim();
+  const normalArt=link.kind==="art"&&/^(?:دیدن اثر|view artwork)(?:\s|:|$)/i.test(plain);
+  const label=normalArt?(appLang==="en"?"View artwork":"دیدن اثر"):MEDIA_BUTTON_NAMES[link.kind][appLang==="en"?1:0];
+  return `<a class="listen artwork-view" href="${esc(link.url)}" target="_blank" rel="noopener">${label}</a>`;
 }
 function individualMediaCard(link,showTitle=true){
   return `<figure class="art-link artwork-inline">${showTitle?`<figcaption dir="${textDir(link.title)}">${esc(link.title)}</figcaption>`:""}<div class="artwork-actions">${mediaButton(link)}</div></figure>`;
@@ -2171,12 +2208,47 @@ function itemBlocksWithMedia(it,artMode=false){
   const links=artworkLinkEntries(it),slots=new Map();
   for(const link of links){const pos=chooseMediaBlock(link,blocks,links);if(!slots.has(pos.at))slots.set(pos.at,[]);slots.get(pos.at).push({...link,inside:pos.inside});}
   if(!blocks.length)return links.map(l=>individualMediaCard(l)).join("");
-  return (artMode?artIntroHtml(it):"")+blocks.map((b,i)=>{
+  const intro=artMode?artIntroHtml(it):"";
+  const passage=referenceLead?`<p class="art-passage" dir="${textDir(referenceLead)}">${esc(referenceLead)}</p>`:"";
+  // Match links against the original blocks first. Moving them earlier would invalidate
+  // caption matches and paragraph anchors in multi-work entries. All artwork follows
+  // the prose of its own item, never another item's text.
+  const mediaAtEnd=artMode||blocks.some(b=>b.t==="i"||b.t==="a")||links.some(l=>l.kind==="art");
+  if(mediaAtEnd){
+    const prose=[],media=[];
+    const endLinks=new Set([...links.map(l=>l.url),...blocks.filter(b=>b.t==="a"&&b.url).map(b=>b.url)]);
+    const atEnd=url=>{
+      const clean=String(url||"").replace(/(?:[.,;:»\]])+$/,"");
+      return endLinks.has(clean)||endLinks.has(mediaRecordPage(clean)?.url);
+    };
+    blocks.forEach((b,i)=>{
+      const here=slots.get(i)||[],inside=here.filter(l=>l.inside),after=here.filter(l=>!l.inside);
+      let rendered;
+      if(b.t==="p"){
+        // Keep anchor labels as prose. The exact media link is already retained in
+        // the end-of-item card. Never strip a textual/non-media citation here.
+        const x=String(b.x||"").replace(/https?:\/\/[^\s<»«)"']+/g,u=>{
+          const clean=u.replace(/(?:[.,;:»\]])+$/,"");
+          return atEnd(clean)?u.slice(clean.length):u;
+        });
+        rendered=x.trim()?blocksHtml([{...b,x,l:(b.l||[]).filter(([,u])=>!atEnd(u))}]):"";
+      }else rendered=blocksHtml([b]);
+      if(b.t==="i"||b.t==="a"){
+        if(inside.length&&b.t==="i")rendered=rendered.replace(/<\/figure>$/,`<div class="artwork-actions">${inside.map(mediaButton).join("")}</div></figure>`);
+        media.push(rendered);
+      }else{
+        prose.push(rendered);
+      }
+      media.push(...after.map(l=>individualMediaCard(l)));
+    });
+    return intro+prose.join("")+passage+media.join("");
+  }
+  return intro+blocks.map((b,i)=>{
     const here=slots.get(i)||[],inside=here.filter(l=>l.inside),after=here.filter(l=>!l.inside);
     let rendered=blocksHtml([b]);
     if(inside.length&&b.t==="i")rendered=rendered.replace(/<\/figure>$/,`<div class="artwork-actions">${inside.map(mediaButton).join("")}</div></figure>`);
     return rendered+after.map(l=>individualMediaCard(l)).join("");
-  }).join("")+(referenceLead?`<p class="art-passage" dir="${textDir(referenceLead)}">${esc(referenceLead)}</p>`:"");
+  }).join("")+passage;
 }
 function machineLabel(label,host){
   const t=String(label||"").trim();
@@ -2213,10 +2285,14 @@ function sourceDisplayText(s){
 }
 function moreReadingHtml(it) {
   const seen = new Set(), labels = new Map(), links = [];
+  const displayed=new Set([...artworkLinkEntries(it).map(l=>l.url),...(it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url)].map(displayUrlKey));
+  (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>displayed.add(displayUrlKey(u))));
+  (it.films||[]).forEach(w=>displayed.add(displayUrlKey(w.url)));
   const push = (label, url) => {
     const clean = String(url || "").replace(/(?:[.,;:»\]])+$/, "");
-    if (!clean || seen.has(clean) || mediaRecordPage(clean) || !mrIsTextual(label, clean)) return;
-    seen.add(clean);
+    if (!clean || seen.has(displayUrlKey(clean)) || displayed.has(displayUrlKey(clean)) ||
+        (!explicitFurtherReading(label)&&(mediaRecordPage(clean) || !mrIsTextual(label, clean)))) return;
+    seen.add(displayUrlKey(clean));
     const name=mrLabel(label,clean), count=(labels.get(name)||0)+1;labels.set(name,count);
     links.push([count>1?name+" ("+fa(count)+")":name,clean]);
   };
@@ -2236,6 +2312,10 @@ function moreReadingHtml(it) {
 // Importer headings are navigation metadata, not part of the prose.
 // Retain them for search, saved items, accessibility and stable deep links.
 function isArtDomain(domain){return domain==="هنر"||domain==="Art";}
+function canonicalMediaDomain(domain){
+  const label=String(domain||"").trim();
+  return /^(?:تصویر|تصاویر|موسیقی|images?|pictures?|music)$/i.test(label)?(appLang==="en"?"Art":"هنر"):label;
+}
 function artPlain(value){return String(value||"").normalize("NFKC").replace(/[\u064b-\u065f\u0670]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\u200d]/g," ").toLowerCase();}
 const ART_BRANCHES=[
   {fa:"سینما",en:"Cinema",re:/سینما|فیلم(?: |$)|فیلم ساز|کارگردان|پویانمایی|cinema|film\b|filmmak|movie|documentary|television/gu},
@@ -2297,10 +2377,10 @@ function hasReadingProse(it) { return (it.b || []).some(b => b.t === "p" && Stri
 function itemHtml(it, story, domain) {
   const key = story ? registerItem(story.id, story.title, domain, it) : "";
   const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
-  return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" ${key ? `data-itemkey="${esc(key)}"` : ""}>
+  return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" data-reading-start ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
     <div class="prose">${itemBlocksWithMedia(it,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArt)}${moreReadingHtml(it)}
-    ${key ? itemActionsHtml(key) : ""}</article>`;
+    ${key ? itemActionsHtml(key) : ""}${returnToStartHtml()}</article>`;
 }
 // «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
 // دیدن آنلاین (یوتیوب رسمی/ویمئو/آرشیو آثار عمومی/صفحهٔ رسمی پخش) هست،
@@ -2316,7 +2396,7 @@ function sourcesHtml(it,artMode=false) {
   (it.films||[]).forEach(f=>{if(f.url)used.add(f.url);});
   const links=[];
   (it.sources||[]).forEach(s=>(s.urls||[]).forEach(url=>{
-    if(!/^https?:\/\//i.test(url)||used.has(url)||mediaRecordPage(url)||mrIsTextual(s.text,url))return;
+    if(!/^https?:\/\//i.test(url)||used.has(url)||explicitFurtherReading(s.text)||mediaRecordPage(url)||mrIsTextual(s.text,url))return;
     used.add(url);links.push([mrLabel(s.text,url),url]);
   }));
   if(!links.length)return "";
@@ -2356,6 +2436,25 @@ function musicHtml(works, heading) {
 // ورود مستقیم (بدون تاریخچه) به صفحهٔ والد برمی‌گردد.
 const navStack = [];
 let renderSeq=0;
+function returnToStartHtml(scope="text"){
+  return `<div class="return-start-row"><button type="button" class="return-start" data-return-start="${scope}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>${esc(T.returnStart)}</span></button></div>`;
+}
+function returnToStart(button){
+  const specific=button.dataset.returnStart==="text";
+  const target=(specific?button.closest("[data-reading-start]"):null)||
+    app.querySelector(".story-head,.page-title")||app;
+  if(!target||!target.isConnected)return;
+  // Only a reading inside the active tab panel has the additional sticky-tab offset.
+  const bar=document.querySelector(".topbar");
+  const tabs=target.closest("#tabpanel")&&app.querySelector(".tabs");
+  const offset=(bar?bar.getBoundingClientRect().height:0)+(tabs?tabs.getBoundingClientRect().height:0)+8;
+  const top=Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset);
+  if(typeof target.focus==="function"){
+    if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");
+    try{target.focus({preventScroll:true});}catch(e){}
+  }
+  window.scrollTo({top,left:0,behavior:"instant"});
+}
 function resetScroll() {
   window.scrollTo({top:0,left:0,behavior:"instant"});
   document.documentElement.scrollTop=0; document.body.scrollTop=0;
@@ -2442,6 +2541,8 @@ document.addEventListener("contextmenu", e => {
   if (e.target.closest(".story-page")) e.preventDefault();
 });
 document.addEventListener("click", async e => {
+  const rs=e.target.closest("[data-return-start]");
+  if(rs){e.preventDefault();e.stopPropagation();returnToStart(rs);return;}
   const ds=e.target.closest("[data-share-daily]");
   if(ds){e.stopPropagation();const rec=dailyRegistry[ds.dataset.shareDaily];if(rec)showShareCard(rec);return;}
   const sh = e.target.closest("[data-shareitem]");
@@ -2684,7 +2785,7 @@ async function viewDailyVerse(id,ref,index,seq){
   const rec=dailyRecord("verse",v,art);
   app.innerHTML=`<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
     <h1 class="page-title">${esc(v.ref)}</h1><div class="prose"><p dir="${textDir(v.x)}">${esc(v.x)}</p></div>
-    ${artworkFigure(art)}<button class="morebtn" data-go="${esc(storyRoute(id))}">${T.verseStory}</button>${shareDailyHtml(rec)}`;
+    ${artworkFigure(art)}<button class="morebtn" data-go="${esc(storyRoute(id))}">${T.verseStory}</button>${shareDailyHtml(rec)}${returnToStartHtml("page")}`;
   app.querySelectorAll("figure[data-today-img]").forEach(fillTodayImage);
 }
 function viewDailyArt(id){
@@ -2693,7 +2794,7 @@ function viewDailyArt(id){
   app.innerHTML=`<div class="backrow"><button class="backbtn" data-back="#/">${T.back}</button></div>
     <h1 class="page-title">${esc(art.c)}</h1>${artworkFigure(art)}
     ${art.url?`<a class="listen" href="${esc(art.url)}" target="_blank" rel="noopener">${T.viewArt}</a>`:""}
-    <button class="morebtn" data-go="${esc(storyRoute(art.story))}">${T.goStory}</button>${shareDailyHtml(dailyRecord("painting",art,art))}`;
+    <button class="morebtn" data-go="${esc(storyRoute(art.story))}">${T.goStory}</button>${shareDailyHtml(dailyRecord("painting",art,art))}${returnToStartHtml("page")}`;
   app.querySelectorAll("figure[data-today-img]").forEach(fillTodayImage);
 }
 async function viewHome(seq=renderSeq) {
@@ -2827,6 +2928,7 @@ async function viewHome(seq=renderSeq) {
           <span class="yv-btn"><span>${T.viewArt}</span></span>
         </span>
       </button>${shareDailyHtml(dailyRecord("painting",art,art))}</section>` : ""}
+${returnToStartHtml("page")}
 `;
   observeImages(app);
   app.querySelectorAll(".verse-card figure[data-img], .yv-card figure[data-img]")
@@ -2860,10 +2962,8 @@ function viewTestament(ti) {
 }
 function storyRow(s, showBook) {
   const m = storyMeta[s.id];
-  const badges = DOMAINS.filter(d => s.counts[d])
-    .map(d => `<span class="badge">${d} ${fa(s.counts[d])}</span>`).join("") +
-    (s.hasMusic ? `<span class="badge">${T.music}</span>` : "") +
-    (s.hasImg ? `<span class="badge">${T.image}</span>` : "");
+  const badges = DOMAINS.filter(d => s.counts[d] || (isArtDomain(d) && (s.hasImg || s.hasMusic)))
+    .map(d => `<span class="badge">${esc(d)}${s.counts[d] ? " " + fa(s.counts[d]) : ""}</span>`).join("");
   return `<div class="row" data-go="#/s/${encodeURIComponent(s.id)}" role="button" tabindex="0">
     <span class="r-main">
       <span class="r-title">${esc(s.title)}</span>
@@ -2915,18 +3015,16 @@ async function viewStoryFree(id, m, seq) {
       </div>
     </div>
     ${s.summary ? `<div class="prose" style="margin-top:16px"><p dir="${textDir(s.summary)}">${esc(s.summary)}</p></div>` : ""}
-    ${(s.images || []).map(im => `
-      <figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}">
-        <div class="ph">${T.loadingImage}</div>
-        ${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("")}
     ${freeQuotaBannerHtml(false)}
     ${appLang === "fa" ? readingsHtml : ""}
     <h2 class="refs-title">${T.refsTitle}</h2>
-    ${DOMAINS.filter(d => (s.tabs[d] || []).length).map(d => `
-      <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
-      ${lockedList(s.tabs[d],true,d)}`).join("")}
+    ${DOMAINS.filter(d => (s.tabs[d] || []).length || (isArtDomain(d) && (s.images||[]).length)).map(d => `
+      <h2 class="other-title">${d}${(s.tabs[d]||[]).length ? ` <span class="n">${fa((s.tabs[d]||[]).length)}</span>` : ""}</h2>
+      ${lockedList(s.tabs[d]||[],true,d)}
+      ${isArtDomain(d) ? (s.images||[]).map(im => `<figure class="art" data-img="${esc(im.id)}" data-caption="${esc(im.c)}"><div class="ph">${T.loadingImage}</div>${im.c ? `<figcaption>${esc(im.c)}</figcaption>` : ""}</figure>`).join("") : ""}`).join("")}
     ${appLang === "en" ? readingsHtml : ""}
     ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml(null, null, false)}
+    ${returnToStartHtml("page")}
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
@@ -3002,10 +3100,10 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
       <div>${s.other.map(it => {
         const key = registerItem(s.id, s.title, appLang === "fa" ? T.otherReadings : (it.g || T.otherReadings), it);
         return `
-        <details class="item-d" data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
+        <details class="item-d" data-reading-start data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
           ${appLang === "en" && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
           <div class="prose">${itemBlocksWithMedia(it)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
-          ${itemActionsHtml(key)}</details>`;
+          ${itemActionsHtml(key)}${returnToStartHtml()}</details>`;
       }).join("")}
       </div>` : "";
   app.innerHTML = `<section class="story-page">
@@ -3023,7 +3121,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
       </div>
     </div>
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
-    ${s.narr.length ? `<div class="prose" style="margin-top:16px">${blocksHtml(s.narr)}</div>` : ""}
+    ${s.narr.length ? `<div class="prose" style="margin-top:16px">${proseThenArtHtml(s.narr)}</div>` : ""}
     ${(s.narr_source_links||[]).length ? `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>${s.narr_source_links.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul></section>` : ""}
     ${s.verses ? verseSection(s.verses) : ""}
     ${classified ? readingsHtml : ""}
@@ -3033,10 +3131,11 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
           <span class="n">${fa(s.tabs[d].length)}</span></button>`).join("")}
       </div><div id="tabpanel"></div>` : ""}
     ${!classified ? readingsHtml : ""}
-    ${s.app.length ? `<section class="appendix">
+    ${s.app.length ? `<section class="appendix" data-reading-start>
         <h2 class="other-title">${T.appendix}</h2>
-        <div class="prose">${blocksHtml(s.app)}</div></section>` : ""}
+        <div class="prose">${proseThenArtHtml(s.app)}</div>${returnToStartHtml()}</section>` : ""}
 
+    ${returnToStartHtml("page")}
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
@@ -3086,7 +3185,7 @@ async function viewDomain(domain, restoreShown, seq) {
       ${paywallLockHtml(T.domainLock(domain))}
       <ul class="locked-headings">${locked.slice(0, 60).map(({it, s}) => `
         <li><span class="lock">✦</span><span>${isArtDomain(domain)?`<span class="tag art-branch">${esc(artBranch(it))}</span><br>${esc(artHeading(it,s.title))}`:esc(it.h || it.g || s.title)}<br>
-        <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span></span></li>`).join("")}</ul>`;
+        <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span></span></li>`).join("")}</ul>${returnToStartHtml("page")}`;
     return;
   }
   const items = [];
@@ -3101,7 +3200,7 @@ async function viewDomain(domain, restoreShown, seq) {
     <h1 class="page-title">${esc(domain)}</h1>
     <p class="page-sub">${esc(T.domainSub(domain, items.length))}</p>
     <div id="domain-list"></div>
-    <button class="morebtn" id="domain-more">${T.showMore}</button>`;
+    <button class="morebtn" id="domain-more">${T.showMore}</button>${returnToStartHtml("page")}`;
   const list = document.getElementById("domain-list");
   const more = document.getElementById("domain-more");
   function renderMore() {
@@ -3110,7 +3209,7 @@ async function viewDomain(domain, restoreShown, seq) {
     list.insertAdjacentHTML("beforeend", slice.map(({it, s}) => {
       const key = registerItem(s.id, s.title, domain, it);
       return `
-      <details class="domain-item ${isArtDomain(domain) ? "art-domain-item" : hasReadingProse(it) ? "reading-domain-item" : ""}" data-itemkey="${esc(key)}">
+      <details class="domain-item ${isArtDomain(domain) ? "art-domain-item" : hasReadingProse(it) ? "reading-domain-item" : ""}" data-reading-start data-itemkey="${esc(key)}">
         <summary>
           ${isArtDomain(domain) ? `<span class="tag art-branch">${esc(artBranch(it))}</span><br><span class="di-title" dir="${textDir(artHeading(it,s.title))}">${esc(artHeading(it,s.title))}</span>` : `<span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}`}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
@@ -3118,6 +3217,7 @@ async function viewDomain(domain, restoreShown, seq) {
         <div class="prose">${itemBlocksWithMedia(it,isArtDomain(domain))}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArtDomain(domain))}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">${esc(T.goToStory(s.title))}</button></p>
+        ${returnToStartHtml()}
       </details>`;
     }).join(""));
     observeImages(list);
@@ -3267,11 +3367,12 @@ function viewFavs() {
     ${items.length ? `<h2 class="other-title">${T.favItems}</h2>
       <div class="list">${items.map(([key, v]) => {
         const m = storyMeta[v.storyId];
-        return `<div class="row" data-go="#/s/${encodeURIComponent(v.storyId)}/${encodeURIComponent(v.domain)}/${encodeURIComponent(key)}" role="button" tabindex="0">
+        const displayDomain=canonicalMediaDomain(itemRegistry[key]?.domain || v.domain);
+        return `<div class="row" data-go="#/s/${encodeURIComponent(v.storyId)}/${encodeURIComponent(canonicalMediaDomain(v.domain))}/${encodeURIComponent(key)}" role="button" tabindex="0">
           <span class="r-main">
             <span class="r-title">${esc(v.title)}</span>
             <span class="r-meta">${esc(m.testament.name)} · ${esc(m.book.name)} · ${esc(m.meta.title)}</span>
-            ${(itemRegistry[key]?.domain || v.domain) && (appLang === "en" || DOMAINS.includes(itemRegistry[key]?.domain || v.domain) || (itemRegistry[key]?.domain || v.domain) === T.otherReadings) ? `<span class="badges"><span class="badge">${esc(itemRegistry[key]?.domain || v.domain)}</span></span>` : ""}
+            ${displayDomain && (appLang === "en" || DOMAINS.includes(displayDomain) || displayDomain === T.otherReadings) ? `<span class="badges"><span class="badge">${esc(displayDomain)}</span></span>` : ""}
           </span>
           <button class="heart on" data-favitem="${esc(key)}" aria-label="${T.removeFav}">♥</button>
         </div>`;
@@ -3320,6 +3421,8 @@ async function render() {
       <button class="morebtn" onclick="location.reload()">${T.retry}</button></div>`;
   }
   if(!isCurrent(seq)) return;
+  if(["t","b","guide","search","fav"].includes(parts[0])&&app.querySelector(".page-title")&&!app.querySelector('[data-return-start="page"]'))
+    app.insertAdjacentHTML("beforeend",returnToStartHtml("page"));
   document.documentElement.style.setProperty("--topbar-height", (document.querySelector(".topbar")?.getBoundingClientRect().height||58)+"px");
   observeImages(app);
   if (restore) {
