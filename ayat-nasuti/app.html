@@ -206,9 +206,12 @@ details.item-d .tag{margin-inline-start:8px}
 .prevnext button{min-width:0;overflow-wrap:break-word;text-align:start}
 .prevnext .previous-story{order:0}
 .prevnext .next-story{order:1}
-html[lang="fa"] .prevnext .next-story{order:0;text-align:right}
-html[lang="fa"] .prevnext .previous-story{order:1;text-align:right}
-html[lang="en"] .prevnext button{text-align:left}
+html[lang="fa"] .prevnext{direction:rtl}
+html[lang="fa"] .prevnext .previous-story{order:0}
+html[lang="fa"] .prevnext .next-story{order:1}
+html[lang="fa"] .prevnext button,html[lang="fa"] .prevnext button small{direction:rtl;text-align:right;text-align-last:right}
+html[lang="fa"] .prevnext button small{width:100%;display:block}
+html[lang="en"] .prevnext button,html[lang="en"] .prevnext button small{direction:ltr;text-align:left;text-align-last:left}
 
 .searchbox{width:100%;padding:13px 16px;border:1px solid var(--border);border-radius:14px;
   background:var(--surface);color:var(--text);font:inherit;font-size:16px;margin-top:14px}
@@ -868,19 +871,19 @@ const I18N = {
     duration: "مدت اجرا: ", watchFilm: "دیدن فیلم",
     loadingImage: "در حال بارگذاری تصویر…",
     refsTitle: "اشارات و ارجاعات", otherReadings: "خوانش و تفسیر متن",
-    item: "مطلب", prevStory: "داستان قبلی", nextStory: "داستان بعدی",
+    item: "مطلب", prevStory: "داستان پیشین", nextStory: "داستان پسین",
     storyNotFound: "داستان پیدا نشد.", loadingStory: "در حال بارگذاری داستان…",
     readVerses: "خواندن آیات", appendix: "گزیدهٔ آیات و نقل‌قول‌ها",
     notes: "یادداشت‌ها",
     loadingDomain: d => `در حال بارگذاری اشارات ${d}…`,
     loadingParts: (d, t) => `در حال بارگذاری… ${fa(d)} از ${fa(t)} بخش`,
     domainSub: (d, n) => `همهٔ اشارات ${d} در سراسر کتاب · ${fa(n)} مطلب`,
-    domainLock: d => `متن کامل اشارات ${d}، منبع‌ها و لینک‌ها در بخش کامل است.`,
+    domainLock: d => `برای مطالعهٔ همهٔ مطالب بخش ${d} و پیوندهای آن، دسترسی کامل را فعال کنید.`,
     showMore: "نمایش بیشتر", goToStory: t => `رفتن به داستان «${t}»`,
     searchTitle: "جست‌وجو",
     searchPlaceholder: "جست‌وجو در عنوان داستان‌ها و متن…",
     searching: "در حال جست‌وجو…",
-    searchLock: "جست‌وجو در متن کامل همهٔ داستان‌ها در بخش کامل است.",
+    searchLock: "با فعال‌کردن دسترسی کامل، می‌توانید در متن همهٔ داستان‌ها جست‌وجو کنید.",
     noHitsFree: q => `برای «${q}» در عنوان و خلاصه‌ها چیزی پیدا نشد.`,
     noHits: q => `برای «${q}» چیزی پیدا نشد.`,
     favItems: "مطلب‌ها", favStories: "داستان‌ها",
@@ -889,17 +892,17 @@ const I18N = {
     removeFav: "حذف از علاقه‌مندی‌ها",
     loadFailed: "بارگذاری انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.",
     retry: "تلاش دوباره",
-    quotaFree: n => `هر ماه ${fa(n)} مدخل کامل را به انتخاب خودتان رایگان می‌خوانید.`,
+    quotaFree: n => `هر ماه می‌توانید ${fa(n)} مدخل کامل را به انتخاب خودتان رایگان بخوانید.`,
     trialActive: d => `هفتهٔ رایگان شما فعال است؛ ${fa(d)} روز دیگر دسترسی کامل دارید.`,
     quotaLeft: n => `این ماه ${fa(n)} مدخل رایگان دیگر دارید.`,
     quotaDoneOpen: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایتان باز می‌ماند.`,
     quotaDone: n => `سهمیهٔ ${fa(n)} مدخل رایگان این ماه تمام شده است؛ ماه آینده ${fa(n)} مدخل تازه رایگان دارید.`,
     quotaDoneOpenLock: "سهمیهٔ رایگان این ماه تمام شد؛ این مدخل تا پایان ماه برایتان باز می‌ماند. برای دسترسی کامل به همهٔ مدخل‌ها یکی از گزینه‌ها را انتخاب کنید.",
     quotaDoneLock: "سهمیهٔ رایگان این ماه تمام شد؛ برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید.",
-    payNote: "پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
-    lockTitle: "متن کامل و لینک‌ها",
-    lockContext: "اشارات و ارجاعات، منبع‌ها و لینک‌های این داستان در بخش کامل است.",
-    lockChoose: "از نخستین ورود یک هفته دسترسی کامل رایگان است؛ پس از آن برای دسترسی کامل یکی از گزینه‌ها را انتخاب کنید. پرداخت با ستارهٔ تلگرام و دسترسی برای همین اکانت است.",
+    payNote: "پرداخت با ستاره‌های تلگرام انجام می‌شود و اشتراک برای همین حساب کاربری فعال خواهد شد.",
+    lockTitle: "دسترسی کامل",
+    lockContext: "از نخستین ورود، به‌مدت یک هفته به همهٔ بخش‌های برنامه دسترسی رایگان خواهید داشت.",
+    lockChoose: "پس از آن، برای دسترسی کامل یکی از گزینه‌های زیر را انتخاب کنید.",
     monthly: "اشتراک ماهانه، پنجاه ستاره",
     yearly: "اشتراک سالانه، چهارصد ستاره",
     payOnlyTelegram: "پرداخت فقط داخل تلگرام ممکن است.",
@@ -946,12 +949,12 @@ const I18N = {
     loadingDomain: d => `Loading ${d} references…`,
     loadingParts: (d, t) => `Loading… ${fa(d)} of ${fa(t)} parts`,
     domainSub: (d, n) => `All ${d} references across the book · ${fa(n)} items`,
-    domainLock: d => `The full text of the ${d} references, sources, and links is in the complete section.`,
+    domainLock: d => `Activate full access to read all ${d} entries and follow their links.`,
     showMore: "Show more", goToStory: t => `Go to the story “${t}”`,
     searchTitle: "Search",
     searchPlaceholder: "Search story titles and text…",
     searching: "Searching…",
-    searchLock: "Searching the full text of all stories is in the complete section.",
+    searchLock: "Activate full access to search the full text of all stories.",
     noHitsFree: q => `Nothing found for “${q}” in titles and summaries.`,
     noHits: q => `Nothing found for “${q}”.`,
     favItems: "Items", favStories: "Stories",
@@ -967,10 +970,10 @@ const I18N = {
     quotaDone: n => `This month’s quota of ${fa(n)} free entries is used up; next month you will have ${fa(n)} new free entries.`,
     quotaDoneOpenLock: "This month’s free quota is used up; this entry stays open for you until the end of the month. To access all entries in full, choose one of the options.",
     quotaDoneLock: "This month’s free quota is used up; to access everything in full, choose one of the options.",
-    payNote: "Payment is in Telegram Stars, and access is for this account.",
-    lockTitle: "Full Text and Links",
-    lockContext: "The allusions and references, sources, and links of this story are in the complete section.",
-    lockChoose: "Your first week from your first visit is free with full access; after that, to access everything in full, choose one of the options. Payment is in Telegram Stars, and access is for this account.",
+    payNote: "Payment is made in Telegram Stars, and the subscription applies to this account.",
+    lockTitle: "Full Access",
+    lockContext: "Starting from your first visit, you will have one week of free access to every section of the app.",
+    lockChoose: "After that, choose one of the options below for full access.",
     monthly: "Monthly subscription, fifty Stars",
     yearly: "Yearly subscription, four hundred Stars",
     payOnlyTelegram: "Payment is only possible inside Telegram.",
@@ -1588,12 +1591,12 @@ async function buyFullAccess(plan) {
 }
 
 // کارت قفل زیر خلاصهٔ رایگان داستان و در صفحه‌های دامنه/جست‌وجوی کامل.
-function paywallLockHtml(context, note) {
+function paywallLockHtml(context, note, showQuota = true) {
   return `<section class="paywall-lock">
     <div class="paywall-mark" aria-hidden="true">✦</div>
     <h2>${T.lockTitle}</h2>
-    <p>${esc(context || T.lockContext)}</p>
-    <p class="paywall-note">${esc(note || (freeQuotaText(false) + " " + T.lockChoose))}</p>
+    ${context ? `<p>${esc(context)}</p>` : ""}
+    ${note ? `<p class="paywall-note">${esc(note)}</p>` : `<p>${esc(T.lockContext)}</p>${showQuota ? `<p class="paywall-note">${esc(freeQuotaText(false))}</p>` : ""}<p class="paywall-note">${esc(T.lockChoose)}</p><p class="paywall-note">${esc(T.payNote)}</p>`}
     <div class="paywall-plans">
       <button class="paywall-buy" data-buy-full="monthly">${T.monthly}</button>
       <button class="paywall-buy" data-buy-full="yearly">${T.yearly}</button>
@@ -2586,14 +2589,14 @@ function viewGuide() {
     ["Search and favorites", `<p>Use <b>Search</b> to look through story titles and the text of the items. Mark a story with the heart beside it, or an item with the <b>Favorite</b> button beneath it, to keep it on the Favorites page. With the <b>Share</b> button beneath an item you can send a card of that item, with a short excerpt and the app’s watermark. You can also select any passage of a story or item and send it as text, with the story and item names and the app’s name and address, or on the same watermarked card.</p>`],
     ["The biblical text in six versions", `<p>In <b>The Biblical Text</b> section of each story, the same passage is available in six forms: the Persian Old Version, the New Millennium Version, the King James Version, the Hebrew Text, the Septuagint (Greek) for the Old Testament and the Greek Text for the New Testament, and the Luther Bible (German).</p>`],
     ["Today", `<p>At the bottom of the home page, the <b>Verse of the Day</b>, <b>Story of the Day</b>, and <b>Painting of the Day</b> change every day, and each card’s painting comes from that very story. If you left a story half-read, <b>Continue reading</b> appears above the main list.</p>`],
-    ["Access and subscription", `<p>From your first visit, <b>your first week is free with full access</b> to all texts and links. After that, the summaries of all stories and the images are free, and each month you can read <b>5 complete entries</b> of your choice free of charge; reopening the same entry is not counted again. For full access to all texts and links: <b>Monthly subscription, fifty Stars</b> or <b>Yearly subscription, four hundred Stars</b>.</p>`],
+    ["Access and subscription", `<p>Starting from your first visit, you will have <b>one week of free access to every section of the app</b>. After that, story summaries and images remain free, and each month you can read <b>5 complete entries</b> of your choice for free. Reopening an entry does not count against your quota again. For full access, choose a <b>monthly subscription (50 Stars)</b> or a <b>yearly subscription (400 Stars)</b>. Payment is made in Telegram Stars, and the subscription applies to this account.</p>`],
     ["Language and channel", `<p>On your first visit you choose the app language, Persian or English, and everything then appears in that language; the guide is also offered on that first screen and opens in the language you choose. You can change the language any time from the language option on the home page. Every day a post from inside the app is published on the <a href="https://t.me/biblereception" target="_blank" rel="noopener">Verses of the Human Realm</a> channel.</p>`],
   ] : [
     ["ساختار برنامه", `<p>داستان‌ها به ترتیب خود کتاب مقدس چیده شده‌اند: نخست <b>عهد عتیق</b> و سپس <b>عهد جدید</b>، در هر کدام کتاب‌ها و زیر هر کتاب داستان‌هایش. در صفحهٔ هر داستان، روایت و خلاصه می‌آید و بعد <b>اشارات و ارجاعات</b> در سه بخش <b>فلسفه</b>، <b>ادبیات</b> و <b>هنر</b>؛ از صفحهٔ آغاز هم می‌توانید مستقیم وارد هر سه بخش شوید و مطلب‌ها را یکجا ببینید.</p>`],
     ["جست‌وجو و علاقه‌مندی‌ها", `<p>با <b>جست‌وجو</b> در عنوان داستان‌ها و متن مطلب‌ها بگردید. با قلب کنار هر داستان یا دکمهٔ <b>علاقه‌مندی</b> زیر هر مطلب، آن را نشان کنید تا در صفحهٔ علاقه‌مندی‌ها نگه داشته شود. با دکمهٔ <b>اشتراک‌گذاری</b> زیر هر مطلب هم کارت همان مطلب، با گزیده‌ای کوتاه و واترمارک برنامه، فرستاده می‌شود. هر بریده‌ای از متن داستان یا مطلب را هم که انتخاب کنید، می‌توانید با <b>فرستادن متن بریده</b> به‌صورت متن، همراه نام داستان و مطلب و نام و نشانی برنامه، بفرستید یا با <b>کارت تصویری</b> روی همان کارت واترمارک‌دار.</p>`],
     ["متن آیات در شش ترجمه", `<p>در بخش <b>متن آیات</b> هر داستان، همان بازهٔ آیات در شش صورت در دسترس است: ترجمهٔ قدیم، ترجمهٔ هزارهٔ نو، کینگ جیمز، متن عبری، ترجمهٔ یونانی هفتادی در عهد عتیق و متن یونانی در عهد جدید، و لوتر آلمانی.</p>`],
     ["امروز", `<p>پایین صفحهٔ آغاز، <b>آیهٔ روز</b>، <b>داستان امروز</b> و <b>نقاشی روز</b> هر روز عوض می‌شوند و نقاشی هر کارت از خود همان داستان است. اگر داستانی را نیمه‌کاره رها کرده باشید، <b>ادامهٔ خواندن</b> هم بالای فهرست اصلی می‌آید.</p>`],
-    ["دسترسی و اشتراک", `<p>از نخستین ورود، <b>یک هفته دسترسی کامل به همهٔ متن‌ها و لینک‌ها رایگان است</b>. پس از آن خلاصهٔ همهٔ داستان‌ها و تصویرها رایگان می‌ماند و هر ماه <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان می‌خوانید؛ بازکردن دوبارهٔ همان مدخل دوباره شمرده نمی‌شود. برای دسترسی کامل به همهٔ متن‌ها و لینک‌ها: <b>اشتراک ماهانه، پنجاه ستاره</b> یا <b>اشتراک سالانه، چهارصد ستاره</b>.</p>`],
+    ["دسترسی و اشتراک", `<p>از نخستین ورود، <b>به‌مدت یک هفته به همهٔ بخش‌های برنامه دسترسی رایگان خواهید داشت</b>. پس از آن، خلاصهٔ داستان‌ها و تصویرها رایگان می‌مانند و هر ماه می‌توانید <b>۵ مدخل کامل</b> را به انتخاب خودتان رایگان بخوانید. بازکردن دوبارهٔ یک مدخل از سهمیهٔ شما کم نمی‌کند. برای دسترسی کامل، <b>اشتراک ماهانه (۵۰ ستاره)</b> یا <b>اشتراک سالانه (۴۰۰ ستاره)</b> را انتخاب کنید. پرداخت با ستاره‌های تلگرام انجام می‌شود و اشتراک برای همین حساب کاربری فعال خواهد شد.</p>`],
     ["زبان برنامه و کانال", `<p>در نخستین ورود، زبان برنامه را انتخاب می‌کنید، فارسی یا انگلیسی، و همه‌چیز به همان زبان می‌شود؛ راهنمای برنامه هم همان‌جا هست و به زبان انتخابی شما باز می‌شود. هر وقت بخواهید زبان را از گزینهٔ زبان در صفحهٔ آغاز عوض کنید. هر روز یک پست از داخل برنامه در کانال <a href="https://t.me/biblereception" target="_blank" rel="noopener">آیات ناسوتی</a> منتشر می‌شود.</p>`],
   ];
   app.innerHTML = `
@@ -2930,7 +2933,7 @@ async function viewStoryFree(id, m, seq) {
       <h2 class="other-title">${d} <span class="n">${fa(s.tabs[d].length)}</span></h2>
       ${lockedList(s.tabs[d],true,d)}`).join("")}
     ${appLang === "en" ? readingsHtml : ""}
-    ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml()}
+    ${paywall.freeQuota && paywall.freeQuota.remaining === 0 ? "" : paywallLockHtml(null, null, false)}
     <nav class="prevnext">
       ${prev ? `<button class="previous-story" data-go="#/s/${encodeURIComponent(prev.id)}"><small>${T.prevStory}</small>${esc(prev.title)}</button>` : `<span class="spacer previous-story"></span>`}
       ${next ? `<button class="next-story" data-go="#/s/${encodeURIComponent(next.id)}"><small>${T.nextStory}</small>${esc(next.title)}</button>` : `<span class="spacer next-story"></span>`}
