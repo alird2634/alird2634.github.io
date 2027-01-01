@@ -755,7 +755,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20270101k";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101l";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -1863,7 +1863,15 @@ function artworkPage(url){
     (h==="iiif.wellcomecollection.org" && p==="/image/V0035164/full/full/0/default.jpg") ||
     (h==="dia.pitts.emory.edu" && p==="/woodcuts/1712Luik/00037358.jpg")
   );
-  if(directArt)return {url:u.href,label:""};
+  const reviewedDirect = (
+    (h==="api.nga.gov" && /^\/iiif\/(?:80ea485d-daa7-4b10-a597-407edc4d8f28|4594c016-b5a2-4974-9786-7c0c443f41f6|8d4420eb-9757-43c5-b021-68ae76288667|e9f6c2ad-df3a-49dc-92f0-862ce5f76efa)\/full\/!1800,1800\/0\/default\.jpg$/.test(p)) ||
+    (h==="static.wixstatic.com" && p==="/media/d28b2f_5469e2fe740e4fa9b23ffba120812fe2~mv2.jpg") ||
+    (h==="iiif.micr.io" && p==="/HJSUl/full/2000,/0/default.jpg") ||
+    (h==="dia.pitts.emory.edu" && (p==="/woodcuts/1853BiblD/00011442.jpg" || p==="/woodcuts/1872HolyV1/00016657.jpg" || p==="/woodcuts/1872HolyV1/00016658.jpg")) ||
+    (h==="ica.themorgan.org" && (p==="/icaimages/6/m638.015v.jpg" || p==="/icaimages/6/m638.016r.jpg")) ||
+    (h==="images.metmuseum.org" && p==="/CRDImages/dp/original/DP-25434-001.jpg")
+  );
+  if(directArt||reviewedDirect)return {url:u.href,label:""};
   const exact=VERIFIED_ART_PAGES.find(x=>x.host===h&&x.path.test(p)&&(!x.id||u.searchParams.get("ID")===x.id));
   if(exact)return {url:exact.view||u.href,label:appLang==="en"?exact.en:exact.fa};
   // Restrict automatic artwork display to record-level institutional/image URLs.
@@ -1966,6 +1974,7 @@ function mediaRecordPage(url){
   else if(h==="ocp.org"&&/^\/en-us\/collections\/dg\/286\/wood-hath-hope\/?$/.test(p)){kind="preview";label=appLang==="en"?"John Foley, Wood Hath Hope — official track previews":"جان فولی، Wood Hath Hope — پیش‌نمایش ضبط ناشر";}
   else if(h==="methodist.org.uk"&&/\/soldiers-of-christ-arise-stf-637\/?$/.test(p)){kind="preview";label=appLang==="en"?"Soldiers of Christ, Arise — piano accompaniment excerpt":"سربازان مسیح برخیزید — گزیدهٔ همراهی پیانو";}
   else if(h==="web30.hradceskysternberk.cz"&&/^\/medirytiny\.html$/.test(p)&&u.hash.includes("Christian%20soldier")){kind="catalog";label=appLang==="en"?"The Christian Soldier — Český Šternberk collection, 425/54":"شوالیهٔ مسیحی — فهرست قلعهٔ چِسکی اِشتِرنبرک، ۴۲۵/۵۴";}
+  else if(h==="youtube.com"&&u.searchParams.get("v")==="Jz6K1Mw8WwM"){kind="performance";label=appLang==="en"?"John Foley, One Bread, One Body — Dana Catherine (OCP)":"جان فولی، یک نان و یک بدن — دِینا کاترین (ناشر OCP)";}
   else if(h==="bachvereniging.nl"&&/\/en\/bwv\/bwv-/.test(p))kind="performance";
   else if(h==="bachipedia.org"&&/\/(?:en\/)?werke\/bwv-/.test(p))kind="performance";
   else if(h==="ondemand.metopera.org"&&/\/performance\/detail\//.test(p))kind="performance";
