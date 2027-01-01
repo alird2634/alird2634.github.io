@@ -755,7 +755,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20270101f";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101g";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -2283,7 +2283,7 @@ function sourceDisplayText(s){
   const urls=s.urls||[];
   return urls.length===1&&String(s.text||"").length<170?mrLabel(s.text,urls[0]):s.text;
 }
-function moreReadingHtml(it) {
+function moreReadingEntries(it) {
   const seen = new Set(), labels = new Map(), links = [];
   const displayed=new Set([...artworkLinkEntries(it).map(l=>l.url),...(it.b||[]).filter(b=>b.t==="a"&&b.url).map(b=>b.url)].map(displayUrlKey));
   (it.music||[]).forEach(w=>[w.url,w.alt,...(w.links||[]).map(l=>l.url)].filter(Boolean).forEach(u=>displayed.add(displayUrlKey(u))));
@@ -2303,6 +2303,10 @@ function moreReadingHtml(it) {
       .forEach(url => push("", url));
   });
   if(/اوسبیوس قیصری.{0,6}تاریخ کلیسا|eusebius of caesarea.{0,6}church history/i.test(artPlain(it.h||"")))push(appLang==="en"?"Eusebius, Church History, VII.18":"اِوسِبیوس، تاریخ کلیسا، کتاب هفتم، فصل ۱۸","https://www.newadvent.org/fathers/250107.htm");
+  return links;
+}
+function moreReadingHtml(it) {
+  const links=moreReadingEntries(it);
   if (!links.length) return "";
   return `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>` +
     links.map(([t, url]) =>
@@ -2374,12 +2378,46 @@ function artTitleHtml(it,fallback){
   return `<header class="art-item-head"><span class="tag art-branch">${esc(artBranch(it))}</span><h3 dir="${textDir(artHeading(it,fallback))}">${esc(artHeading(it,fallback))}</h3></header>`;
 }
 function hasReadingProse(it) { return (it.b || []).some(b => b.t === "p" && String(b.x || "").trim()); }
-function itemHtml(it, story, domain) {
+function philosophyReadingEntries(it){
+  const out=[],seen=new Set();
+  for(const [t,u] of [...sourceEntries(it),...moreReadingEntries(it)]){
+    const k=displayUrlKey(u);
+    if(seen.has(k))continue;seen.add(k);out.push([t,u]);
+  }
+  return out;
+}
+function groupedPhilosophyReadingHtml(items){
+  const seen=new Set(),rows=[];
+  for(const it of items){
+    for(const [t,u] of philosophyReadingEntries(it)){
+      const k=displayUrlKey(u);if(seen.has(k))continue;seen.add(k);
+      // Avoid a series of identical "Further reading" labels: link text identifies
+      // the interpretation's author/work and the source, not its technical URL.
+      const generic=explicitFurtherReading(t);
+      const name=generic?(String(it.h||it.g||"").split(/[:：]/)[0].trim()||T.furtherReading)+" · "+mrLabel("",u):t;
+      rows.push([name,u]);
+    }
+  }
+  if(!rows.length)return "";
+  return `<section class="more-reading philosophy-reading-group"><h4>${esc(T.furtherReading)}</h4><ul>${rows.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul>${returnToStartHtml("tab")}</section>`;
+}
+function itemHtml(it, story, domain, groupReading=false) {
   const key = story ? registerItem(story.id, story.title, domain, it) : "";
   const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
+  let renderedItem=it;
+  if(groupReading){
+    const moved=new Set(philosophyReadingEntries(it).map(([,u])=>displayUrlKey(u)));
+    // Keep the words of each paragraph, but move its textual citation links
+    // to the single reading list at the end of this story's philosophy tab.
+    renderedItem={...it,b:(it.b||[]).map(b=>{
+      if(b.t!=="p")return b;
+      const x=String(b.x||"").replace(/https?:\/\/[^\s<»«)"']+/g,u=>moved.has(displayUrlKey(u))?"":u);
+      return {...b,x,l:(b.l||[]).filter(([,u])=>!moved.has(displayUrlKey(u)))};
+    })};
+  }
   return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" data-reading-start ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
-    <div class="prose">${itemBlocksWithMedia(it,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArt)}${moreReadingHtml(it)}
+    <div class="prose">${itemBlocksWithMedia(renderedItem,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${groupReading?"":sourcesHtml(it,isArt)+moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}${returnToStartHtml()}</article>`;
 }
 // «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
@@ -2390,7 +2428,7 @@ function itemHtml(it, story, domain) {
 // منبع‌های شماره‌ای (خواست علی ۲۰۲۶-۱۲-۲۷): خط‌های منبع و لینک خام از
 // بدنه برداشته شده‌اند (build_v2.py: extract_sources) و اینجا فقط شمارهٔ
 // ارجاع کوچک می‌آید؛ با زدن شماره، منبع و لینکش در بخش کوچکی باز می‌شود.
-function sourcesHtml(it,artMode=false) {
+function sourceEntries(it) {
   const used=new Set(artworkLinkEntries(it).map(x=>x.url));
   (it.music||[]).forEach(w=>{[w.url,w.alt,...(w.links||[]).map(x=>x.url)].filter(Boolean).forEach(u=>used.add(u));});
   (it.films||[]).forEach(f=>{if(f.url)used.add(f.url);});
@@ -2399,6 +2437,10 @@ function sourcesHtml(it,artMode=false) {
     if(!/^https?:\/\//i.test(url)||used.has(url)||explicitFurtherReading(s.text)||mediaRecordPage(url)||mrIsTextual(s.text,url))return;
     used.add(url);links.push([mrLabel(s.text,url),url]);
   }));
+  return links;
+}
+function sourcesHtml(it,artMode=false){
+  const links=sourceEntries(it);
   if(!links.length)return "";
   return '<section class="more-reading"><ul>'+links.map(([t,u])=>'<li class="source-link-row"><a href="'+esc(u)+'" target="_blank" rel="noopener" dir="'+textDir(t)+'">'+esc(t)+'</a></li>').join('')+'</ul></section>';
 }
@@ -2441,7 +2483,7 @@ function returnToStartHtml(scope="text"){
 }
 function returnToStart(button){
   const specific=button.dataset.returnStart==="text";
-  const target=(specific?button.closest("[data-reading-start]"):null)||
+  const target=(button.dataset.returnStart==="tab"?app.querySelector("#tabpanel"):specific?button.closest("[data-reading-start]"):null)||
     app.querySelector(".story-head,.page-title")||app;
   if(!target||!target.isConnected)return;
   // Only a reading inside the active tab panel has the additional sticky-tab offset.
@@ -3143,7 +3185,9 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
   const panel = document.getElementById("tabpanel");
   function renderTab() {
     if (!panel) return;
-    panel.innerHTML = s.tabs[currentTab].map(it => itemHtml(it, s, currentTab)).join("");
+    const groupReading=currentTab===DOMAINS[0];
+    const selectedItems=s.tabs[currentTab];
+    panel.innerHTML = selectedItems.map(it => itemHtml(it, s, currentTab,groupReading)).join("")+(groupReading?groupedPhilosophyReadingHtml(selectedItems):"");
     observeImages(panel);
     app.querySelectorAll("[data-tab]").forEach(b =>
       b.classList.toggle("on", b.dataset.tab === currentTab));
