@@ -755,7 +755,7 @@ html[lang="fa"] #app .notes p[dir="ltr"],html[lang="fa"] #app .src-box .source-t
 </div></header>
 <main class="wrap" id="app"><div class="loading">در حال بارگذاری…</div></main>
 
-<script>const V=new URLSearchParams(location.search).get("v")||"20270101g";
+<script>const V=new URLSearchParams(location.search).get("v")||"20270101h";
 window.__AYAT_LANG_CHOSEN=(function(){try{var v=localStorage.getItem("ayat-lang");return v==="fa"||v==="en";}catch(e){return false;}})();
 window.__AYAT_LANG=(function(){try{return localStorage.getItem("ayat-lang")==="en"?"en":"fa";}catch(e){return "fa";}})();
 if(window.__AYAT_LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
@@ -2306,12 +2306,22 @@ function moreReadingEntries(it) {
   return links;
 }
 function moreReadingHtml(it) {
-  const links=moreReadingEntries(it);
-  if (!links.length) return "";
-  return `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>` +
-    links.map(([t, url]) =>
-      `<li class="source-link-row"><a href="${esc(url)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`
-    ).join("") + `</ul></section>`;
+  return singleReadingListHtml(philosophyReadingEntries(it).map(([t,u])=>[readingLinkName(t,u,it),u]));
+}
+function readingLinkName(label,url,it={}){
+  // A generic section label is not a link title. Preserve any specific
+  // description after it; use the author/work and source if none were supplied.
+  const raw=String(label||"").trim();
+  const prefix=/^(?:(?:برای\s+)?مطالعه(?:[ٔۀه‌ی\s]*ی)?[ٔۀ\s‌]*بیشتر|further\s+reading|read\s+more)\s*[:：؛،.\-–—]?\s*/iu;
+  const clean=raw.replace(prefix,"").trim();
+  if(clean&&clean!==raw&&!/^https?:\/\//i.test(clean)&&!/^\([0-9۰-۹٠-٩]+\)$/.test(clean))return clean;
+  if(raw&&!explicitFurtherReading(raw)&&!prefix.test(raw))return raw;
+  const author=String(it.h||it.g||"").split(/[:：]/)[0].trim(),source=mrLabel("",url);
+  return author&&author!==source?author+" · "+source:source;
+}
+function singleReadingListHtml(rows,group=false){
+  if(!rows.length)return "";
+  return `<section class="more-reading${group?" philosophy-reading-group":""}"><h4>${esc(T.furtherReading)}</h4><ul>${rows.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul>${group?returnToStartHtml("tab"):""}</section>`;
 }
 // Importer headings are navigation metadata, not part of the prose.
 // Retain them for search, saved items, accessibility and stable deep links.
@@ -2391,33 +2401,26 @@ function groupedPhilosophyReadingHtml(items){
   for(const it of items){
     for(const [t,u] of philosophyReadingEntries(it)){
       const k=displayUrlKey(u);if(seen.has(k))continue;seen.add(k);
-      // Avoid a series of identical "Further reading" labels: link text identifies
-      // the interpretation's author/work and the source, not its technical URL.
-      const generic=explicitFurtherReading(t);
-      const name=generic?(String(it.h||it.g||"").split(/[:：]/)[0].trim()||T.furtherReading)+" · "+mrLabel("",u):t;
-      rows.push([name,u]);
+      rows.push([readingLinkName(t,u,it),u]);
     }
   }
-  if(!rows.length)return "";
-  return `<section class="more-reading philosophy-reading-group"><h4>${esc(T.furtherReading)}</h4><ul>${rows.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul>${returnToStartHtml("tab")}</section>`;
+  return singleReadingListHtml(rows,true);
+}
+function moveReadingLinksToEnd(it){
+  const moved=new Set(philosophyReadingEntries(it).map(([,u])=>displayUrlKey(u)));
+  return {...it,b:(it.b||[]).map(b=>{
+      if(b.t!=="p")return b;
+      const x=String(b.x||"").replace(/https?:\/\/[^\s<»«)"']+/g,u=>moved.has(displayUrlKey(u))?"":u);
+      return {...b,x,l:(b.l||[]).filter(([,u])=>!moved.has(displayUrlKey(u)))};
+    }).filter(b=>b.t!=="p"||String(b.x||"").trim())};
 }
 function itemHtml(it, story, domain, groupReading=false) {
   const key = story ? registerItem(story.id, story.title, domain, it) : "";
   const isArt=isArtDomain(domain),continuous = !isArt && hasReadingProse(it);
-  let renderedItem=it;
-  if(groupReading){
-    const moved=new Set(philosophyReadingEntries(it).map(([,u])=>displayUrlKey(u)));
-    // Keep the words of each paragraph, but move its textual citation links
-    // to the single reading list at the end of this story's philosophy tab.
-    renderedItem={...it,b:(it.b||[]).map(b=>{
-      if(b.t!=="p")return b;
-      const x=String(b.x||"").replace(/https?:\/\/[^\s<»«)"']+/g,u=>moved.has(displayUrlKey(u))?"":u);
-      return {...b,x,l:(b.l||[]).filter(([,u])=>!moved.has(displayUrlKey(u)))};
-    })};
-  }
+  const renderedItem=moveReadingLinksToEnd(it);
   return `<article class="item ${isArt ? "art-item" : continuous ? "reading-item" : ""}" data-reading-start ${key ? `data-itemkey="${esc(key)}"` : ""}>
     ${isArt ? artTitleHtml(it,story?.title) : (!continuous && it.g ? `<span class="tag">${esc(it.g)}</span>` : "")+(!continuous && it.h ? `<h3>${esc(it.h)}</h3>` : "")}
-    <div class="prose">${itemBlocksWithMedia(renderedItem,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${groupReading?"":sourcesHtml(it,isArt)+moreReadingHtml(it)}
+    <div class="prose">${itemBlocksWithMedia(renderedItem,isArt)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${groupReading?"":moreReadingHtml(it)}
     ${key ? itemActionsHtml(key) : ""}${returnToStartHtml()}</article>`;
 }
 // «دیدن فیلم» (خواست علی ۲۰۲۶-۱۲-۲۷): برای فیلم‌های متن‌ها، اگر لینک قانونی
@@ -3144,7 +3147,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
         return `
         <details class="item-d" data-reading-start data-itemkey="${esc(key)}"><summary>${esc(it.h || it.g || T.item)}
           ${appLang === "en" && it.g && it.h ? `<span class="tag">${esc(it.g)}</span>` : ""}</summary>
-          <div class="prose">${itemBlocksWithMedia(it)}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it)}${moreReadingHtml(it)}
+          <div class="prose">${itemBlocksWithMedia(moveReadingLinksToEnd(it))}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${moreReadingHtml(it)}
           ${itemActionsHtml(key)}${returnToStartHtml()}</details>`;
       }).join("")}
       </div>` : "";
@@ -3164,7 +3167,7 @@ async function viewStory(id, tab, targetKey, seq, standalone = false) {
     </div>
     ${openedWithQuota ? freeQuotaBannerHtml(true) : ""}
     ${s.narr.length ? `<div class="prose" style="margin-top:16px">${proseThenArtHtml(s.narr)}</div>` : ""}
-    ${(s.narr_source_links||[]).length ? `<section class="more-reading"><h4>${T.furtherReading}</h4><ul>${s.narr_source_links.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(t)}</a></li>`).join("")}</ul></section>` : ""}
+    ${(s.narr_source_links||[]).length ? `<section class="more-reading"><ul>${s.narr_source_links.map(([t,u])=>`<li class="source-link-row"><a href="${esc(u)}" target="_blank" rel="noopener" dir="${textDir(t)}">${esc(readingLinkName(t,u))}</a></li>`).join("")}</ul></section>` : ""}
     ${s.verses ? verseSection(s.verses) : ""}
     ${classified ? readingsHtml : ""}
     ${tabs.length ? `<h2 class="refs-title">${T.refsTitle}</h2>
@@ -3258,7 +3261,7 @@ async function viewDomain(domain, restoreShown, seq) {
           ${isArtDomain(domain) ? `<span class="tag art-branch">${esc(artBranch(it))}</span><br><span class="di-title" dir="${textDir(artHeading(it,s.title))}">${esc(artHeading(it,s.title))}</span>` : `<span class="di-title">${esc(it.h || it.g || s.title)}</span>${it.g && it.h ? ` <span class="tag">${esc(it.g)}</span>` : ""}`}<br>
           <span class="di-story">${esc(s.testament)} · ${esc(s.book)} · ${esc(s.title)}</span>
         </summary>
-        <div class="prose">${itemBlocksWithMedia(it,isArtDomain(domain))}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${sourcesHtml(it,isArtDomain(domain))}${moreReadingHtml(it)}
+        <div class="prose">${itemBlocksWithMedia(moveReadingLinksToEnd(it),isArtDomain(domain))}</div>${musicHtml(it.music, false)}${filmHtml(it.films)}${moreReadingHtml(it)}
         ${itemActionsHtml(key)}
         <p><button class="backbtn" data-go="#/s/${encodeURIComponent(s.id)}">${esc(T.goToStory(s.title))}</button></p>
         ${returnToStartHtml()}
